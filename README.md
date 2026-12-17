@@ -1,5 +1,8 @@
 # Osservatorio Security / Security Observatory
 
+**Live:** https://sverz1.github.io/osservatorio-security/ — deploy automatico con GitHub Pages
+(branch `main`, root `/`, `.nojekyll`). / automatic GitHub Pages deployment (branch `main`, root `/`, `.nojekyll`).
+
 > **Clonato da Osservatorio AI di Enkk** ([enkk.me/aio](https://enkk.me/aio/)) perché era semplice da
 > ricostruire e molto utile per la comunità security. Progetto indipendente, non affiliato a Enkk:
 > codice, contenuti, dati e icone sono originali e nessun asset di enkk.me è stato copiato.
