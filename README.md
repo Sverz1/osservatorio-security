@@ -1,7 +1,7 @@
 # Osservatorio Security / Security Observatory
 
-**Live:** https://sverz1.github.io/osservatorio-security/ — deploy automatico con GitHub Pages
-(branch `main`, root `/`, `.nojekyll`). / automatic GitHub Pages deployment (branch `main`, root `/`, `.nojekyll`).
+**Live:** https://sverz1.github.io/osservatorio-security/ (deploy automatico con GitHub Pages
+branch `main`, root `/`, `.nojekyll`). / automatic GitHub Pages deployment (branch `main`, root `/`, `.nojekyll`).
 
 > **Clonato da Osservatorio AI di Enkk** ([enkk.me/aio](https://enkk.me/aio/)) perché era semplice da
 > ricostruire e molto utile per la comunità security. Progetto indipendente, non affiliato a Enkk:
@@ -30,8 +30,9 @@ python3 scripts/serve.py 8080            # custom port
 python3 -m http.server 4173
 ```
 
-Puoi anche aprire direttamente `index.html` (`file://`): l'app non usa `fetch` a runtime. / You can also
-open `index.html` directly (`file://`): the app performs no runtime `fetch`.
+Puoi anche aprire direttamente `index.html` (`file://`): in quel caso il polling live è disattivato.
+Su HTTP/GitHub Pages l'app controlla `data.js` ogni 60 secondi. / You can also open `index.html` directly
+(`file://`): live polling is disabled there. On HTTP/GitHub Pages the app checks `data.js` every 60 seconds.
 
 ## Cosa c'è / Features
 
@@ -51,9 +52,17 @@ open `index.html` directly (`file://`): the app performs no runtime `fetch`.
   vCenter, SAP NetWeaver, Akira, Predator, PHP, Oracle, ecc.) con riquadro completo.
 - **Fonte e riferimenti**: ogni scheda dichiara `Fonte:`/`Source:` e gli altri link (NVD, CISA KEV, ecc.).
 - **PoC pubblica**: per le notizie con CVE il badge `PoC ×N` porta al repository trovato su
-  PoC-in-GitHub; `PoC –` indica che non ne è stata trovata una. Filtro «Solo con PoC» (16 nello snapshot). /
-  **Public PoC**: for CVE items the `PoC ×N` badge links to a repository found on PoC-in-GitHub; `PoC –`
-  means none was found. “PoC only” filter (17 in the snapshot).
+  PoC-in-GitHub; `senza PoC` indica che non ne è stata trovata una. Filtro «Solo con PoC» (18 nello snapshot). /
+  **Public PoC**: for CVE items the `PoC ×N` badge links to a repository found on PoC-in-GitHub; `no PoC`
+  means none was found. “PoC only” filter (18 in the snapshot).
+- **Simboli vendor/prodotto**: accanto al titolo compaiono logo o iniziali colorate di Microsoft, Cisco,
+  Fortinet, Oracle, VMware, SAP, PHP, Google, Apple, Booking.com e altri (icone Simple Icons CC0 + fallback). /
+  **Vendor/product symbols**: logos or coloured initials next to the title for major vendors and products
+  (Simple Icons CC0 paths + monogram fallback).
+- **Live / real time**: GitHub Actions rigenera `data.js` ogni 15 minuti (workflow `update-data.yml`) e la
+  pagina controlla `data.js` ogni 60 secondi, aggiungendo le nuove notizie senza ricaricare. / GitHub Actions
+  rebuilds `data.js` every 15 minutes and the page polls `data.js` every 60 seconds, adding new items
+  without a page reload.
 - **Commenta su Macchina Zero**: ogni scheda ha il link «Commenta su MZ» / «Discuss on MZ» che apre
   `https://macchinazero.com/submit` e copia titolo + URL della notizia negli appunti per il post sul forum
   italiano. / **Discuss on Macchina Zero**: every card has a “Discuss on MZ” link that opens
@@ -70,11 +79,12 @@ open `index.html` directly (`file://`): the app performs no runtime `fetch`.
 index.html            shell, SVG sprite, dialogs (How it works / Changelog, Settings, story, note)
 styles.css            dark/cream theme + responsive layout
 app.js                filtering, search, timeline, favourites, i18n IT/EN, URL, localStorage, dialogs
-data.js               generated snapshot: 209 news, 34 sources, 16 stories, 30 discarded, 22 hot, 16 PoC
+data.js               generated snapshot: 209 news, 34 sources, 16 stories, 30 discarded, 22 hot, 18 PoC
 manifest.webmanifest  PWA
 assets/               SVG and PNG icons
-scripts/build_data.py RSS/Atom feeds + CISA KEV + PoC-in-GitHub -> data.js
+scripts/build_data.py RSS/Atom feeds + CISA KEV + PoC-in-GitHub + vendor detection -> data.js
 scripts/serve.py      local static server
+.github/workflows/update-data.yml   cron ogni 15 minuti: rigenera e committa data.js
 ```
 
 ## Dati e aggiornamento / Data & refresh

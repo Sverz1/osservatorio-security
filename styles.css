@@ -1,4 +1,4 @@
-/* Osservatorio Security — stile ispirato all'Osservatorio AI (tema scuro e chiaro panna). */
+/* Osservatorio Security - stile ispirato all'Osservatorio AI (tema scuro e chiaro panna). */
 :root {
   color-scheme: dark;
   --bg: #121212; --text: #d6d6d6; --title: #ededed; --muted: #8a8a8a; --faint: #2a2a2a;
@@ -527,3 +527,17 @@ body.sheet { overflow: hidden; }
 .mz-link .ic { width: 11px; height: 11px; margin: 0 3px 0 0; stroke-width: 1.9; vertical-align: -1px; }
 .mz-link:hover { text-decoration: underline; text-underline-offset: 2px; }
 @media (max-width: 860px) { .mz-link { margin-left: 6px; } }
+
+/* Vendor marks, live indicator */
+.it h3 .src, .filo .fi h4 .src { margin-right: 6px; }
+.vendor-mark { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px;
+               margin-right: 8px; vertical-align: -4px; flex: none; border-radius: 4px; }
+.vendor-mark .vendor-logo { width: 17px; height: 17px; fill: currentColor; stroke: none; margin: 0; vertical-align: 0; }
+.vendor-mark.mono span { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px;
+                         border-radius: 4px; color: #fff; font: 700 7px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+                         letter-spacing: -.02em; }
+.live { display: inline-flex; align-items: center; gap: 4px; margin-right: 3px; color: var(--muted); font-size: 12px; }
+.live i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--top);
+          box-shadow: 0 0 0 3px color-mix(in srgb, var(--top) 18%, transparent); animation: livepulse 2s ease-in-out infinite; }
+@keyframes livepulse { 50% { opacity: .35; transform: scale(.85); } }
+@media (prefers-reduced-motion: reduce) { .live i { animation: none; } }

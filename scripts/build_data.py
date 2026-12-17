@@ -436,6 +436,73 @@ BADGE = {
     "microsoft_security": "MSRC", "cisanews": "CISA", "rapid7": "R7",
 }
 
+
+# --- Vendor / prodotto ------------------------------------------------------
+# id, nome, colore, monogramma, regex (ordine: dal più specifico al generico)
+VENDOR_RULES = [
+    ("microsoft", "Microsoft", "#4f94f7", "MS", r"microsoft|windows|\biis\b|iis2bleed|asp\.net|exchange|softseal|defender|copilot|azure|active directory|powershell"),
+    ("cisco", "Cisco", "#049fd9", "CSCO", r"cisco|secure email gateway|\basa\b|\bftd\b"),
+    ("fortinet", "Fortinet", "#da291c", "FTNT", r"fortinet|fortiweb|fortimanager|fortigate|fortios"),
+    ("oracle", "Oracle", "#c74634", "ORCL", r"oracle|oracle24shell|mysql"),
+    ("vmware", "VMware", "#607078", "VMW", r"vmware|vcenter|esxi|vsphere"),
+    ("sap", "SAP", "#0a6ed1", "SAP", r"\bsap\b|netweaver"),
+    ("php", "PHP", "#777bb4", "PHP", r"\bphp\b|mod_php"),
+    ("drupal", "Drupal", "#0678be", "DRU", r"drupal"),
+    ("nodejs", "Node.js", "#5fa04e", "NODE", r"node\.js|\bnodejs\b|json\.parse"),
+    ("redis", "Redis", "#dc382d", "RDS", r"\bredis\b"),
+    ("google", "Google", "#4285f4", "GOOG", r"\bgoogle\b|chrome|chromium|android|gemini|gmail|youtube"),
+    ("apple", "Apple", "#a2aaad", "AAPL", r"\bapple\b|\bios\b|iphone|ipad|macos|icloud|safari"),
+    ("1password", "1Password", "#1a8cff", "1P", r"1password"),
+    ("booking", "Booking.com", "#003580", "BOOK", r"booking\.com"),
+    ("citrix", "Citrix", "#452170", "CTX", r"citrix|netscaler"),
+    ("f5", "F5", "#e4002b", "F5", r"\bf5\b|big-ip"),
+    ("barracuda", "Barracuda", "#00a4e4", "BRC", r"barracuda"),
+    ("wordpress", "WordPress", "#21759b", "WP", r"wordpress|popup maker"),
+    ("linux", "Linux", "#fcc624", "LNX", r"linux kernel|\blinux\b|dirty wrap"),
+    ("gitlab", "GitLab", "#fc6d26", "GITL", r"gitlab"),
+    ("github", "GitHub", "#6e40c9", "GH", r"github"),
+    ("cloudflare", "Cloudflare", "#f38020", "CF", r"cloudflare"),
+    ("trendmicro", "Trend Micro", "#d71920", "TM", r"trend micro"),
+    ("pingidentity", "Ping Identity", "#b3282d", "PING", r"ping identity|pingam"),
+    ("vercel", "Vercel", "#777777", "VERC", r"\bvercel\b|next\.js"),
+    ("mozilla", "Mozilla", "#ff7139", "MOZ", r"firefox|mozilla"),
+    ("apache", "Apache", "#d22128", "APA", r"apache"),
+    ("onlyoffice", "ONLYOFFICE", "#ff6f3d", "OO", r"onlyoffice"),
+    ("juniper", "Juniper", "#84b135", "JNPR", r"juniper"),
+    ("ivanti", "Ivanti", "#ef3e42", "IVNT", r"ivanti"),
+    ("paloalto", "Palo Alto Networks", "#fa582d", "PAN", r"palo alto|pan-os"),
+    ("checkpoint", "Check Point", "#e11d48", "CHKP", r"check point|checkpoint"),
+    ("siemens", "Siemens", "#009999", "SIE", r"siemens|simatic|scalance|tecnomatix|polarion|debsbom"),
+    ("schneider", "Schneider Electric", "#3dcd58", "SE", r"schneider|modicon|pacedrive|powerlogic|ecostruxure"),
+    ("mitsubishi", "Mitsubishi Electric", "#e60012", "MEL", r"mitsubishi"),
+    ("aws", "AWS", "#ff9900", "AWS", r"\baws\b|amazon web services"),
+]
+VENDOR_RX = [(vid, name, color, mono, re.compile(rx, re.I)) for vid, name, color, mono, rx in VENDOR_RULES]
+
+def detect_vendor(text):
+    for vid, name, color, mono, rx in VENDOR_RX:
+        if rx.search(text or ""):
+            return {"id": vid, "name": name, "color": color, "mono": mono}
+    return None
+
+def strip_long_dashes(s):
+    if not isinstance(s, str):
+        return s
+    s = re.sub(r'(?<=\S)[\u2014\u2013](?=\S)', ', ', s)
+    s = re.sub(r'\s*[\u2014\u2013]\s*', ' - ', s)
+    return s
+
+def strip_dashes_deep(obj, key=None):
+    if isinstance(obj, str):
+        if key in ("url", "site", "generatedAt", "date", "id", "source", "cat", "genre", "story", "changelogVersion", "generatedLabel"):
+            return obj
+        return strip_long_dashes(obj)
+    if isinstance(obj, dict):
+        return {k: strip_dashes_deep(v, k) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [strip_dashes_deep(v, key) for v in obj]
+    return obj
+
 # --- Parsing ---------------------------------------------------------------
 
 def txt(el):
@@ -965,7 +1032,7 @@ def build(cache_dir=None, skip_poc=False):
             recent.sort(key=lambda v: v.get("dateAdded", ""), reverse=True)
             for v in recent[:8]:
                 cve = v.get("cveID", "")
-                title = f"CISA KEV: {v.get('vendorProject','')} {v.get('product','')} — {cve}"
+                title = f"CISA KEV: {v.get('vendorProject','')} {v.get('product','')} - {cve}"
                 dt = datetime.datetime.fromisoformat(v.get("dateAdded", "2026-12-01") + "T12:00:00+00:00")
                 due = v.get("dueDate", "")
                 why = (f"{cve} è stata aggiunta al catalogo KEV il {v.get('dateAdded','')}: sfruttamento attivo "
@@ -1051,6 +1118,7 @@ def build(cache_dir=None, skip_poc=False):
         src_meta = FEEDS.get(it["source"], ("CISA KEV", "CISA KEV", "KEV", "advisory", "cisa.gov"))
         src_name = src_meta[1]
         refs = [{"label": src_name, "url": it["url"]}] + [r for r in refs if r["url"] != it["url"]]
+        vendor = detect_vendor(title + " " + it.get("desc", ""))
         item = {
             "id": uid,
             "title": title,
@@ -1072,6 +1140,8 @@ def build(cache_dir=None, skip_poc=False):
             item["note_en"] = re.sub(r"\s+", " ", note_en or note).strip()
         if it.get("breaking") and not item["scartata"]:
             item["breaking"] = True
+        if vendor:
+            item["vendor"] = vendor
         if cves:
             item["cve"] = cves
         items_out.append(item)
@@ -1130,13 +1200,14 @@ def build(cache_dir=None, skip_poc=False):
         "generatedAt": NOW.isoformat().replace("+00:00", "Z"),
         "generatedLabel": f"{NOW.day} {MESI_BREVE[NOW.month - 1]}, {NOW:%H:%M}",
         "newest": max(it["added"] for it in items_out),
-        "changelogVersion": "2026-12-17/5",
+        "changelogVersion": "2026-12-17/6",
         "categories": [{"id": c[0], "label": c[1], "icon": c[2]} for c in CATS if c[0] in used_cats],
         "genres": [{"id": g[0], "label": g[1], "icon": g[2]} for g in GENRES if g[0] in used_genres],
         "sources": sources_meta,
         "stories": stories,
         "items": items_out,
     }
+    data = strip_dashes_deep(data)
     for it in data["items"]:
         assert it["cat"] in used_cats, (it["cat"], it["title"])
         assert it["source"] in {s["id"] for s in sources_meta}, it["source"]
@@ -1149,7 +1220,7 @@ def main():
     ap.add_argument("--skip-poc", action="store_true", help="non interrogare PoC-in-GitHub")
     args = ap.parse_args()
     data = build(args.cache, skip_poc=args.skip_poc)
-    js = "// Generato da scripts/build_data.py — non modificare a mano.\nwindow.OBS_DATA = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n"
+    js = "// Generato da scripts/build_data.py - non modificare a mano.\nwindow.OBS_DATA = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n"
     with open(args.out, "w", encoding="utf-8") as f:
         f.write(js)
     items = data["items"]

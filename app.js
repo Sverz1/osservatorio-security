@@ -1,11 +1,11 @@
-/* Osservatorio Security — logica client, senza dipendenze.
+/* Osservatorio Security - logica client, senza dipendenze.
    I dati arrivano da data.js (window.OBS_DATA); tutto lo stato utente resta in localStorage. */
 (() => {
   'use strict';
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
-  const DATA = window.OBS_DATA;
+  let DATA = window.OBS_DATA;
   if (!DATA) { console.error('Osservatorio Security: data.js mancante'); return; }
 
   document.documentElement.classList.remove('nojs');
@@ -25,16 +25,21 @@
   const getBool = (k, def) => { const v = store.get(k); return v == null ? def : v !== '0'; };
 
   /* ---------- indici ---------- */
-  const byId = new Map(DATA.items.map(i => [i.id, i]));
-  const CATS = new Map(DATA.categories.map(c => [c.id, c]));
-  const GENRES = new Map(DATA.genres.map(g => [g.id, g]));
-  const SOURCES = new Map(DATA.sources.map(s => [s.id, s]));
-  const STORIES = new Map(DATA.stories.map(s => [s.id, s]));
-  const ALL = {
-    cat: DATA.categories.map(c => c.id),
-    tipo: DATA.genres.map(g => g.id),
-    fonte: DATA.sources.map(s => s.id)
-  };
+  let byId, CATS, GENRES, SOURCES, STORIES, ALL;
+  function rebuildIndices(data) {
+    byId = new Map(data.items.map(i => [i.id, i]));
+    CATS = new Map(data.categories.map(c => [c.id, c]));
+    GENRES = new Map(data.genres.map(g => [g.id, g]));
+    SOURCES = new Map(data.sources.map(s => [s.id, s]));
+    STORIES = new Map(data.stories.map(s => [s.id, s]));
+    ALL = {
+      cat: data.categories.map(c => c.id),
+      tipo: data.genres.map(g => g.id),
+      fonte: data.sources.map(s => s.id)
+    };
+  }
+  rebuildIndices(DATA);
+  const VENDOR_ICONS = new Set(["cisco", "fortinet", "vmware", "sap", "php", "drupal", "nodejs", "redis", "google", "apple", "1password", "booking", "citrix", "f5", "wordpress", "linux", "gitlab", "github", "cloudflare", "trendmicro", "vercel", "mozilla", "apache", "onlyoffice", "juniper", "paloalto"]);
   const PAGE = 24;
 
   /* ---------- stato ---------- */
@@ -66,6 +71,10 @@
       'common.close': 'Chiudi', 'common.source': 'Fonte:', 'common.more': 'continua ›',
       'mz.label': 'Commenta su MZ', 'mz.title': 'Commenta questa notizia su Macchina Zero (macchinazero.com)',
       'mz.copied': 'Titolo e link copiati: incollali nel post su Macchina Zero.',
+      'vendor.title': 'Vendor/prodotto: {name}',
+      'live.label': 'Live', 'live.title': 'Aggiornamento automatico attivo (controlla ogni 60 secondi)',
+      'live.updatedOne': 'Aggiornato: 1 nuova notizia', 'live.updatedMany': 'Aggiornato: {n} nuove notizie',
+      'poc.noneLabel': 'senza PoC',
       'common.newsOne': '1 notizia', 'common.newsMany': '{n} notizie',
       'count.searchOne': '1 notizia per “{q}”', 'count.searchMany': '{n} notizie per “{q}”',
       'legend.news': 'notizie, di cui', 'legend.selected': 'selezionate e', 'legend.mustread': 'da non perdere',
@@ -105,16 +114,19 @@
       'about.infoHtml': `<p>Ogni giorno la sicurezza informatica produce bollettini, advisory, CVE, analisi di minacce e notizie che si rincorrono. Questo è un <i>osservatorio indipendente</i> che raccoglie il segnale dalle fonti pubbliche e lo ordina in un'unica timeline.</p>
 <p><b>Clonato da Osservatorio AI di Enkk</b> (<a href="https://enkk.me/aio/" target="_blank" rel="noopener">enkk.me/aio</a>) perché era semplice da ricostruire e molto utile per la comunità security. Progetto indipendente, non affiliato a Enkk: codice, contenuti e dati sono originali.</p>
 <p>Le notizie arrivano in automatico dai feed di testate, istituzioni (CISA, CERT-AGID), laboratori di ricerca e threat intelligence. Una selezione editoriale tiene quelle davvero utili, scarta quelle a basso segnale (che restano visibili attivando «Mostra scartate») e marca con una barretta arancione le poche <b class="piccante">Da non perdere</b>. Le <b>Breaking</b> in cima sono i casi più urgenti del momento.</p>
-<p>Per le notizie principali la scheda ha una sintesi in italiano; per le altre trovi l'estratto della fonte, nella lingua originale. Ogni scheda indica la <b>fonte</b> principale e i riferimenti; per le notizie con CVE controlliamo se esiste una <b>PoC pubblica</b> (tramite PoC-in-GitHub): il badge <b>PoC</b> porta al repository, «PoC –» significa che non ne è stata trovata una al momento dell'aggiornamento. Puoi filtrare le sole notizie con PoC con «Solo con PoC».</p>
+<p>Per le notizie principali la scheda ha una sintesi in italiano; per le altre trovi l'estratto della fonte, nella lingua originale. Ogni scheda indica la <b>fonte</b> principale e i riferimenti; per le notizie con CVE controlliamo se esiste una <b>PoC pubblica</b> (tramite PoC-in-GitHub): il badge <b>PoC</b> porta al repository, «senza PoC» significa che non ne è stata trovata una al momento dell'aggiornamento. Puoi filtrare le sole notizie con PoC con «Solo con PoC».</p>
 <p>Le notizie sulla stessa vicenda sono raggruppate: sotto ogni scheda trovi le correlate e il pulsante «La vicenda» apre il quadro completo. Le <b>note dell'osservatore</b> aggiungono un commento breve dove serve contesto. Puoi usare la ricerca (basta premere <kbd>/</kbd>), i filtri per categoria, genere, fonte e periodo, la timeline sulla destra per muoverti fra i giorni, il cuore per salvare i preferiti e le impostazioni per cambiare tema e lingua.</p>
+<p>Per i vendor e i prodotti più noti (Microsoft, Cisco, Fortinet, Oracle, VMware, SAP, PHP, Google, Apple, ecc.) accanto al titolo compare il <b>logo del vendor o del prodotto</b>; per gli altri restano le iniziali colorate. Il sito è <b>live</b>: GitHub Actions aggiorna i feed ogni 15 minuti e la pagina controlla <code>data.js</code> ogni 60 secondi, aggiungendo le nuove notizie senza ricaricare.</p>
 <p>Vuoi discuterne? Ogni scheda ha il collegamento <b>Commenta su MZ</b>: apre <a href="https://macchinazero.com/submit" target="_blank" rel="noopener">Macchina Zero</a>, il forum italiano di news e discussioni, e copia titolo e link della notizia negli appunti per il tuo post.</p>
 <p>Preferiti, letti, filtri e impostazioni restano solo nel tuo browser: nessun dato lascia la pagina. Le fonti sono linkate articolo per articolo; i contenuti appartengono ai rispettivi autori.</p>`,
       'about.changelogHtml': `<div class="cl"><h3><time datetime="2026-12-17">17 dicembre 2026</time></h3><ul>
+<li><span class="pill nuovo">Nuovo</span><span><b>Simboli di vendor e prodotto</b> accanto al titolo (Microsoft, Cisco, Fortinet, Oracle, VMware, SAP, PHP, Google, Apple, ecc.) con icone Simple Icons e iniziali colorate per i marchi senza logo.</span></li>
+<li><span class="pill nuovo">Nuovo</span><span><b>Sito live</b>: GitHub Actions aggiorna i feed ogni 15 minuti e la pagina controlla gli aggiornamenti ogni 60 secondi, aggiungendo le nuove notizie senza ricaricare.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Versione inglese completa</b>: interfaccia, filtri, dialoghi, sintesi curate e documentazione sono ora bilingui (IT/EN). Cambia lingua dal pulsante in alto o dalle impostazioni.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Clonato da Osservatorio AI di Enkk</b> (enkk.me/aio) perché era semplice da ricostruire e molto utile per la comunità security. Progetto indipendente, non affiliato a Enkk.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Commenta su Macchina Zero</b>: ogni scheda ha il link «Commenta su MZ» che apre il submit di macchinazero.com e copia titolo e URL della notizia per aprire una discussione nel forum.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Fonti ampliate</b>: 14 nuovi feed di sicurezza, internazionali e italiani (Security Affairs, Hackread, Wired Security, Infosecurity Magazine, The Cyber Express, ESET WeLiveSecurity, Securelist, Malwarebytes Labs, Agenda Digitale Sicurezza, Cisco Talos, Google Online Security, Microsoft Security, CISA News, Rapid7). L'osservatorio raccoglie ora {items} notizie da {sources} fonti.</span></li>
-<li><span class="pill nuovo">Nuovo</span><span>Ogni scheda dichiara la <b>Fonte</b>, i riferimenti e se c'è una <b>PoC pubblica</b> (via PoC-in-GitHub): badge arancione «PoC» con link al repository, oppure «PoC –». Aggiunto l'interruttore «Solo con PoC».</span></li>
+<li><span class="pill nuovo">Nuovo</span><span>Ogni scheda dichiara la <b>Fonte</b>, i riferimenti e se c'è una <b>PoC pubblica</b> (via PoC-in-GitHub): badge arancione «PoC» con link al repository, oppure «senza PoC». Aggiunto l'interruttore «Solo con PoC».</span></li>
 <li><span class="pill nuovo">Nuovo</span><span>Nasce Osservatorio Security: notizie, advisory, CVE e ricerche da fonti pubbliche, con selezione editoriale, {hot} «Da non perdere», {stories} vicende, Breaking e catalogo CISA KEV.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span>Preferiti, letti, filtri salvati, tema chiaro/scuro, novità dall'ultima visita e «Riparti dagli ultimi filtri» restano nel browser.</span></li>
 <li><span class="pill cambiato">Cambiato</span><span>Le notizie scartate non hanno più un voto numerico: sono escluse dalla selezione, con barretta grigia, e si vedono attivando «Mostra scartate».</span></li>
@@ -151,7 +163,7 @@
       'agg.title': "Nuove funzionalità nell'osservatorio!", 'agg.cta': 'clicca per saperne di più',
       'breaking.lessHour': "da meno di un'ora", 'breaking.hour': 'da {h} ora', 'breaking.hours': 'da {h} ore',
       'breaking.days': 'da {n} giorni',
-      'footer.text': 'Osservatorio Security — {items} notizie da {sources} fonti pubbliche · Ultimo aggiornamento {label} · <b>Clonato da Osservatorio AI di Enkk</b> (<a href="https://enkk.me/aio/" target="_blank" rel="noopener">enkk.me/aio</a>) perché era semplice da ricostruire e molto utile per la comunità security. Progetto indipendente, non affiliato a Enkk · <a href="https://macchinazero.com/" target="_blank" rel="noopener">Macchina Zero</a>.',
+      'footer.text': 'Osservatorio Security - {items} notizie da {sources} fonti pubbliche · Ultimo aggiornamento {label} · <b>Clonato da Osservatorio AI di Enkk</b> (<a href="https://enkk.me/aio/" target="_blank" rel="noopener">enkk.me/aio</a>) perché era semplice da ricostruire e molto utile per la comunità security. Progetto indipendente, non affiliato a Enkk · <a href="https://macchinazero.com/" target="_blank" rel="noopener">Macchina Zero</a>.',
       'lang.switch': 'Switch to English',
       'cat.vulnerabilita': 'Vulnerabilità', 'cat.malware': 'Malware & Ransomware', 'cat.breach': 'Data breach',
       'cat.ricerca': 'Ricerca', 'cat.difesa': 'Difesa', 'cat.cloud': 'Cloud & Infra',
@@ -165,6 +177,10 @@
       'common.close': 'Close', 'common.source': 'Source:', 'common.more': 'more ›',
       'mz.label': 'Discuss on MZ', 'mz.title': 'Discuss this news item on Macchina Zero (macchinazero.com)',
       'mz.copied': 'Title and link copied: paste them into your Macchina Zero post.',
+      'vendor.title': 'Vendor/product: {name}',
+      'live.label': 'Live', 'live.title': 'Auto-update on (checks every 60 seconds)',
+      'live.updatedOne': 'Updated: 1 new news item', 'live.updatedMany': 'Updated: {n} new news items',
+      'poc.noneLabel': 'no PoC',
       'common.newsOne': '1 news item', 'common.newsMany': '{n} news items',
       'count.searchOne': '1 news item for “{q}”', 'count.searchMany': '{n} news items for “{q}”',
       'legend.news': 'news items, of which', 'legend.selected': 'selected and', 'legend.mustread': 'must-read',
@@ -204,16 +220,19 @@
       'about.infoHtml': `<p>Every day cybersecurity produces advisories, bulletins, CVEs, threat analyses and fast-moving news. This is an <i>independent observatory</i> that gathers signals from public sources and sorts them into a single timeline.</p>
 <p><b>Cloned from Enkk's Osservatorio AI</b> (<a href="https://enkk.me/aio/" target="_blank" rel="noopener">enkk.me/aio</a>) because it was simple to rebuild and very useful for the security community. Independent project, not affiliated with Enkk: code, content and data are original.</p>
 <p>News items arrive automatically from feeds of media outlets, institutions (CISA, CERT-AGID), research labs and threat intelligence teams. An editorial selection keeps what is genuinely useful, discards low-signal items (still visible with “Show discarded”) and marks the few <b class="piccante">Must-read</b> items with an orange bar. <b>Breaking</b> at the top covers the most urgent cases of the moment.</p>
-<p>Key items include a summary; other items show an excerpt from the source in its original language. Every card states its primary <b>source</b> and references; for items with a CVE we check whether a <b>public PoC</b> exists (via PoC-in-GitHub): the <b>PoC</b> badge links to the repository, while “PoC –” means none was found at update time. You can filter items with a PoC using “PoC only”.</p>
+<p>Key items include a summary; other items show an excerpt from the source in its original language. Every card states its primary <b>source</b> and references; for items with a CVE we check whether a <b>public PoC</b> exists (via PoC-in-GitHub): the <b>PoC</b> badge links to the repository, while “no PoC” means none was found at update time. You can filter items with a PoC using “PoC only”.</p>
 <p>Items about the same story are grouped: below each card you find related items and the “Open story” button shows the full picture. <b>Observer notes</b> add brief context where needed. Use search (press <kbd>/</kbd>), filters by category, genre, source and period, the timeline on the right to move across days, the heart to save favourites and settings to change theme and language.</p>
+<p>For well-known vendors and products (Microsoft, Cisco, Fortinet, Oracle, VMware, SAP, PHP, Google, Apple, etc.) the <b>vendor/product logo</b> appears next to the title; for others, coloured initials are shown. The site is <b>live</b>: GitHub Actions refreshes the feeds every 15 minutes and the page checks <code>data.js</code> every 60 seconds, adding new items without a reload.</p>
 <p>Want to discuss it? Every card has a <b>Discuss on MZ</b> link: it opens <a href="https://macchinazero.com/submit" target="_blank" rel="noopener">Macchina Zero</a>, the Italian news and discussion forum, and copies the news title and link to your clipboard for your post.</p>
 <p>Favourites, read items, filters and settings stay only in your browser: no data leaves the page. Sources are linked article by article; content belongs to its respective authors.</p>`,
       'about.changelogHtml': `<div class="cl"><h3><time datetime="2026-12-17">17 December 2026</time></h3><ul>
+<li><span class="pill nuovo">New</span><span><b>Vendor and product symbols</b> next to the title (Microsoft, Cisco, Fortinet, Oracle, VMware, SAP, PHP, Google, Apple, etc.) using Simple Icons and coloured initials for brands without an icon.</span></li>
+<li><span class="pill nuovo">New</span><span><b>Live site</b>: GitHub Actions refreshes feeds every 15 minutes and the page checks for updates every 60 seconds, adding new items without a reload.</span></li>
 <li><span class="pill nuovo">New</span><span><b>Full English version</b>: interface, filters, dialogs, curated summaries and documentation are now bilingual (IT/EN). Switch language from the top button or settings.</span></li>
 <li><span class="pill nuovo">New</span><span><b>Cloned from Enkk's Osservatorio AI</b> (enkk.me/aio) because it was simple to rebuild and very useful for the security community. Independent project, not affiliated with Enkk.</span></li>
 <li><span class="pill nuovo">New</span><span><b>Discuss on Macchina Zero</b>: every card has a “Discuss on MZ” link that opens the macchinazero.com submit page and copies the news title and URL to start a forum thread.</span></li>
 <li><span class="pill nuovo">New</span><span><b>Expanded sources</b>: 14 new security feeds, international and Italian (Security Affairs, Hackread, Wired Security, Infosecurity Magazine, The Cyber Express, ESET WeLiveSecurity, Securelist, Malwarebytes Labs, Agenda Digitale Sicurezza, Cisco Talos, Google Online Security, Microsoft Security, CISA News, Rapid7). The observatory now collects {items} news items from {sources} sources.</span></li>
-<li><span class="pill nuovo">New</span><span>Every card states its <b>Source</b>, references and whether a <b>public PoC</b> exists (via PoC-in-GitHub): orange “PoC” badge linking to the repository, or “PoC –”. Added the “PoC only” switch.</span></li>
+<li><span class="pill nuovo">New</span><span>Every card states its <b>Source</b>, references and whether a <b>public PoC</b> exists (via PoC-in-GitHub): orange “PoC” badge linking to the repository, or “no PoC”. Added the “PoC only” switch.</span></li>
 <li><span class="pill nuovo">New</span><span>Security Observatory is born: news, advisories, CVEs and research from public sources, with editorial selection, {hot} must-read items, {stories} stories, Breaking and the CISA KEV catalog.</span></li>
 <li><span class="pill nuovo">New</span><span>Favourites, read items, saved filters, light/dark theme, news since last visit and “Resume from the last filters used” stay in the browser.</span></li>
 <li><span class="pill cambiato">Changed</span><span>Discarded items no longer have a numeric score: they are excluded from the selection, marked with a grey bar, and visible with “Show discarded”.</span></li>
@@ -250,7 +269,7 @@
       'agg.title': 'New features in the observatory!', 'agg.cta': 'click to learn more',
       'breaking.lessHour': 'less than an hour ago', 'breaking.hour': '{h} hour ago', 'breaking.hours': '{h} hours ago',
       'breaking.days': '{n} days ago',
-      'footer.text': 'Security Observatory — {items} news items from {sources} public sources · Last update {label} · <b>Cloned from Enkk\'s Osservatorio AI</b> (<a href="https://enkk.me/aio/" target="_blank" rel="noopener">enkk.me/aio</a>) because it was simple to rebuild and very useful for the security community. Independent project, not affiliated with Enkk · <a href="https://macchinazero.com/" target="_blank" rel="noopener">Macchina Zero</a>.',
+      'footer.text': 'Security Observatory - {items} news items from {sources} public sources · Last update {label} · <b>Cloned from Enkk\'s Osservatorio AI</b> (<a href="https://enkk.me/aio/" target="_blank" rel="noopener">enkk.me/aio</a>) because it was simple to rebuild and very useful for the security community. Independent project, not affiliated with Enkk · <a href="https://macchinazero.com/" target="_blank" rel="noopener">Macchina Zero</a>.',
       'lang.switch': 'Passa all\'italiano',
       'cat.vulnerabilita': 'Vulnerabilities', 'cat.malware': 'Malware & Ransomware', 'cat.breach': 'Data breach',
       'cat.ricerca': 'Research', 'cat.difesa': 'Defense', 'cat.cloud': 'Cloud & Infra',
@@ -550,6 +569,15 @@
     const title = `${genreId ? genreLabel(genreId) + ' · ' : ''}${s ? s.name : sourceId}`;
     return `<span class="src" title="${esc(title)}"><span class="logo-mono">${esc(s ? s.badge : '?')}</span></span>`;
   }
+  function vendorSpan(it) {
+    const v = it.vendor;
+    if (!v) return '';
+    const title = t('vendor.title', { name: v.name });
+    if (VENDOR_ICONS.has(v.id)) {
+      return `<span class="vendor-mark" style="color:${esc(v.color)}" title="${esc(title)}" aria-label="${esc(title)}" role="img"><svg class="vendor-logo" aria-hidden="true"><use href="#v-${esc(v.id)}"/></svg></span>`;
+    }
+    return `<span class="vendor-mark mono" title="${esc(title)}" aria-label="${esc(title)}" role="img"><span style="background:${esc(v.color)}">${esc(v.mono)}</span></span>`;
+  }
   function catSpan(catId, cls = '') {
     const c = CATS.get(catId) || { label: catId, icon: 'i-altro' };
     return `<span class="cat${cls ? ' ' + cls : ''}"><svg class="ic" aria-hidden="true"><use href="#${c.icon}"/></svg>${esc(catLabel(catId))}</span>`;
@@ -572,7 +600,7 @@
       if (p.kind === 'source') title = t('poc.sourceTitle');
       else if (p.kind === 'link') title = t('poc.linkTitle');
       else {
-        const repo = p.repo ? ' — ' + p.repo : '';
+        const repo = p.repo ? ' - ' + p.repo : '';
         const key = p.count > 1 ? 'poc.publicMany' : 'poc.publicOne';
         title = t(key, { cve: p.cve || '', n: p.count || 1, repo });
       }
@@ -580,7 +608,7 @@
       const url = p.url || it.url;
       return `<a class="poc on ext" href="${esc(safeUrl(url))}"${tabAttrs()} title="${esc(title)}" aria-label="${esc(title)}"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg>PoC${esc(n)}</a>`;
     }
-    return `<span class="poc no" title="${esc(t('poc.noneTitle'))}">PoC –</span>`;
+    return `<span class="poc no" title="${esc(t('poc.noneTitle'))}">${esc(t('poc.noneLabel'))}</span>`;
   }
   function refsHtml(it, opts = {}) {
     const refs = (it.refs || []).slice(0, 4);
@@ -630,7 +658,7 @@
     return `<div class="${cls.join(' ')}" id="n-${it.id}" data-k="${it.id}" data-d="${it.date}" data-a="${it.added}">` +
       `<time datetime="${it.date}" title="${esc(longDateYear(it.date))}">${shortDate(it.date)}${favButton(it)}</time>` +
       `<div class="body">` +
-        `<h3><a class="ext" href="${esc(link)}"${tabAttrs()}><span class="src" title="${esc(stitle)}"><span class="logo-mono">${esc(SOURCES.get(it.source)?.badge || '?')}</span></span><span class="ttl">${esc(it.title)}</span></a><span class="marks">${catSpan(it.cat)}</span></h3>` +
+        `<h3><a class="ext" href="${esc(link)}"${tabAttrs()}><span class="src" title="${esc(stitle)}"><span class="logo-mono">${esc(SOURCES.get(it.source)?.badge || '?')}</span></span>${vendorSpan(it)}<span class="ttl">${esc(it.title)}</span></a><span class="marks">${catSpan(it.cat)}</span></h3>` +
         `<div class="why">${why ? `<p>${esc(why)}</p>` : ''}${noteHtml(it)}</div>` +
         refsHtml(it) +
         storyPreviewHtml(it) +
@@ -837,7 +865,7 @@
     const why = localizedWhy(it), note = localizedNote(it);
     return `<div class="${cls.join(' ')}" data-k="${it.id}" id="sfi-${it.id}">` +
       `<time datetime="${it.date}" title="${esc(longDateYear(it.date))}">${shortDate(it.date)}${favButton(it)}</time>` +
-      `<h4><span>${srcSpan(it.source, it.genre)}<a class="ext" href="${esc(link)}"${tabAttrs()}>${esc(it.title)}</a></span><span class="marks">${catSpan(it.cat)}</span></h4>` +
+      `<h4><span>${srcSpan(it.source, it.genre)}${vendorSpan(it)}<a class="ext" href="${esc(link)}"${tabAttrs()}>${esc(it.title)}</a></span><span class="marks">${catSpan(it.cat)}</span></h4>` +
       (why ? `<p>${esc(why)}</p>` : '') +
       (note ? `<div class="nota"><span class="nx"><b>${esc(t('note.observer'))}</b>${esc(note)}</span></div>` : '') +
       refsHtml(it, { noStoryLink: true }) +
@@ -960,6 +988,8 @@
     $('#tl').setAttribute('aria-label', t('tl.aria'));
     $('#upd').title = t('update.title');
     $('#updLabel').textContent = updatedLabel();
+    const liveEl = $('#live');
+    if (liveEl) liveEl.title = t('live.title');
     const lb = $('#langbtn');
     lb.textContent = lang === 'en' ? 'IT' : 'EN';
     lb.title = t('lang.switch');
@@ -981,6 +1011,79 @@
     syncControls();
     if ($('#impo').open) syncSettings();
     render();
+  }
+
+  function updateGlobalCounts() {
+    const selectedCount = DATA.items.filter(i => !i.scartata).length;
+    const hotCount = DATA.items.filter(i => i.hot && !i.scartata).length;
+    const scartateCount = DATA.items.filter(i => i.scartata).length;
+    const pocCount = DATA.items.filter(i => i.poc && i.poc.available && !i.scartata).length;
+    const set = (sel, val) => { const el = $(sel); if (el) el.textContent = String(val); };
+    set('#tot', DATA.items.length);
+    set('#totSel', selectedCount);
+    set('#hotCount', hotCount);
+    set('#totSc', scartateCount);
+    set('#totPoc', pocCount);
+  }
+
+  function mergeFilterSet(cur, oldAll, nextAll) {
+    if (cur.size === oldAll.length) return new Set(nextAll);
+    return new Set([...cur].filter(id => nextAll.includes(id)));
+  }
+
+  function refreshData(nextData) {
+    const oldCats = ALL.cat, oldGenres = ALL.tipo, oldSources = ALL.fonte;
+    const oldIds = new Set(DATA.items.map(i => i.id));
+    const added = nextData.items.filter(i => !oldIds.has(i.id) && !i.scartata).length;
+    const anchor = (() => {
+      if (scrollY <= 140) return null;
+      const els = $$('#list .it');
+      const el = els.find(x => x.getBoundingClientRect().bottom > 120);
+      return el ? { id: el.dataset.k, top: el.getBoundingClientRect().top } : null;
+    })();
+    const nextCat = mergeFilterSet(state.cat, oldCats, nextData.categories.map(c => c.id));
+    const nextTipo = mergeFilterSet(state.tipo, oldGenres, nextData.genres.map(g => g.id));
+    const nextFonte = mergeFilterSet(state.fonte, oldSources, nextData.sources.map(s => s.id));
+    DATA = nextData;
+    rebuildIndices(DATA);
+    state.cat = nextCat; state.tipo = nextTipo; state.fonte = nextFonte;
+    updateGlobalCounts();
+    applyStaticLanguage();
+    buildFilters();
+    syncControls();
+    render();
+    if (anchor) {
+      const el = document.querySelector(`#list .it[data-k="${anchor.id}"]`);
+      if (el) window.scrollBy(0, el.getBoundingClientRect().top - anchor.top);
+    }
+    return added;
+  }
+
+  async function checkLiveUpdate() {
+    if (location.protocol === 'file:' || livePolling) return;
+    livePolling = true;
+    try {
+      const res = await fetch('data.js?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const text = await res.text();
+      const marker = 'window.OBS_DATA = ';
+      const i = text.indexOf(marker);
+      if (i < 0) return;
+      let raw = text.slice(i + marker.length).trim();
+      if (raw.endsWith(';')) raw = raw.slice(0, -1);
+      const next = JSON.parse(raw);
+      if (!next || !Array.isArray(next.items)) return;
+      if (next.generatedAt === DATA.generatedAt && next.newest === DATA.newest && next.items.length === DATA.items.length) return;
+      const added = refreshData(next);
+      if (added > 0) toast(t(added === 1 ? 'live.updatedOne' : 'live.updatedMany', { n: added }));
+    } catch {} finally { livePolling = false; }
+  }
+  let livePolling = false;
+  const LIVE_POLL_MS = 60000;
+  function startLive() {
+    if (location.protocol === 'file:') return;
+    setInterval(() => { if (!document.hidden) checkLiveUpdate(); }, LIVE_POLL_MS);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkLiveUpdate(); });
   }
 
   /* ---------- inizializzazione stato ---------- */
@@ -1006,16 +1109,7 @@
   if (novitaOn && prevVisit > 0) newThreshold = prevVisit;
   if (novitaOn) store.set(LS.ultima, String(Date.now() / 1000));
 
-  // etichette statiche
-  const selectedCount = DATA.items.filter(i => !i.scartata).length;
-  const hotCount = DATA.items.filter(i => i.hot && !i.scartata).length;
-  const scartateCount = DATA.items.filter(i => i.scartata).length;
-  const pocCount = DATA.items.filter(i => i.poc && i.poc.available && !i.scartata).length;
-  $('#tot').textContent = String(DATA.items.length);
-  $('#totSel').textContent = String(selectedCount);
-  $('#hotCount').textContent = String(hotCount);
-  $('#totSc').textContent = String(scartateCount);
-  if ($('#totPoc')) $('#totPoc').textContent = String(pocCount);
+  updateGlobalCounts();
 
   // contesto nuovo/vecchio visitatore
   const seenBefore = store.get(LS.visto) === '1';
@@ -1027,6 +1121,7 @@
   }
 
   render();
+  startLive();
   requestAnimationFrame(() => document.documentElement.classList.remove('restoring'));
 
   // banner novità per chi torna
