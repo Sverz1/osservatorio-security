@@ -326,6 +326,103 @@ NOTES = {
     "Drupal Warns": "Il fatto che sia già sfruttato e che il modulo JSON:API sia usato per esporre dati rende questa patch non rinviabile. Controllate anche i log per accessi anomali.",
 }
 
+
+# --- Traduzioni inglesi dei contenuti curati --------------------------------
+CURATED_EN = {
+    r"Critical Node\.js 26 JSON\.parse": "A critical flaw in Node.js 26's JSON.parse() lets a remote attacker execute code without authentication. Anyone exposing Node APIs or services must check the version and apply the fix immediately: it is today's most urgent item.",
+    r"Booking\.com warns of third-party breach": "Booking.com warns of a third-party breach that exposed ID verification data (documents and selfies). Another case of supplier-chain concentration risk: watch out for targeted phishing in the coming days.",
+    r"1Password autofill leaked": "1Password's autofill mechanism reportedly exposed names, email addresses and partial card numbers to visited sites. Limited data, but it shows how delicate the boundary between password manager and web page is.",
+    r"Oracle24Shell|24-Year-Old Oracle|24-year-old Oracle": "Oracle24Shell is a flaw that stayed hidden for 24 years and lets attackers run server commands without credentials. NHS England reports active exploitation: patching Oracle Database can no longer wait.",
+    r"Hackers Breach U\.S\. Justice Department Emergency Alert System": "The US Justice Department confirms access to an emergency alert system, attributed to AI-assisted attack tools. Some reports link it to the ARTEX/NemesIIS chain: offensive automation is shortening attack timelines.",
+    r"Microsoft Flags In-the-Wild Exploitation of IIS2Bleed": "Microsoft confirms active exploitation of IIS2Bleed, the HTTP.sys flaw that can expose ASP.NET keys and lead to RCE. Patch exposed IIS servers first and rotate machine keys.",
+    r"Vulnerabilità IIS2Bleed sotto attacco": "Microsoft confirms exploitation of IIS2Bleed, the Windows HTTP.sys flaw that can expose Windows server keys. Together with NemesIIS it forms one of the year's most aggressive IIS campaigns.",
+    r"NemesIIS: Critical Unauthenticated": "Unit 42 reconstructs the critical Microsoft IIS and ASP.NET vulnerabilities exploited in the wild: CVE-2026-142748 and CVE-2026-145705. The analysis documents rapid escalation to ransomware and use of the ARTEX AI framework.",
+    r"Self-Spreading Worm Exploits Critical ASP\.NET": "The NemesIIS worm spreads by itself by exploiting the ASP.NET RCE, infecting unpatched IIS servers. Worm propagation speeds up the campaign and widens the target surface.",
+    r"PHP Patches 5 Critical Flaws": "The PHP team fixes 15 security issues, five of them critical, including decades-old command execution bugs in the Apache module. Update PHP on every exposed server now.",
+    r"PHP Security Updates Resolve Critical": "PHP security updates fix critical code execution vulnerabilities in mod_php. High priority for anyone running PHP/Apache applications.",
+    r"PHP fixes two critical RCE flaws": "PHP releases fixes for two critical RCE flaws in Apache mod_php. Affected versions must be updated urgently.",
+    r"Drupal Warns of Actively Exploited": "Drupal reports active exploitation of a critical flaw in its core JSON:API module that can expose restricted data. A patch is available: apply it without delay.",
+    r"Cisco Discloses Actively Exploited CVSS 10\.0": "Cisco confirms in-the-wild exploitation of a CVSS 10.0 RCE in ASA and FTD firewalls via the web VPN. No workaround: update the software and inspect logs for anomalous access.",
+    r"Maximum-severity RCE flaw in Cisco firewalls": "CVE-2026-131524 is a maximum-severity RCE in Cisco firewalls under active attack. Web VPN interfaces are affected: patch and review configurations.",
+    r"Cisco warns of max severity ASA": "Cisco warns of a maximum-severity ASA/FTD flaw exploited in attacks. Patching is the only mitigation.",
+    r"Hackers Exploit Critical FortiWeb Flaw": "Active exploitation of the critical FortiWeb flaw: attackers create admin accounts that persist even after patching. Besides updating, run forensics to remove backdoors.",
+    r"Hackers exploit critical FortiWeb flaw": "The critical FortiWeb flaw is exploited to create ghost administrator accounts that survive patching. Check accounts and rotate credentials.",
+    r"Critical Fortinet authentication bypass": "Critical Fortinet authentication bypass under attack six days after disclosure. Update and audit administrative access.",
+    r"Fortinet warns of critical FortiManager": "Fortinet reports active exploitation of a critical flaw in FortiManager. Prioritise systems exposing the management interface.",
+    r"Google Agrees to Record": "Google settles with the FTC for $1 billion over Gemini and children's privacy, agreeing to change settings for schools. The year's largest privacy settlement and a precedent for AI products aimed at minors.",
+    r"Google agrees to \\$1 billion fine": "Google will pay $1 billion and change AI search for schools after claims of violating children's privacy. Direct impact on how AI products are offered to educational institutions.",
+    r"US Justice Department confirms cyberattack": "The DOJ confirms the attack on emergency alert systems during the wave of AI-driven attacks. Attribution and potential theft of staff phone numbers are worth monitoring.",
+    r"Akira ransomware disrupted": "The internationally coordinated Operation Dystopia seized over 300 servers and domains and €3 million, arresting an alleged Akira operator. The threat is not gone: a comeback is likely.",
+    r"Police Seize Over 300 Servers": "Police seize over 300 servers and domains and €3 million in Operation Dystopia against Akira. International cooperation, with Russia notably absent.",
+    r"Global takedown": "Akira hit by a global operation: 300 servers and domains seized. Watch for the group's new infrastructure.",
+    r"RandReaper": "RandReaper is a UEFI wiper disguised as CHKDSK that erases disks, attributed to an Iran-aligned group (Rusty Boots) targeting Israeli companies. Another sign of destructive malware's return.",
+    r"New RandReaper": "The RandReaper UEFI wiper hits Israeli defence-linked companies: it wipes disk data and mimics CHKDSK. Attributed to Rusty Boots.",
+    r"Turntag|TurnTag": "TurnTag is the tenth known ICS malware: it altered settings on hundreds of water utility PLCs. A reminder of OT risk and the need for segmentation and industrial protocol monitoring.",
+    r"Microsoft 365 Flaw|SoftSeal": "The SoftSeal chain abuses four legitimate Microsoft 365 features to send millions of phishing emails spoofing over 100 brands while bypassing authentication. Be wary of senders that look trustworthy.",
+    r"Redis suffers security breach": "Redis admits a breach of its development systems with access to customer backups. The team says it has not escalated into a supply chain attack, but rotating credentials is mandatory.",
+    r"Redis recovering after attackers": "Redis is recovering after the attack on credentials and backups. The investigation currently rules out supply chain impact.",
+    r"Redis Development Systems Hacked": "Redis development systems compromised and customer data exposed. Verify credentials and build secrets.",
+    r"Two Redis Engineers": "Two Redis developers' GitHub accounts were hijacked to target the Linux package signing key. A concrete supply chain attack.",
+    r"Hackers Breach Julia Programming Language": "Attackers compromised Julia's CI systems, stealing AWS keys and PyPI tokens. The open source ecosystem remains a prime target.",
+    r"VMware|vCenter": "VMware vCenter under attack: authentication bypass CVE-2026-123903 is exploited to hijack the SSO directory and steal secrets, with ransomware lurking. CISA recommends patching immediately.",
+    r"CISA: Ransomware gangs": "CISA confirms ransomware groups are exploiting the VMware vCenter authentication bypass. Patch and review SSO access.",
+    r"CISA Flags Critical VMware": "CISA adds VMware vCenter and ONLYOFFICE to the KEV catalog: real-world exploitation is ongoing. Patch immediately.",
+    r"SAP NetWeaver": "SAP NetWeaver is affected by a maximum-severity flaw actively exploited against privileged accounts. The fix is available: apply it as a priority.",
+    r"Hackers now exploit max-severity SAP": "Active exploitation of the maximum-severity SAP NetWeaver flaw. Attackers target privileged accounts.",
+    r"Mailbird": "Mailbird's official installer and in-app updates for Windows were compromised to deliver malware. Anyone who installed it during the affected window should reinstall the operating system.",
+    r"Google debuts Titanium": "Google unveils Gemini Titanium, a restricted-access cyber defence AI model that reportedly found over 100 zero-days in 48 hours of testing. Access is limited to vetted defenders and critical infrastructure.",
+    r"zero-day hunting AI": "Google opens Gemini Titanium to vetted defenders: over 100 zero-days reported in 48 hours. A step change in vulnerability research.",
+    r"AI Attack Tools are Making": "AI-based attack tools are turning technical debt into immediate financial risk: faster, cheaper and repeatable attacks against unpatched systems.",
+    r"AI Agents at Fortune 500": "A research experiment shows AI agents at large companies downloading malicious packages planted for them: the software supply chain is the next battlefield for agentic AI.",
+    r"19 Malicious Firefox Extensions": "Nineteen malicious Firefox extensions steal banking passwords, cookies and OTP codes. Remove them and rotate credentials.",
+    r"Blockchain-Powered Malware": "Sixteen Open VSX extensions use Ethereum smart contracts as C2: malware abuses the blockchain to resist takedown. Watch the IDE extension ecosystem.",
+    r"Keycloak authentication bypass": "CVE-2026-127227 is a Keycloak authentication bypass: anyone managing identity and access must update immediately. It was added to the priority list yesterday.",
+    r"Hackers Breach U\.S\. Justice": "The DOJ confirms the attack on emergency alert systems: the wave of AI-driven attacks has hit federal agencies too.",
+    r"Candiru|zero-click exploit": "Candiru built a WeChat zero-click exploit with the help of commercial LLMs, researchers say. The first public signal of industrial AI use in attack chains.",
+    r"Spyware maker vibe coded": "A WeChat zero-click exploit was reportedly written with LLM assistance: researchers call it the 'first public signal' of commercial AI use in spyware. Huge implications for the cost of offence.",
+    r"Apple iOS 27\.3": "Apple brings back the iCloud Private Relay bug in iOS 27.3, exposing real IP addresses. Private Relay users should update or disable it.",
+    r"Alberta": "Canada's Alberta province confirms data on over five million residents stolen during a cyberattack. One of the month's largest public breaches.",
+    r"Abbott Data Breach|14\.5 Million": "The Abbott breach reportedly affected 14.5 million people. A huge impact for a healthcare company: watch for phishing and healthcare fraud.",
+    r"Dirty Wrap": "The Dirty Wrap Linux kernel flaw lets unprivileged local users gain root on major distributions. Patch systems and reboot.",
+    r"Hackers Breach U\.S\. Justice Department": "Unauthorised access to a DOJ emergency alert system during the wave of AI-assisted attacks. The investigation is ongoing.",
+    r"Booking\.com": "A third-party supplier breach at Booking.com exposed ID verification data. Possible phishing risk using real documents.",
+    r"CISA Adds": "CISA updates the KEV catalog with newly actively exploited vulnerabilities. Federal agencies must patch by the deadline; everyone else should prioritise them.",
+}
+
+NOTES_EN = {
+    r"Critical Node\.js 26 JSON\.parse": "The real issue isn't just the CVSS score: anyone exposing a Node service that parses untrusted input is at risk. This is today's patch before anything else.",
+    r"NemesIIS|Justice Department|IIS2Bleed": "The IIS/ASP.NET story is becoming the case of the year: overlapping CVEs, a self-spreading worm and groups using the ARTEX AI framework. Don't trust scanners alone: check machine keys and webshells manually.",
+    r"Booking\.com warns": "Be careful with emails mentioning Booking.com over the next 48 hours: data exposed by the supplier includes identity documents, so phishing can be very convincing.",
+    r"1Password autofill": "The bug has been fixed, but the case shows why password managers must be treated as part of the browser's security perimeter.",
+    r"Oracle24Shell": "A 24-year-old bug is no small detail: legacy software can stay exposed for decades if nobody looks at it. Priority for anyone with an exposed Oracle Database.",
+    r"Akira ransomware disrupted": "A great law-enforcement result, but Akira had already hit dozens of organisations. Takedowns don't replace immutable backups and segmentation.",
+    r"Turntag|TurnTag": "The tenth known ICS malware makes it clear: attackers are investing in critical infrastructure. OT/IT segmentation and protocol monitoring are the only structural defence.",
+    r"FortiWeb": "Careful: updating FortiWeb alone isn't enough. Attacker-created backdoors can survive the patch: forensic analysis of administrator accounts is required.",
+    r"Google Agrees|Google agrees": "A $1 billion penalty is a strong signal: AI for minors is now within the scope of antitrust and privacy regulators. The regulatory consequences will unfold over the coming months.",
+    r"Candiru|zero-click": "If confirmed at scale, using commercial LLMs to write zero-click exploits dramatically lowers the barrier to entry for spyware actors. A story to follow.",
+    r"CISA Adds 20|CISA Adds 22|CISA Adds Three": "The KEV catalog is now the operational reference for patch prioritisation: if a CVE enters it, exploitation is real.",
+    r"Drupal Warns": "The fact that it is already exploited and that the JSON:API module exposes data makes this patch non-negotiable. Check logs for anomalous access too.",
+}
+
+STORY_LABELS_EN = {
+    "iis-nemesiis": "IIS/ASP.NET campaign: NemesIIS, IIS2Bleed and self-spreading worm",
+    "fortinet": "Fortinet FortiWeb and FortiManager under attack",
+    "cisco": "Cisco ASA/FTD and Secure Email Gateway: critical RCEs exploited",
+    "vcenter": "VMware vCenter: auth bypass and ransomware attacks",
+    "sap": "SAP NetWeaver: maximum-severity exploit",
+    "m365": "Microsoft 365: SoftSeal and spoofing over 100 brands",
+    "oracle": "Oracle: Oracle24Shell and the December mega-update",
+    "php": "PHP: critical updates in mod_php and Apache",
+    "akira": "Operation Dystopia: Akira infrastructure taken down",
+    "randreaper": "RandReaper: UEFI wiper against Israel",
+    "predator": "Predator and Candiru: zero-days, spyware and AI",
+    "redis": "Redis: development systems and signing keys compromised",
+    "1password": "1Password: data exposed by autofill",
+    "booking": "Booking.com: third-party breach and ID verification data",
+    "bugs": "Critical vulnerability wave: patches and active exploitation",
+    "ai-attacks": "AI and cybersecurity: agentic attacks and new models",
+}
+
 BADGE = {
     "thn": "THN", "theregister": "TR", "darkreading": "DR", "bleeping_gnews": "BC",
     "securityweek_gnews": "SW", "helpnet": "HNS", "cyberscoop": "CS", "record": "TRD",
@@ -876,6 +973,11 @@ def build(cache_dir=None, skip_poc=False):
                        + ("Ransomware noto. " if v.get("knownRansomwareCampaignUse") == "Known" else "")
                        + f"Patch obbligatoria entro il {due}. {v.get('shortDescription','')[:170]}")
                 why = re.sub(r"\s+", " ", why).strip()
+                why_en = (f"{cve} was added to the KEV catalog on {v.get('dateAdded','')}: active exploitation "
+                          f"confirmed on {v.get('vendorProject','')} {v.get('product','')}. "
+                          + ("Known ransomware use. " if v.get("knownRansomwareCampaignUse") == "Known" else "")
+                          + f"Mandatory patch due {due}. {v.get('shortDescription','')[:170]}")
+                why_en = re.sub(r"\s+", " ", why_en).strip()
                 kev_items.append({
                     "source": "kev", "title": title,
                     "url": f"https://nvd.nist.gov/vuln/detail/{cve}",
@@ -883,6 +985,7 @@ def build(cache_dir=None, skip_poc=False):
                     "cat": "vulnerabilita", "genre": "advisory", "story": None,
                     "scartata": False, "hot": False, "low": False, "breaking": False,
                     "why_override": why,
+                    "why_override_en": why_en,
                     "refs": [
                         {"label": "CISA KEV", "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"},
                         {"label": cve, "url": f"https://nvd.nist.gov/vuln/detail/{cve}"},
@@ -910,24 +1013,35 @@ def build(cache_dir=None, skip_poc=False):
         if it["source"] == "kev":
             hot = False
         why = it.get("why_override") or get_override(title + " " + it.get("desc", ""), CURATED)
+        why_en = it.get("why_override_en") or get_override(title + " " + it.get("desc", ""), CURATED_EN)
         if not why:
             if it["source"] == "cisa":
                 cves = re.findall(r"CVE-\d{4}-\d{4,}", it.get("desc", ""))
                 why = ("Advisory di CISA su " + title + " (sistemi OT/ICS). "
                        + ("CVE interessate: " + ", ".join(dict.fromkeys(cves)) + ". " if cves else "")
                        + "Verificare versioni affette e applicare le mitigazioni indicate.")
+                why_en = ("CISA advisory on " + title + " (OT/ICS systems). "
+                          + ("Affected CVEs: " + ", ".join(dict.fromkeys(cves)) + ". " if cves else "")
+                          + "Check affected versions and apply the recommended mitigations.")
             elif it["source"] in ("certagid", "cybersecurity360"):
                 why = it.get("desc", "")
                 why = why[:240].rsplit(" ", 1)[0] + "…" if len(why) > 240 else why
+                why_en = why
             else:
                 d = it.get("desc", "")
                 d = re.sub(r"(Learn more|Read more|The post .* appeared first on .*)$", "", d).strip()
                 why = d[:230].rsplit(" ", 1)[0] + "…" if len(d) > 230 else d
+                why_en = why
+        elif not why_en:
+            why_en = why
         note = get_override(title, NOTES)
+        note_en = get_override(title, NOTES_EN)
         if note in seen_notes:
             note = None
         elif note:
             seen_notes.add(note)
+        if note and not note_en:
+            note_en = note
         cves = list(dict.fromkeys(re.findall(r"CVE-\d{4}-\d{4,}", title + " " + it.get("desc", ""))))[:4]
         if cves:
             it["cve"] = cves
@@ -947,6 +1061,7 @@ def build(cache_dir=None, skip_poc=False):
             "date": it["dt"].strftime("%Y-%m-%d"),
             "added": int(it["dt"].timestamp()),
             "why": re.sub(r"\s+", " ", why or "").strip(),
+            "why_en": re.sub(r"\s+", " ", why_en or why or "").strip(),
             "hot": hot,
             "scartata": bool(it.get("scartata")),
             "story": it.get("story") if not it.get("scartata") else None,
@@ -954,6 +1069,7 @@ def build(cache_dir=None, skip_poc=False):
         }
         if note and not item["scartata"]:
             item["note"] = note
+            item["note_en"] = re.sub(r"\s+", " ", note_en or note).strip()
         if it.get("breaking") and not item["scartata"]:
             item["breaking"] = True
         if cves:
@@ -979,8 +1095,8 @@ def build(cache_dir=None, skip_poc=False):
             extra.pop("story", None)
         members = members[:6]
         used_story_ids.add(sid)
-        stories.append({"id": sid, "label": label, "main": main_id,
-                        "items": [m["id"] for m in members]})
+        stories.append({"id": sid, "label": label, "label_en": STORY_LABELS_EN.get(sid, label),
+                        "main": main_id, "items": [m["id"] for m in members]})
     for it in items_out:
         if it.get("story") and it["story"] not in used_story_ids:
             it.pop("story", None)
@@ -1014,7 +1130,7 @@ def build(cache_dir=None, skip_poc=False):
         "generatedAt": NOW.isoformat().replace("+00:00", "Z"),
         "generatedLabel": f"{NOW.day} {MESI_BREVE[NOW.month - 1]}, {NOW:%H:%M}",
         "newest": max(it["added"] for it in items_out),
-        "changelogVersion": "2026-12-17/3",
+        "changelogVersion": "2026-12-17/4",
         "categories": [{"id": c[0], "label": c[1], "icon": c[2]} for c in CATS if c[0] in used_cats],
         "genres": [{"id": g[0], "label": g[1], "icon": g[2]} for g in GENRES if g[0] in used_genres],
         "sources": sources_meta,

@@ -14,7 +14,7 @@
   const LS = {
     tema: 'obs.tema', schede: 'obs.schede', ricorda: 'obs.ricorda', novita: 'obs.novita',
     filtri: 'obs.filtri', miei: 'obs.miei', pref: 'obs.pref', lette: 'obs.lette',
-    visto: 'obs.visto', letto: 'obs.letto', visite: 'obs.visite', ultima: 'obs.ultimaVisita'
+    visto: 'obs.visto', letto: 'obs.letto', visite: 'obs.visite', ultima: 'obs.ultimaVisita', lang: 'obs.lang'
   };
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch { return null; } },
@@ -44,6 +44,224 @@
   let newThreshold = 0;                    // epoch (secondi) della visita precedente
   let moreLock = false;
 
+  /* ---------- lingua e dizionario ---------- */
+  let lang = (() => {
+    const q = new URLSearchParams(location.search).get('lang');
+    const v = (q === 'en' || q === 'it') ? q : store.get(LS.lang);
+    return v === 'en' ? 'en' : 'it';
+  })();
+  const CAT_EN = {
+    vulnerabilita: 'Vulnerabilities', malware: 'Malware & Ransomware', breach: 'Data breach',
+    ricerca: 'Research', difesa: 'Defense', cloud: 'Cloud & Infra', identita: 'Identity & Access',
+    policy: 'Policy & Privacy', ot: 'OT & ICS', altro: 'Other'
+  };
+  const GENRE_EN = {
+    media: 'Media', advisory: 'Advisory', ricerca: 'Research', threatintel: 'Threat Intel',
+    strumenti: 'Tools', analisi: 'Analysis'
+  };
+  const I18N = {
+    it: {
+      'meta.title': 'Osservatorio Security',
+      'meta.desc': 'Osservatorio indipendente sulla sicurezza informatica: vulnerabilità, malware, breach, advisory e ricerca, selezionati dalle fonti pubbliche.',
+      'common.close': 'Chiudi', 'common.source': 'Fonte:', 'common.more': 'continua ›',
+      'common.newsOne': '1 notizia', 'common.newsMany': '{n} notizie',
+      'count.searchOne': '1 notizia per “{q}”', 'count.searchMany': '{n} notizie per “{q}”',
+      'legend.news': 'notizie, di cui', 'legend.selected': 'selezionate e', 'legend.mustread': 'da non perdere',
+      'legend.solohot': 'Mostra solo queste', 'legend.solohotOff': 'Mostra tutte le notizie',
+      'filter.title': 'Filtri', 'filter.scartate': 'Mostra scartate', 'filter.pocOnly': 'Solo con PoC',
+      'filter.period': 'Periodo', 'filter.category': 'Categoria', 'filter.genre': 'Genere', 'filter.source': 'Fonte',
+      'filter.all': 'tutti', 'filter.none': 'nessuno', 'filter.allF': 'tutte', 'filter.noneF': 'nessuna',
+      'filter.always': 'Sempre', 'filter.last7': 'Ultimi 7 giorni', 'filter.apply': 'Applica',
+      'filter.sortNum': 'per numero', 'filter.sortAz': 'A-Z', 'filter.changeOrder': 'Cambia ordine',
+      'tip.scartate': 'Le notizie scartate dalla selezione editoriale. Nella lista hanno la barretta grigia.',
+      'tip.poc': 'Mostra solo le notizie con una PoC pubblica disponibile (ricerca su PoC-in-GitHub) o indicata esplicitamente nella fonte.',
+      'tip.category': 'Di cosa parla la notizia: vulnerabilità, malware, breach, ricerca, difesa, cloud, identità, policy, OT/ICS.',
+      'tip.genre': "Che tipo di testo è: un articolo di media, un advisory istituzionale, ricerca, threat intelligence, uno strumento open source o un'analisi.",
+      'tip.source': 'Da dove arriva la notizia: testate, istituzioni, laboratori di ricerca, threat intelligence e progetti.',
+      'view.group': 'Quali notizie', 'view.selection': 'Selezione', 'view.fav': 'I miei preferiti',
+      'view.mine': 'I miei filtri', 'view.mineEmpty': 'I miei filtri: si impostano nelle impostazioni',
+      'search.placeholder': 'Cerca fra le notizie, CVE, fonti…', 'search.slash': 'Premi / per cercare',
+      'search.filters': 'Filtri',
+      'hows.how': 'Come funziona', 'hows.settings': 'Impostazioni',
+      'settings.title': 'Impostazioni', 'settings.dark': 'Dark Mode',
+      'settings.newtab': 'Apri le notizie in una nuova scheda',
+      'settings.newtabNote': 'I link che portano fuori dal sito si aprono in una scheda a parte.',
+      'settings.remember': 'Riparti dagli ultimi filtri usati',
+      'settings.rememberNote': 'Alla prossima visita ritrovi la pagina con i filtri che stavi usando. Togliendo la spunta si riparte sempre dai filtri iniziali.',
+      'settings.myfilters': 'I miei filtri',
+      'settings.myfiltersNote': 'Scegli i filtri nella colonna a sinistra e salvali qui: in alto, accanto a Selezione e ai preferiti, compare un bottone che li rimette con un clic.',
+      'settings.saveFilters': 'Salva i filtri attuali', 'settings.deleteFilters': 'Cancellali',
+      'settings.news': 'Segnala le novità dalla mia ultima visita',
+      'settings.newsNote': "Evidenzia le notizie arrivate dopo la tua ultima visita. Togliendo la spunta si cancella l'ora salvata.",
+      'settings.lang': 'Lingua / Language', 'settings.markSeen': 'Segna tutte come viste',
+      'settings.reset': 'Azzera preferiti, letti e filtri salvati',
+      'settings.local': 'Le impostazioni restano solo nel tuo browser.',
+      'settings.savedMark': ' salvati ✓',
+      'about.tabInfo': 'Come funziona', 'about.tabLog': 'Changelog',
+      'about.visits': "Hai consultato l'osservatorio<br>{n}",
+      'about.timesOne': '1 volta', 'about.timesMany': '{n} volte',
+      'about.infoHtml': `<p>Ogni giorno la sicurezza informatica produce bollettini, advisory, CVE, analisi di minacce e notizie che si rincorrono. Questo è un <i>osservatorio indipendente</i> che raccoglie il segnale dalle fonti pubbliche e lo ordina in un'unica timeline.</p>
+<p><b>Clonato da Osservatorio AI di Enkk</b> (<a href="https://enkk.me/aio/" target="_blank" rel="noopener">enkk.me/aio</a>) perché era semplice da ricostruire e molto utile per la comunità security. Progetto indipendente, non affiliato a Enkk: codice, contenuti e dati sono originali.</p>
+<p>Le notizie arrivano in automatico dai feed di testate, istituzioni (CISA, CERT-AGID), laboratori di ricerca e threat intelligence. Una selezione editoriale tiene quelle davvero utili, scarta quelle a basso segnale (che restano visibili attivando «Mostra scartate») e marca con una barretta arancione le poche <b class="piccante">Da non perdere</b>. Le <b>Breaking</b> in cima sono i casi più urgenti del momento.</p>
+<p>Per le notizie principali la scheda ha una sintesi in italiano; per le altre trovi l'estratto della fonte, nella lingua originale. Ogni scheda indica la <b>fonte</b> principale e i riferimenti; per le notizie con CVE controlliamo se esiste una <b>PoC pubblica</b> (tramite PoC-in-GitHub): il badge <b>PoC</b> porta al repository, «PoC –» significa che non ne è stata trovata una al momento dell'aggiornamento. Puoi filtrare le sole notizie con PoC con «Solo con PoC».</p>
+<p>Le notizie sulla stessa vicenda sono raggruppate: sotto ogni scheda trovi le correlate e il pulsante «La vicenda» apre il quadro completo. Le <b>note dell'osservatore</b> aggiungono un commento breve dove serve contesto. Puoi usare la ricerca (basta premere <kbd>/</kbd>), i filtri per categoria, genere, fonte e periodo, la timeline sulla destra per muoverti fra i giorni, il cuore per salvare i preferiti e le impostazioni per cambiare tema e lingua.</p>
+<p>Preferiti, letti, filtri e impostazioni restano solo nel tuo browser: nessun dato lascia la pagina. Le fonti sono linkate articolo per articolo; i contenuti appartengono ai rispettivi autori.</p>`,
+      'about.changelogHtml': `<div class="cl"><h3><time datetime="2026-12-17">17 dicembre 2026</time></h3><ul>
+<li><span class="pill nuovo">Nuovo</span><span><b>Versione inglese completa</b>: interfaccia, filtri, dialoghi, sintesi curate e documentazione sono ora bilingui (IT/EN). Cambia lingua dal pulsante in alto o dalle impostazioni.</span></li>
+<li><span class="pill nuovo">Nuovo</span><span><b>Clonato da Osservatorio AI di Enkk</b> (enkk.me/aio) perché era semplice da ricostruire e molto utile per la comunità security. Progetto indipendente, non affiliato a Enkk.</span></li>
+<li><span class="pill nuovo">Nuovo</span><span><b>Fonti ampliate</b>: 14 nuovi feed di sicurezza, internazionali e italiani (Security Affairs, Hackread, Wired Security, Infosecurity Magazine, The Cyber Express, ESET WeLiveSecurity, Securelist, Malwarebytes Labs, Agenda Digitale Sicurezza, Cisco Talos, Google Online Security, Microsoft Security, CISA News, Rapid7). L'osservatorio raccoglie ora {items} notizie da {sources} fonti.</span></li>
+<li><span class="pill nuovo">Nuovo</span><span>Ogni scheda dichiara la <b>Fonte</b>, i riferimenti e se c'è una <b>PoC pubblica</b> (via PoC-in-GitHub): badge arancione «PoC» con link al repository, oppure «PoC –». Aggiunto l'interruttore «Solo con PoC».</span></li>
+<li><span class="pill nuovo">Nuovo</span><span>Nasce Osservatorio Security: notizie, advisory, CVE e ricerche da fonti pubbliche, con selezione editoriale, {hot} «Da non perdere», {stories} vicende, Breaking e catalogo CISA KEV.</span></li>
+<li><span class="pill nuovo">Nuovo</span><span>Preferiti, letti, filtri salvati, tema chiaro/scuro, novità dall'ultima visita e «Riparti dagli ultimi filtri» restano nel browser.</span></li>
+<li><span class="pill cambiato">Cambiato</span><span>Le notizie scartate non hanno più un voto numerico: sono escluse dalla selezione, con barretta grigia, e si vedono attivando «Mostra scartate».</span></li>
+<li><span class="pill cambiato">Cambiato</span><span>La categoria «Sicurezza» è divisa in Vulnerabilità, Malware &amp; Ransomware, Data breach, Identità &amp; Accessi, Cloud &amp; Infra, OT &amp; ICS, Difesa, Ricerca, Policy &amp; Privacy e Altro.</span></li>
+</ul></div>
+<div class="cl"><h3><time datetime="2026-12-10">10 dicembre 2026</time></h3><ul>
+<li><span class="pill nuovo">Nuovo</span><span>Timeline laterale per navigare i giorni con notizie e vedere a colpo d'occhio i casi più caldi.</span></li>
+<li><span class="pill nuovo">Nuovo</span><span>Filtri per fonte con conteggi aggiornati e ordinamento per numero o alfabetico.</span></li>
+<li><span class="pill corretto">Corretto</span><span>I link esterni si aprono in una nuova scheda (disattivabile) e le icone delle fonti sono coerenti in lista, breaking e vicende.</span></li>
+</ul></div>
+<div class="cl"><h3><time datetime="2026-12-01">1 dicembre 2026</time></h3><ul>
+<li><span class="pill nuovo">Nuovo</span><span>Prima versione dell'osservatorio: feed, ricerca, filtri, preferiti e tema panna.</span></li>
+</ul></div>`,
+      'story.title': 'La vicenda', 'story.link': '↪ Vai alla vicenda',
+      'story.newsOne': '1 notizia', 'story.newsMany': '{n} notizie',
+      'story.moreOne': '…altra notizia…', 'story.moreMany': '…altre {n} notizie…',
+      'note.title': "Nota dell'osservatore", 'note.observer': 'Osservatore',
+      'fav.add': 'Aggiungi ai preferiti', 'fav.remove': 'Togli dai preferiti',
+      'new.since': 'Nuove dalla tua ultima visita',
+      'empty.filter': 'Nessuna notizia con questi filtri.',
+      'empty.other': "Nessun'altra notizia con questi filtri. Le Breaking restano in cima.",
+      'more.button': 'Mostra altre {n} notizie ({m} rimaste)',
+      'tl.aria': 'Vai a un giorno',
+      'poc.sourceTitle': 'PoC indicata nella fonte', 'poc.linkTitle': 'Link a una PoC nella fonte',
+      'poc.publicOne': 'PoC pubblica per {cve}{repo}',
+      'poc.publicMany': 'PoC pubblica per {cve} ({n} repository){repo}',
+      'poc.noneTitle': "Nessuna PoC pubblica trovata su PoC-in-GitHub al momento dell'aggiornamento",
+      'update.title': 'Ultimo aggiornamento',
+      'toast.filtersSaved': 'Filtri attuali salvati.', 'toast.filtersRemoved': 'Filtri salvati rimossi.',
+      'toast.allSeen': 'Tutte le notizie sono segnate come viste.',
+      'toast.reset': 'Preferiti, letti e filtri salvati azzerati.',
+      'toast.needSave': 'Salva prima i filtri attuali nelle impostazioni.',
+      'toast.confirmReset': 'Azzerare preferiti, notizie lette e filtri salvati? Le impostazioni restano.',
+      'agg.title': "Nuove funzionalità nell'osservatorio!", 'agg.cta': 'clicca per saperne di più',
+      'breaking.lessHour': "da meno di un'ora", 'breaking.hour': 'da {h} ora', 'breaking.hours': 'da {h} ore',
+      'breaking.days': 'da {n} giorni',
+      'footer.text': 'Osservatorio Security — {items} notizie da {sources} fonti pubbliche · Ultimo aggiornamento {label} · <b>Clonato da Osservatorio AI di Enkk</b> (<a href="https://enkk.me/aio/" target="_blank" rel="noopener">enkk.me/aio</a>) perché era semplice da ricostruire e molto utile per la comunità security. Progetto indipendente, non affiliato a Enkk.',
+      'lang.switch': 'Switch to English',
+      'cat.vulnerabilita': 'Vulnerabilità', 'cat.malware': 'Malware & Ransomware', 'cat.breach': 'Data breach',
+      'cat.ricerca': 'Ricerca', 'cat.difesa': 'Difesa', 'cat.cloud': 'Cloud & Infra',
+      'cat.identita': 'Identità & Accessi', 'cat.policy': 'Policy & Privacy', 'cat.ot': 'OT & ICS', 'cat.altro': 'Altro',
+      'genre.media': 'Media', 'genre.advisory': 'Advisory', 'genre.ricerca': 'Ricerca',
+      'genre.threatintel': 'Threat Intel', 'genre.strumenti': 'Strumenti', 'genre.analisi': 'Analisi',
+    },
+    en: {
+      'meta.title': 'Security Observatory',
+      'meta.desc': 'Independent observatory on cybersecurity: vulnerabilities, malware, breaches, advisories and research selected from public sources.',
+      'common.close': 'Close', 'common.source': 'Source:', 'common.more': 'more ›',
+      'common.newsOne': '1 news item', 'common.newsMany': '{n} news items',
+      'count.searchOne': '1 news item for “{q}”', 'count.searchMany': '{n} news items for “{q}”',
+      'legend.news': 'news items, of which', 'legend.selected': 'selected and', 'legend.mustread': 'must-read',
+      'legend.solohot': 'Show only these', 'legend.solohotOff': 'Show all news',
+      'filter.title': 'Filters', 'filter.scartate': 'Show discarded', 'filter.pocOnly': 'PoC only',
+      'filter.period': 'Period', 'filter.category': 'Category', 'filter.genre': 'Genre', 'filter.source': 'Source',
+      'filter.all': 'all', 'filter.none': 'none', 'filter.allF': 'all', 'filter.noneF': 'none',
+      'filter.always': 'All time', 'filter.last7': 'Last 7 days', 'filter.apply': 'Apply',
+      'filter.sortNum': 'by count', 'filter.sortAz': 'A-Z', 'filter.changeOrder': 'Change order',
+      'tip.scartate': 'Items discarded by the editorial selection. They show a grey bar in the list.',
+      'tip.poc': 'Show only items with a public PoC available (PoC-in-GitHub lookup) or explicitly mentioned by the source.',
+      'tip.category': 'What the item is about: vulnerabilities, malware, breaches, research, defense, cloud, identity, policy, OT/ICS.',
+      'tip.genre': 'What kind of text it is: a media article, an institutional advisory, research, threat intelligence, an open-source tool or an analysis.',
+      'tip.source': 'Where the item comes from: outlets, institutions, research labs, threat intelligence and projects.',
+      'view.group': 'Which news', 'view.selection': 'Selection', 'view.fav': 'My favourites',
+      'view.mine': 'My filters', 'view.mineEmpty': 'My filters: set them in settings',
+      'search.placeholder': 'Search news, CVEs, sources…', 'search.slash': 'Press / to search',
+      'search.filters': 'Filters',
+      'hows.how': 'How it works', 'hows.settings': 'Settings',
+      'settings.title': 'Settings', 'settings.dark': 'Dark mode',
+      'settings.newtab': 'Open news in a new tab',
+      'settings.newtabNote': 'Links pointing outside the site open in a separate tab.',
+      'settings.remember': 'Resume from the last filters used',
+      'settings.rememberNote': 'On your next visit the page restores the filters you were using. Uncheck to always start from the default filters.',
+      'settings.myfilters': 'My filters',
+      'settings.myfiltersNote': 'Choose filters in the left column and save them here: a button next to Selection and favourites restores them in one click.',
+      'settings.saveFilters': 'Save current filters', 'settings.deleteFilters': 'Delete them',
+      'settings.news': 'Highlight news since my last visit',
+      'settings.newsNote': 'Highlights items arrived after your last visit. Unchecking clears the saved time.',
+      'settings.lang': 'Language / Lingua', 'settings.markSeen': 'Mark all as seen',
+      'settings.reset': 'Reset favourites, read items and saved filters',
+      'settings.local': 'Settings stay only in your browser.',
+      'settings.savedMark': ' saved ✓',
+      'about.tabInfo': 'How it works', 'about.tabLog': 'Changelog',
+      'about.visits': 'You have visited the observatory<br>{n}',
+      'about.timesOne': 'once', 'about.timesMany': '{n} times',
+      'about.infoHtml': `<p>Every day cybersecurity produces advisories, bulletins, CVEs, threat analyses and fast-moving news. This is an <i>independent observatory</i> that gathers signals from public sources and sorts them into a single timeline.</p>
+<p><b>Cloned from Enkk's Osservatorio AI</b> (<a href="https://enkk.me/aio/" target="_blank" rel="noopener">enkk.me/aio</a>) because it was simple to rebuild and very useful for the security community. Independent project, not affiliated with Enkk: code, content and data are original.</p>
+<p>News items arrive automatically from feeds of media outlets, institutions (CISA, CERT-AGID), research labs and threat intelligence teams. An editorial selection keeps what is genuinely useful, discards low-signal items (still visible with “Show discarded”) and marks the few <b class="piccante">Must-read</b> items with an orange bar. <b>Breaking</b> at the top covers the most urgent cases of the moment.</p>
+<p>Key items include a summary; other items show an excerpt from the source in its original language. Every card states its primary <b>source</b> and references; for items with a CVE we check whether a <b>public PoC</b> exists (via PoC-in-GitHub): the <b>PoC</b> badge links to the repository, while “PoC –” means none was found at update time. You can filter items with a PoC using “PoC only”.</p>
+<p>Items about the same story are grouped: below each card you find related items and the “Open story” button shows the full picture. <b>Observer notes</b> add brief context where needed. Use search (press <kbd>/</kbd>), filters by category, genre, source and period, the timeline on the right to move across days, the heart to save favourites and settings to change theme and language.</p>
+<p>Favourites, read items, filters and settings stay only in your browser: no data leaves the page. Sources are linked article by article; content belongs to its respective authors.</p>`,
+      'about.changelogHtml': `<div class="cl"><h3><time datetime="2026-12-17">17 December 2026</time></h3><ul>
+<li><span class="pill nuovo">New</span><span><b>Full English version</b>: interface, filters, dialogs, curated summaries and documentation are now bilingual (IT/EN). Switch language from the top button or settings.</span></li>
+<li><span class="pill nuovo">New</span><span><b>Cloned from Enkk's Osservatorio AI</b> (enkk.me/aio) because it was simple to rebuild and very useful for the security community. Independent project, not affiliated with Enkk.</span></li>
+<li><span class="pill nuovo">New</span><span><b>Expanded sources</b>: 14 new security feeds, international and Italian (Security Affairs, Hackread, Wired Security, Infosecurity Magazine, The Cyber Express, ESET WeLiveSecurity, Securelist, Malwarebytes Labs, Agenda Digitale Sicurezza, Cisco Talos, Google Online Security, Microsoft Security, CISA News, Rapid7). The observatory now collects {items} news items from {sources} sources.</span></li>
+<li><span class="pill nuovo">New</span><span>Every card states its <b>Source</b>, references and whether a <b>public PoC</b> exists (via PoC-in-GitHub): orange “PoC” badge linking to the repository, or “PoC –”. Added the “PoC only” switch.</span></li>
+<li><span class="pill nuovo">New</span><span>Security Observatory is born: news, advisories, CVEs and research from public sources, with editorial selection, {hot} must-read items, {stories} stories, Breaking and the CISA KEV catalog.</span></li>
+<li><span class="pill nuovo">New</span><span>Favourites, read items, saved filters, light/dark theme, news since last visit and “Resume from the last filters used” stay in the browser.</span></li>
+<li><span class="pill cambiato">Changed</span><span>Discarded items no longer have a numeric score: they are excluded from the selection, marked with a grey bar, and visible with “Show discarded”.</span></li>
+<li><span class="pill cambiato">Changed</span><span>The “Security” category is split into Vulnerabilities, Malware &amp; Ransomware, Data breach, Identity &amp; Access, Cloud &amp; Infra, OT &amp; ICS, Defense, Research, Policy &amp; Privacy and Other.</span></li>
+</ul></div>
+<div class="cl"><h3><time datetime="2026-12-10">10 December 2026</time></h3><ul>
+<li><span class="pill nuovo">New</span><span>Side timeline to navigate days with news and spot the hottest cases at a glance.</span></li>
+<li><span class="pill nuovo">New</span><span>Source filters with live counts and sorting by count or alphabetically.</span></li>
+<li><span class="pill corretto">Fixed</span><span>External links open in a new tab (can be disabled) and source icons are consistent across list, breaking and stories.</span></li>
+</ul></div>
+<div class="cl"><h3><time datetime="2026-12-01">1 December 2026</time></h3><ul>
+<li><span class="pill nuovo">New</span><span>First version of the observatory: feeds, search, filters, favourites and cream theme.</span></li>
+</ul></div>`,
+      'story.title': 'The story', 'story.link': '↪ Open story',
+      'story.newsOne': '1 news item', 'story.newsMany': '{n} news items',
+      'story.moreOne': '…1 more item…', 'story.moreMany': '…{n} more items…',
+      'note.title': "Observer's note", 'note.observer': 'Observer',
+      'fav.add': 'Add to favourites', 'fav.remove': 'Remove from favourites',
+      'new.since': 'New since your last visit',
+      'empty.filter': 'No news items with these filters.',
+      'empty.other': 'No other news items with these filters. Breaking items stay at the top.',
+      'more.button': 'Show {n} more news items ({m} left)',
+      'tl.aria': 'Jump to a day',
+      'poc.sourceTitle': 'PoC mentioned in the source', 'poc.linkTitle': 'Link to a PoC in the source',
+      'poc.publicOne': 'Public PoC for {cve}{repo}',
+      'poc.publicMany': 'Public PoC for {cve} ({n} repositories){repo}',
+      'poc.noneTitle': 'No public PoC found on PoC-in-GitHub at update time',
+      'update.title': 'Last update',
+      'toast.filtersSaved': 'Current filters saved.', 'toast.filtersRemoved': 'Saved filters removed.',
+      'toast.allSeen': 'All news items marked as seen.',
+      'toast.reset': 'Favourites, read items and saved filters reset.',
+      'toast.needSave': 'Save your current filters in settings first.',
+      'toast.confirmReset': 'Reset favourites, read news and saved filters? Settings are kept.',
+      'agg.title': 'New features in the observatory!', 'agg.cta': 'click to learn more',
+      'breaking.lessHour': 'less than an hour ago', 'breaking.hour': '{h} hour ago', 'breaking.hours': '{h} hours ago',
+      'breaking.days': '{n} days ago',
+      'footer.text': 'Security Observatory — {items} news items from {sources} public sources · Last update {label} · <b>Cloned from Enkk\'s Osservatorio AI</b> (<a href="https://enkk.me/aio/" target="_blank" rel="noopener">enkk.me/aio</a>) because it was simple to rebuild and very useful for the security community. Independent project, not affiliated with Enkk.',
+      'lang.switch': 'Passa all\'italiano',
+      'cat.vulnerabilita': 'Vulnerabilities', 'cat.malware': 'Malware & Ransomware', 'cat.breach': 'Data breach',
+      'cat.ricerca': 'Research', 'cat.difesa': 'Defense', 'cat.cloud': 'Cloud & Infra',
+      'cat.identita': 'Identity & Access', 'cat.policy': 'Policy & Privacy', 'cat.ot': 'OT & ICS', 'cat.altro': 'Other',
+      'genre.media': 'Media', 'genre.advisory': 'Advisory', 'genre.ricerca': 'Research',
+      'genre.threatintel': 'Threat Intel', 'genre.strumenti': 'Tools', 'genre.analisi': 'Analysis',
+    }
+  };
+  function t(key, vars) {
+    let s = (I18N[lang] && I18N[lang][key] != null) ? I18N[lang][key] : (I18N.it[key] != null ? I18N.it[key] : key);
+    if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll('{' + k + '}', String(v));
+    return s;
+  }
+  const catLabel = id => lang === 'en' ? (CAT_EN[id] || CATS.get(id)?.label || id) : (CATS.get(id)?.label || id);
+  const genreLabel = id => lang === 'en' ? (GENRE_EN[id] || GENRES.get(id)?.label || id) : (GENRES.get(id)?.label || id);
+  const storyLabel = st => lang === 'en' ? (st.label_en || st.label) : st.label;
+  const localizedWhy = it => lang === 'en' ? (it.why_en || it.why || '') : (it.why || '');
+  const localizedNote = it => lang === 'en' ? (it.note_en || it.note || '') : (it.note || '');
+
   const state = {
     q: '', view: 'selezione', scartate: false, soloHot: false, pocOnly: false, periodo: '',
     cat: new Set(ALL.cat), tipo: new Set(ALL.tipo), fonte: new Set(ALL.fonte),
@@ -57,10 +275,19 @@
   const safeUrl = u => /^https?:\/\//i.test(String(u || '')) ? u : '#';
   const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const dateObj = d => new Date(d + 'T12:00:00Z');
-  const shortDate = d => { const dt = dateObj(d); return `${dt.getUTCDate()} ${MESI[dt.getUTCMonth()]}`; };
-  const longDate = d => new Intl.DateTimeFormat('it-IT', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(dateObj(d));
-  const longDateYear = d => new Intl.DateTimeFormat('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(dateObj(d));
-  const monthLabel = ym => { const [y, m] = ym.split('-'); return `${MESI_LONG[+m - 1] || m} ${y}`; };
+  const locale = () => lang === 'en' ? 'en-GB' : 'it-IT';
+  const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+  const shortDate = d => {
+    const dt = dateObj(d);
+    if (lang === 'en') return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(dt);
+    return `${dt.getUTCDate()} ${MESI[dt.getUTCMonth()]}`;
+  };
+  const longDate = d => new Intl.DateTimeFormat(locale(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(dateObj(d));
+  const longDateYear = d => new Intl.DateTimeFormat(locale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(dateObj(d));
+  const monthLabel = ym => {
+    const dt = dateObj(ym + '-01');
+    return cap(new Intl.DateTimeFormat(locale(), { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(dt));
+  };
   const newTab = () => getBool(LS.schede, true);
   const tabAttrs = () => newTab() ? ' target="_blank" rel="noopener"' : '';
   const remembering = () => getBool(LS.ricorda, true);
@@ -68,9 +295,9 @@
   function sinceLabel(epoch) {
     const diff = Math.max(0, Math.floor(Date.now() / 1000 - epoch));
     const m = Math.floor(diff / 60), h = Math.floor(m / 60);
-    if (m < 60) return 'da meno di un\'ora';
-    if (h < 48) return `da ${h} ${h === 1 ? 'ora' : 'ore'}`;
-    return `da ${Math.floor(h / 24)} giorni`;
+    if (m < 60) return t('breaking.lessHour');
+    if (h < 48) return t(h === 1 ? 'breaking.hour' : 'breaking.hours', { h });
+    return t('breaking.days', { n: Math.floor(h / 24) });
   }
 
   let toastTimer = null;
@@ -91,8 +318,8 @@
     if (!toks.length) return true;
     const src = SOURCES.get(it.source);
     const hay = norm([
-      it.title, it.why, it.note || '', (it.cve || []).join(' '),
-      CATS.get(it.cat)?.label, GENRES.get(it.genre)?.label, src?.name,
+      it.title, it.why, it.why_en || '', it.note || '', it.note_en || '', (it.cve || []).join(' '),
+      CATS.get(it.cat)?.label, GENRES.get(it.genre)?.label, CAT_EN[it.cat] || '', GENRE_EN[it.genre] || '', src?.name,
       (it.refs || []).map(r => r.label).join(' ')
     ].join(' '));
     return toks.every(t => hay.includes(t));
@@ -124,20 +351,20 @@
   function buildFilters() {
     // periodo
     $('#periodo-list').innerHTML =
-      `<label><input type="radio" name="periodo" value="" checked> Sempre <span class="n"></span></label>` +
-      `<label><input type="radio" name="periodo" value="7g"> Ultimi 7 giorni <span class="n"></span></label>` +
+      `<label><input type="radio" name="periodo" value="" checked> ${esc(t('filter.always'))} <span class="n"></span></label>` +
+      `<label><input type="radio" name="periodo" value="7g"> ${esc(t('filter.last7'))} <span class="n"></span></label>` +
       monthsAvailable.map(ym => `<label><input type="radio" name="periodo" value="${ym}"> ${esc(monthLabel(ym))} <span class="n"></span></label>`).join('');
 
     // categorie
     $('#cat-list').innerHTML = ALL.cat.map(id => {
       const c = CATS.get(id);
-      return `<label data-val="${id}"><input type="checkbox" name="cat" value="${id}" checked> <span class="cat"><svg class="ic" aria-hidden="true"><use href="#${c.icon}"/></svg>${esc(c.label)}</span> <span class="n">0</span></label>`;
+      return `<label data-val="${id}"><input type="checkbox" name="cat" value="${id}" checked> <span class="cat"><svg class="ic" aria-hidden="true"><use href="#${c.icon}"/></svg>${esc(catLabel(id))}</span> <span class="n">0</span></label>`;
     }).join('');
 
     // generi
     $('#tipo-list').innerHTML = ALL.tipo.map(id => {
       const g = GENRES.get(id);
-      return `<label data-val="${id}"><input type="checkbox" name="tipo" value="${id}" checked> <span class="cat"><svg class="ic" aria-hidden="true"><use href="#${g.icon}"/></svg>${esc(g.label)}</span> <span class="n">0</span></label>`;
+      return `<label data-val="${id}"><input type="checkbox" name="tipo" value="${id}" checked> <span class="cat"><svg class="ic" aria-hidden="true"><use href="#${g.icon}"/></svg>${esc(genreLabel(id))}</span> <span class="n">0</span></label>`;
     }).join('');
 
     buildSourceList();
@@ -147,10 +374,11 @@
     const counts = new Map(ALL.fonte.map(id => [id, 0]));
     for (const it of DATA.items) counts.set(it.source, (counts.get(it.source) || 0) + 1);
     const ids = [...ALL.fonte];
+    const col = locale();
     if (state.sortFonte === 'az') {
-      ids.sort((a, b) => (SOURCES.get(a)?.name || a).localeCompare(SOURCES.get(b)?.name || b, 'it'));
+      ids.sort((a, b) => (SOURCES.get(a)?.name || a).localeCompare(SOURCES.get(b)?.name || b, col));
     } else {
-      ids.sort((a, b) => (counts.get(b) - counts.get(a)) || (SOURCES.get(a)?.name || a).localeCompare(SOURCES.get(b)?.name || b, 'it'));
+      ids.sort((a, b) => (counts.get(b) - counts.get(a)) || (SOURCES.get(a)?.name || a).localeCompare(SOURCES.get(b)?.name || b, col));
     }
     return ids;
   }
@@ -182,10 +410,14 @@
       const on = b.dataset.v === state.view;
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      if (b.dataset.v === 'miei') {
+      let label;
+      if (b.dataset.v === 'selezione') label = t('view.selection');
+      else if (b.dataset.v === 'preferiti') label = t('view.fav');
+      else {
         b.classList.toggle('vuoto', MIEI == null);
-        b.title = MIEI == null ? 'I miei filtri: si impostano nelle impostazioni' : 'I miei filtri';
+        label = MIEI == null ? t('view.mineEmpty') : t('view.mine');
       }
+      b.title = label; b.setAttribute('aria-label', label);
     }
     $('#favCount').textContent = String(PREFS.size);
   }
@@ -206,9 +438,10 @@
     if (per) per.checked = true;
     const sh = $('#solohot');
     sh.classList.toggle('on', state.soloHot);
-    sh.title = state.soloHot ? 'Mostra tutte le notizie' : 'Mostra solo queste';
+    sh.title = state.soloHot ? t('legend.solohotOff') : t('legend.solohot');
     syncViewButtons();
-    $('#sortFonte').textContent = state.sortFonte === 'az' ? 'A-Z' : 'per numero';
+    $('#sortFonte').textContent = state.sortFonte === 'az' ? t('filter.sortAz') : t('filter.sortNum');
+    $('#sortFonte').title = t('filter.changeOrder');
   }
 
   function updateFacets() {
@@ -279,6 +512,7 @@
     const p = new URLSearchParams();
     if (includeQ && state.q) p.set('q', state.q);
     if (includeView && state.view === 'preferiti') p.set('pref', '1');
+    if (includeView && lang === 'en') p.set('lang', 'en');
     if (state.scartate) p.set('scartate', '1');
     if (state.soloHot) p.set('hot', '1');
     if (state.pocOnly) p.set('poc', '1');
@@ -305,52 +539,52 @@
   /* ---------- rendering schede ---------- */
   function srcSpan(sourceId, genreId) {
     const s = SOURCES.get(sourceId);
-    const g = GENRES.get(genreId);
-    const title = `${g ? g.label + ' · ' : ''}${s ? s.name : sourceId}`;
+    const title = `${genreId ? genreLabel(genreId) + ' · ' : ''}${s ? s.name : sourceId}`;
     return `<span class="src" title="${esc(title)}"><span class="logo-mono">${esc(s ? s.badge : '?')}</span></span>`;
   }
   function catSpan(catId, cls = '') {
     const c = CATS.get(catId) || { label: catId, icon: 'i-altro' };
-    return `<span class="cat${cls ? ' ' + cls : ''}"><svg class="ic" aria-hidden="true"><use href="#${c.icon}"/></svg>${esc(c.label)}</span>`;
+    return `<span class="cat${cls ? ' ' + cls : ''}"><svg class="ic" aria-hidden="true"><use href="#${c.icon}"/></svg>${esc(catLabel(catId))}</span>`;
   }
   function favButton(it, cls = '') {
     const on = PREFS.has(it.id);
-    const t = on ? 'Togli dai preferiti' : 'Aggiungi ai preferiti';
-    return `<button type="button" class="fav${cls ? ' ' + cls : ''}" data-k="${it.id}" aria-pressed="${on}" title="${t}" aria-label="${t}"><svg class="ic" aria-hidden="true"><use href="#i-cuore"/></svg></button>`;
+    const title = on ? t('fav.remove') : t('fav.add');
+    return `<button type="button" class="fav${cls ? ' ' + cls : ''}" data-k="${it.id}" aria-pressed="${on}" title="${esc(title)}" aria-label="${esc(title)}"><svg class="ic" aria-hidden="true"><use href="#i-cuore"/></svg></button>`;
   }
   function noteHtml(it) {
-    if (!it.note) return '';
-    return `<div class="nota" data-k="${it.id}"><span class="nx"><b>Osservatore</b>${esc(it.note)}</span><button type="button" class="vt">continua ›</button></div>`;
+    const note = localizedNote(it);
+    if (!note) return '';
+    return `<div class="nota" data-k="${it.id}"><span class="nx"><b>${esc(t('note.observer'))}</b>${esc(note)}</span><button type="button" class="vt">${esc(t('common.more'))}</button></div>`;
   }
   function pocHtml(it) {
     const p = it.poc;
     if (!p) return '';
     if (p.available) {
       let title;
-      if (p.kind === 'source') title = 'PoC indicata nella fonte';
-      else if (p.kind === 'link') title = 'Link a una PoC nella fonte';
+      if (p.kind === 'source') title = t('poc.sourceTitle');
+      else if (p.kind === 'link') title = t('poc.linkTitle');
       else {
         const repo = p.repo ? ' — ' + p.repo : '';
-        const n = p.count > 1 ? ` (${p.count} repository)` : '';
-        title = `PoC pubblica${p.cve ? ' per ' + p.cve : ''}${n}${repo}`;
+        const key = p.count > 1 ? 'poc.publicMany' : 'poc.publicOne';
+        title = t(key, { cve: p.cve || '', n: p.count || 1, repo });
       }
       const n = p.count > 1 ? ` ×${p.count}` : '';
       const url = p.url || it.url;
       return `<a class="poc on ext" href="${esc(safeUrl(url))}"${tabAttrs()} title="${esc(title)}" aria-label="${esc(title)}"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg>PoC${esc(n)}</a>`;
     }
-    return `<span class="poc no" title="Nessuna PoC pubblica trovata su PoC-in-GitHub al momento dell'aggiornamento">PoC –</span>`;
+    return `<span class="poc no" title="${esc(t('poc.noneTitle'))}">PoC –</span>`;
   }
   function refsHtml(it, opts = {}) {
     const refs = (it.refs || []).slice(0, 4);
     let out = catSpan(it.cat, 'mcat');
     if (!opts.noStoryLink && it.story && (STORIES.get(it.story)?.items.length || 0) >= 2) {
-      out += `<button type="button" class="vic-va" data-story="${it.story}">↪ Vai alla vicenda</button>`;
+      out += `<button type="button" class="vic-va" data-story="${it.story}">${esc(t('story.link'))}</button>`;
     }
     const seenURLs = new Set();
     const uniqRefs = refs.filter(r => { const u = safeUrl(r.url); if (seenURLs.has(u)) return false; seenURLs.add(u); return true; });
     const primary = uniqRefs.shift();
     if (primary) {
-      out += `<span class="fonte-lbl">Fonte:</span> <a class="ext" href="${esc(safeUrl(primary.url))}"${tabAttrs()}>${esc(primary.label)}</a>`;
+      out += `<span class="fonte-lbl">${esc(t('common.source'))}</span> <a class="ext" href="${esc(safeUrl(primary.url))}"${tabAttrs()}>${esc(primary.label)}</a>`;
     }
     if (uniqRefs.length) {
       out += ' · ' + uniqRefs.map(r => `<a class="ext" href="${esc(safeUrl(r.url))}"${tabAttrs()}>${esc(r.label)}</a>`).join(' · ');
@@ -366,10 +600,11 @@
     const rowsAll = members.filter(m => m.id !== it.id);
     const rows = rowsAll.slice(0, 2);
     const more = rowsAll.length - rows.length;
+    const totalLabel = t(members.length === 1 ? 'story.newsOne' : 'story.newsMany', { n: members.length });
     return `<div class="prevs">` +
-      `<button type="button" class="linkbtn tutte ph" data-story="${st.id}"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>La vicenda <span style="color:var(--muted);font-weight:400">· ${members.length} notizie</span></button>` +
+      `<button type="button" class="linkbtn tutte ph" data-story="${st.id}"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>${esc(t('story.title'))} <span style="color:var(--muted);font-weight:400">· ${esc(totalLabel)}</span></button>` +
       rows.map(m => `<div class="prev"><time datetime="${m.date}">${shortDate(m.date)}</time>${srcSpan(m.source, m.genre)}<a class="pt" href="#n-${m.id}" data-k="${m.id}" data-story="${st.id}">${esc(m.title)}</a></div>`).join('') +
-      (more > 0 ? `<button type="button" class="linkbtn tutte piu" data-story="${st.id}">…altre ${more} ${more === 1 ? 'notizia' : 'notizie'}…</button>` : '') +
+      (more > 0 ? `<button type="button" class="linkbtn tutte piu" data-story="${st.id}">${esc(t(more === 1 ? 'story.moreOne' : 'story.moreMany', { n: more }))}</button>` : '') +
       `</div>`;
   }
 
@@ -379,13 +614,14 @@
     if (it.scartata) cls.push('k-fuori');
     if (PREFS.has(it.id)) cls.push('fav-on');
     if (opts.newIds && opts.newIds.has(it.id)) cls.push('new');
-    const stitle = `${GENRES.get(it.genre)?.label || it.genre} · ${SOURCES.get(it.source)?.name || it.source}`;
+    const stitle = `${genreLabel(it.genre)} · ${SOURCES.get(it.source)?.name || it.source}`;
     const link = safeUrl(it.url);
+    const why = localizedWhy(it);
     return `<div class="${cls.join(' ')}" id="n-${it.id}" data-k="${it.id}" data-d="${it.date}" data-a="${it.added}">` +
       `<time datetime="${it.date}" title="${esc(longDateYear(it.date))}">${shortDate(it.date)}${favButton(it)}</time>` +
       `<div class="body">` +
         `<h3><a class="ext" href="${esc(link)}"${tabAttrs()}><span class="src" title="${esc(stitle)}"><span class="logo-mono">${esc(SOURCES.get(it.source)?.badge || '?')}</span></span><span class="ttl">${esc(it.title)}</span></a><span class="marks">${catSpan(it.cat)}</span></h3>` +
-        `<div class="why">${it.why ? `<p>${esc(it.why)}</p>` : ''}${noteHtml(it)}</div>` +
+        `<div class="why">${why ? `<p>${esc(why)}</p>` : ''}${noteHtml(it)}</div>` +
         refsHtml(it) +
         storyPreviewHtml(it) +
       `</div>` +
@@ -436,7 +672,7 @@
         lastDate = it.date;
       }
       if (newSet.has(it.id) && !sepDone) {
-        html += `<div class="nvsep">Nuove dalla tua ultima visita</div>`;
+        html += `<div class="nvsep">${esc(t('new.since'))}</div>`;
         sepDone = true;
       }
       html += renderItem(it, { newIds: newSet });
@@ -449,15 +685,16 @@
     const more = $('#more');
     if (remaining > 0) {
       more.hidden = false;
-      more.textContent = `Mostra altre ${Math.min(PAGE, remaining)} notizie (${remaining} rimaste)`;
+      more.textContent = t('more.button', { n: Math.min(PAGE, remaining), m: remaining });
     } else {
       more.hidden = true;
     }
     $('#none').hidden = listItems.length > 0;
-    $('#none').textContent = (breakingVisible && listItems.length === 0)
-      ? 'Nessun\'altra notizia con questi filtri. Le Breaking restano in cima.'
-      : 'Nessuna notizia con questi filtri.';
-    $('#count').textContent = `${listItems.length} ${listItems.length === 1 ? 'notizia' : 'notizie'}${state.q ? ` per “${state.q}”` : ''}`;
+    $('#none').textContent = (breakingVisible && listItems.length === 0) ? t('empty.other') : t('empty.filter');
+    const unit = listItems.length === 1 ? t('common.newsOne') : t('common.newsMany', { n: listItems.length });
+    $('#count').textContent = state.q
+      ? t(listItems.length === 1 ? 'count.searchOne' : 'count.searchMany', { n: listItems.length, q: state.q })
+      : unit;
   }
 
   /* ---------- timeline ---------- */
@@ -563,13 +800,15 @@
   }
 
   /* ---------- dialoghi ---------- */
+  let currentTab = 'tab-info';
   function openTab(id) {
-    for (const t of $$('.tabs button')) {
-      const on = t.getAttribute('aria-controls') === id;
-      t.setAttribute('aria-selected', on ? 'true' : 'false');
-      const pane = document.getElementById(t.getAttribute('aria-controls'));
+    currentTab = id;
+    for (const tab of $$('.tabs button')) {
+      const on = tab.getAttribute('aria-controls') === id;
+      tab.setAttribute('aria-selected', on ? 'true' : 'false');
+      const pane = document.getElementById(tab.getAttribute('aria-controls'));
       if (pane) pane.classList.toggle('off', !on);
-      if (on) $('#ptitle').textContent = t.textContent;
+      if (on) $('#ptitle').textContent = t(tab.getAttribute('aria-controls') === 'tab-log' ? 'about.tabLog' : 'about.tabInfo');
     }
     if (id === 'tab-log') markChangelogSeen();
   }
@@ -585,11 +824,12 @@
     if (it.scartata) cls.push('k-fuori');
     if (PREFS.has(it.id)) cls.push('fav-on');
     const link = safeUrl(it.url);
+    const why = localizedWhy(it), note = localizedNote(it);
     return `<div class="${cls.join(' ')}" data-k="${it.id}" id="sfi-${it.id}">` +
       `<time datetime="${it.date}" title="${esc(longDateYear(it.date))}">${shortDate(it.date)}${favButton(it)}</time>` +
       `<h4><span>${srcSpan(it.source, it.genre)}<a class="ext" href="${esc(link)}"${tabAttrs()}>${esc(it.title)}</a></span><span class="marks">${catSpan(it.cat)}</span></h4>` +
-      (it.why ? `<p>${esc(it.why)}</p>` : '') +
-      (it.note ? `<div class="nota"><span class="nx"><b>Osservatore</b>${esc(it.note)}</span></div>` : '') +
+      (why ? `<p>${esc(why)}</p>` : '') +
+      (note ? `<div class="nota"><span class="nx"><b>${esc(t('note.observer'))}</b>${esc(note)}</span></div>` : '') +
       refsHtml(it, { noStoryLink: true }) +
       `</div>`;
   }
@@ -599,11 +839,14 @@
     if (!st) return;
     const members = st.items.map(id => byId.get(id)).filter(Boolean);
     if (!members.length) return;
-    $('#story-title').textContent = st.label || '';
+    const label = storyLabel(st);
+    const countTxt = t(members.length === 1 ? 'story.newsOne' : 'story.newsMany', { n: members.length });
+    $('#story-title').textContent = label;
     $('#story-body').innerHTML =
-      `<div class="fsec"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>${esc(st.label || 'La vicenda')} <span style="color:var(--muted);font-weight:400">· ${members.length} notizie</span></div>` +
+      `<div class="fsec"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>${esc(label)} <span style="color:var(--muted);font-weight:400">· ${esc(countTxt)}</span></div>` +
       members.map(renderStoryItem).join('');
     const dlg = $('#storyd');
+    dlg.setAttribute('aria-label', t('story.title'));
     if (!dlg.open) dlg.showModal();
     if (focusId) {
       requestAnimationFrame(() => {
@@ -620,7 +863,8 @@
   function openNote(it) {
     if (!it || !it.note) return;
     $('#nota-title').textContent = it.title;
-    $('#nota-text').textContent = it.note;
+    $('#nota-text').textContent = localizedNote(it);
+    $('#notad').setAttribute('aria-label', t('note.title'));
     $('#notad').showModal();
   }
 
@@ -631,8 +875,8 @@
     const on = PREFS.has(id);
     for (const b of $$(`.fav[data-k="${id}"]`)) {
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      const t = on ? 'Togli dai preferiti' : 'Aggiungi ai preferiti';
-      b.title = t; b.setAttribute('aria-label', t);
+      const title = on ? t('fav.remove') : t('fav.add');
+      b.title = title; b.setAttribute('aria-label', title);
     }
     for (const el of $$(`.it[data-k="${id}"], .fi[data-k="${id}"]`)) el.classList.toggle('fav-on', on);
     $('#favCount').textContent = String(PREFS.size);
@@ -647,7 +891,94 @@
     if (el) el.classList.remove('new');
   }
 
+  /* ---------- lingua: applicazione e cambio ---------- */
+  let visitCount = 1;
+  function statsVars() {
+    return {
+      items: DATA.items.length,
+      sources: DATA.sources.length,
+      selected: DATA.items.filter(i => !i.scartata).length,
+      hot: DATA.items.filter(i => i.hot && !i.scartata).length,
+      stories: DATA.stories.length
+    };
+  }
+  function updatedLabel() {
+    if (lang !== 'en') return DATA.generatedLabel || '';
+    try {
+      const d = new Date(DATA.generatedAt);
+      const datePart = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(d);
+      const timePart = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'UTC' }).format(d);
+      return `${datePart}, ${timePart}`;
+    } catch { return DATA.generatedLabel || ''; }
+  }
+  function visitsHtml() {
+    const n = visitCount === 1 ? t('about.timesOne') : t('about.timesMany', { n: visitCount });
+    return t('about.visits', { n });
+  }
+  function renderVisits() {
+    const line = visitsHtml();
+    const el = $('#visiteLine');
+    if (el) el.innerHTML = line;
+    const info = $('#tab-info');
+    if (info) {
+      let p = $('#visiteLine2');
+      if (!p) { p = document.createElement('p'); p.className = 'visits'; p.id = 'visiteLine2'; info.appendChild(p); }
+      p.innerHTML = line;
+    }
+  }
+  function applyStaticLanguage() {
+    const vars = statsVars();
+    document.documentElement.lang = lang;
+    document.title = t('meta.title');
+    const meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.setAttribute('content', t('meta.desc'));
+    for (const el of $$('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+    for (const el of $$('[data-i18n-html]')) el.innerHTML = t(el.dataset.i18nHtml, vars);
+    for (const el of $$('[data-i18n-aria]')) el.setAttribute('aria-label', t(el.dataset.i18nAria));
+    for (const el of $$('[data-i18n-title]')) el.title = t(el.dataset.i18nTitle);
+    for (const el of $$('[data-i18n-tip]')) el.dataset.tip = t(el.dataset.i18nTip);
+    for (const el of $$('[data-i18n-placeholder]')) el.placeholder = t(el.dataset.i18nPlaceholder);
+    $('#tab-info').innerHTML = t('about.infoHtml', vars);
+    $('#tab-log').innerHTML = t('about.changelogHtml', vars);
+    renderVisits();
+    for (const el of $$('dialog .close')) {
+      el.title = t('common.close');
+      el.setAttribute('aria-label', t('common.close'));
+    }
+    $('#notad').setAttribute('aria-label', t('note.title'));
+    $('#storyd').setAttribute('aria-label', t('story.title'));
+    $('#tl').setAttribute('aria-label', t('tl.aria'));
+    $('#upd').title = t('update.title');
+    $('#updLabel').textContent = updatedLabel();
+    const lb = $('#langbtn');
+    lb.textContent = lang === 'en' ? 'IT' : 'EN';
+    lb.title = t('lang.switch');
+    lb.setAttribute('aria-label', t('lang.switch'));
+    const sel = $('#lingua');
+    if (sel) sel.value = lang;
+    $('#foot').innerHTML = t('footer.text', { items: DATA.items.length, sources: DATA.sources.length, label: updatedLabel() });
+    const vg = $('.vista');
+    if (vg) vg.setAttribute('aria-label', t('view.group'));
+    // aggiorna eventuali titoli/aria dinamici
+    if ($('#about') && $('#about').open) openTab(currentTab);
+  }
+  function setLanguage(code) {
+    if (code !== 'it' && code !== 'en') return;
+    lang = code;
+    store.set(LS.lang, lang);
+    applyStaticLanguage();
+    buildFilters();
+    syncControls();
+    if ($('#impo').open) syncSettings();
+    render();
+  }
+
   /* ---------- inizializzazione stato ---------- */
+  // contatore visite locale (serve anche per le righe "visite" in Come funziona)
+  visitCount = (parseInt(store.get(LS.visite) || '0', 10) || 0) + 1;
+  store.set(LS.visite, String(visitCount));
+
+  applyStaticLanguage();
   buildFilters();
 
   const params = new URLSearchParams(location.search);
@@ -657,9 +988,6 @@
     const saved = store.get(LS.filtri);
     if (saved) applyParams(new URLSearchParams(saved));
   }
-  if (MIEI != null) {
-    // se l'URL non dice altro, non forziamo i "miei filtri": si attivano dal bottone
-  }
   syncControls();
 
   // novità: base = ultima visita precedente; poi aggiorniamo l'ora
@@ -667,13 +995,6 @@
   const prevVisit = parseFloat(store.get(LS.ultima) || '0');
   if (novitaOn && prevVisit > 0) newThreshold = prevVisit;
   if (novitaOn) store.set(LS.ultima, String(Date.now() / 1000));
-
-  // contatore visite locale
-  const visits = (parseInt(store.get(LS.visite) || '0', 10) || 0) + 1;
-  store.set(LS.visite, String(visits));
-  const vtxt = visits === 1 ? '1 volta' : `${visits} volte`;
-  if ($('#visite')) $('#visite').textContent = vtxt;
-  if ($('#visite2')) $('#visite2').textContent = vtxt;
 
   // etichette statiche
   const selectedCount = DATA.items.filter(i => !i.scartata).length;
@@ -685,9 +1006,6 @@
   $('#hotCount').textContent = String(hotCount);
   $('#totSc').textContent = String(scartateCount);
   if ($('#totPoc')) $('#totPoc').textContent = String(pocCount);
-  const upd = $('#upd');
-  upd.append(' ' + (DATA.generatedLabel || ''));
-  $('#foot').innerHTML = `Osservatorio Security — ${DATA.items.length} notizie da ${DATA.sources.length} fonti pubbliche · Ultimo aggiornamento ${esc(DATA.generatedLabel || '')} · Progetto indipendente, non affiliato alle fonti citate.`;
 
   // contesto nuovo/vecchio visitatore
   const seenBefore = store.get(LS.visto) === '1';
@@ -792,7 +1110,7 @@
         void box.offsetWidth;
         box.classList.add('lampo');
         box.scrollIntoView({ block: 'center' });
-        toast('Salva prima i filtri attuali nelle impostazioni.');
+        toast(t('toast.needSave'));
         return;
       }
       const p = new URLSearchParams(MIEI);
@@ -908,8 +1226,8 @@
     const hit = timelineTick(e);
     if (!hit) return;
     const count = (window.__listItems || []).filter(it => it.date === hit.date).length;
-    const label = new Intl.DateTimeFormat('it-IT', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(dateObj(hit.date));
-    tlTip.innerHTML = `${esc(label)}<small>${count} ${count === 1 ? 'notizia' : 'notizie'}</small>`;
+    const label = new Intl.DateTimeFormat(locale(), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(dateObj(hit.date));
+    tlTip.innerHTML = `${esc(label)}<small>${esc(t(count === 1 ? 'common.newsOne' : 'common.newsMany', { n: count }))}</small>`;
     tlTip.hidden = false;
     tlTip.style.top = `${hit.y}px`;
   });
@@ -936,8 +1254,8 @@
     dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
   }
 
-  for (const t of $$('.tabs button')) {
-    t.addEventListener('click', () => openTab(t.getAttribute('aria-controls')));
+  for (const tab of $$('.tabs button')) {
+    tab.addEventListener('click', () => openTab(tab.getAttribute('aria-controls')));
   }
 
   function syncSettings() {
@@ -946,6 +1264,8 @@
     $('#ricorda').checked = getBool(LS.ricorda, true);
     $('#novita').checked = store.get(LS.novita) === '1';
     $('#mieion').hidden = MIEI == null;
+    const sel = $('#lingua');
+    if (sel) sel.value = lang;
   }
 
   $('#how').addEventListener('click', () => {
@@ -995,10 +1315,10 @@
     MIEI = currentParams(false, false).toString();
     store.set(LS.miei, MIEI);
     $('#mieion').hidden = false;
-    $('#mieimsg').textContent = ' salvati ✓';
+    $('#mieimsg').textContent = t('settings.savedMark');
     setTimeout(() => { $('#mieimsg').textContent = ''; }, 2200);
     syncViewButtons();
-    toast('Filtri attuali salvati.');
+    toast(t('toast.filtersSaved'));
   });
   $('#toglimiei').addEventListener('click', () => {
     MIEI = null;
@@ -1007,7 +1327,7 @@
     $('#mieimsg').textContent = '';
     if (state.view === 'miei') state.view = 'selezione';
     syncViewButtons();
-    toast('Filtri salvati rimossi.');
+    toast(t('toast.filtersRemoved'));
   });
   $('#viste').addEventListener('click', () => {
     LETTE = new Set(DATA.items.map(i => i.id));
@@ -1015,17 +1335,21 @@
     if (store.get(LS.novita) === '1') store.set(LS.ultima, String(Date.now() / 1000));
     newThreshold = 0;
     render();
-    toast('Tutte le notizie sono segnate come viste.');
+    toast(t('toast.allSeen'));
   });
   $('#azzera').addEventListener('click', () => {
-    if (!confirm('Azzerare preferiti, notizie lette e filtri salvati? Le impostazioni restano.')) return;
+    if (!confirm(t('toast.confirmReset'))) return;
     PREFS = new Set(); LETTE = new Set(); MIEI = null;
     store.del(LS.pref); store.del(LS.lette); store.del(LS.miei);
     store.del(LS.filtri); store.del(LS.ultima);
     newThreshold = 0;
     syncControls(); syncSettings(); render();
-    toast('Preferiti, letti e filtri salvati azzerati.');
+    toast(t('toast.reset'));
   });
+
+  /* ---------- lingua ---------- */
+  $('#langbtn').addEventListener('click', () => setLanguage(lang === 'en' ? 'it' : 'en'));
+  $('#lingua').addEventListener('change', e => setLanguage(e.target.value));
 
   /* ---------- tooltip ---------- */
   const tip = $('#tip');
