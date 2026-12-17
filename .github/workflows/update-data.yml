@@ -33,21 +33,21 @@ jobs:
         shell: bash
         run: |
           if python3 - <<'PY'
-import json, subprocess, sys
+          import json, subprocess, sys
 
-def load(text):
-    marker = "window.OBS_DATA = "
-    i = text.index(marker)
-    return json.loads(text[i + len(marker):].rstrip(";\n"))
+          def load(text):
+              marker = "window.OBS_DATA = "
+              i = text.index(marker)
+              return json.loads(text[i + len(marker):].rstrip(";\n"))
 
-old = subprocess.check_output(["git", "show", "HEAD:data.js"], text=True)
-new = open("data.js", encoding="utf-8").read()
-a, b = load(old), load(new)
-for d in (a, b):
-    d.pop("generatedAt", None)
-    d.pop("generatedLabel", None)
-sys.exit(0 if a == b else 1)
-PY
+          old = subprocess.check_output(["git", "show", "HEAD:data.js"], text=True)
+          new = open("data.js", encoding="utf-8").read()
+          a, b = load(old), load(new)
+          for d in (a, b):
+              d.pop("generatedAt", None)
+              d.pop("generatedLabel", None)
+          sys.exit(0 if a == b else 1)
+          PY
           then
             git checkout -- data.js
             echo "No content changes"
