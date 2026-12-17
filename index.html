@@ -9,6 +9,7 @@
 <script>
   try {
     if (localStorage.getItem("obs.tema") === "chiaro") document.documentElement.dataset.theme = "light";
+    if (localStorage.getItem("obs.lang") === "en") document.documentElement.lang = "en";
     if (!location.search && localStorage.getItem("obs.ricorda") !== "0" && localStorage.getItem("obs.filtri")) {
       document.documentElement.classList.add("restoring");
     }
@@ -53,150 +54,105 @@
   <symbol id="g-analisi" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
   <symbol id="i-pen" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol>
   <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
 </svg>
 
 <main>
   <dialog id="about" aria-labelledby="ptitle">
     <nav class="tabs" role="tablist">
-      <button type="button" role="tab" aria-selected="true" aria-controls="tab-info">Come funziona</button>
-      <button type="button" role="tab" aria-selected="false" aria-controls="tab-log">Changelog</button>
-      <p class="visits">Hai consultato l'osservatorio<br><span id="visite">1 volta</span></p>
+      <button type="button" role="tab" aria-selected="true" aria-controls="tab-info" data-i18n="about.tabInfo">Come funziona</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="tab-log" data-i18n="about.tabLog">Changelog</button>
+      <p class="visits" id="visiteLine"></p>
     </nav>
     <div class="panes">
-      <header class="phd"><h2 id="ptitle">Come funziona</h2></header>
-      <section class="pane" id="tab-info" role="tabpanel">
-        <p>Ogni giorno la sicurezza informatica produce bollettini, advisory, CVE, analisi di minacce e notizie
-          che si rincorrono. Questo è un <i>osservatorio indipendente</i> che raccoglie il segnale dalle fonti
-          pubbliche e lo ordina in un'unica timeline.</p>
-        <p>Le notizie arrivano in automatico dai feed di testate, istituzioni (CISA, CERT-AGID), laboratori di
-          ricerca e threat intelligence. Una selezione editoriale tiene quelle davvero utili, scarta quelle a basso
-          segnale (che restano visibili attivando «Mostra scartate») e marca con una barretta arancione le poche
-          <b class="piccante">Da non perdere</b>. Le <b>Breaking</b> in cima sono i casi più urgenti del momento.</p>
-        <p>Per le notizie principali la scheda ha una sintesi in italiano; per le altre trovi l'estratto della
-          fonte, nella lingua originale.</p>
-        <p>Le notizie sulla stessa vicenda sono raggruppate: sotto ogni scheda trovi le correlate e il pulsante
-          «La vicenda» apre il quadro completo. Le <b>note dell'osservatore</b> aggiungono un commento breve dove
-          serve contesto. Puoi usare la ricerca (basta premere <kbd>/</kbd>), i filtri per categoria, genere, fonte
-          e periodo, la timeline sulla destra per muoverti fra i giorni, il cuore per salvare i preferiti e
-          l'occhietto delle impostazioni per cambiare tema.</p>
-        <p>Ogni scheda indica la <b>fonte</b> principale e i riferimenti. Per le notizie con una CVE controlliamo
-          se esiste una <b>PoC pubblica</b> (tramite PoC-in-GitHub): il badge <b>PoC</b> porta al repository, mentre
-          «PoC –» significa che non ne è stata trovata una al momento dell'aggiornamento. Puoi filtrare le sole
-          notizie con PoC con l'interruttore «Solo con PoC».</p>
-        <p>Preferiti, letti, filtri e impostazioni restano solo nel tuo browser: nessun dato lascia la pagina.
-          Le fonti sono linkate articolo per articolo; i contenuti appartengono ai rispettivi autori.</p>
-        <p class="visits">Hai consultato l'osservatorio<br><span id="visite2">1 volta</span></p>
-      </section>
-      <section class="pane off" id="tab-log" role="tabpanel">
-        <div class="cl"><h3><time datetime="2026-12-17">17 dicembre 2026</time></h3>
-          <ul>
-            <li><span class="pill nuovo">Nuovo</span><span>Ogni scheda ora dice esplicitamente la <b>Fonte</b>, i riferimenti e se c'è una <b>PoC pubblica</b> (via PoC-in-GitHub): badge arancione «PoC» con link al repository, oppure «PoC –» se non ne è stata trovata una. Aggiunto l'interruttore «Solo con PoC».</span></li>
-            <li><span class="pill nuovo">Nuovo</span><span>Nasce Osservatorio Security: notizie, advisory, CVE e ricerche da 19 fonti pubbliche, con selezione editoriale e 22 «Da non perdere».</span></li>
-            <li><span class="pill nuovo">Nuovo</span><span>Le <b>vicende</b>: più notizie sullo stesso attacco o sulla stessa CVE sono raggruppate e consultabili in un riquadro dedicato.</span></li>
-            <li><span class="pill nuovo">Nuovo</span><span>Le <b>note dell'osservatore</b>: un commento breve su alcuni casi per capire perché contano.</span></li>
-            <li><span class="pill nuovo">Nuovo</span><span><b>Breaking</b> in cima alla lista, con i casi più urgenti del giorno e il tempo trascorso.</span></li>
-            <li><span class="pill nuovo">Nuovo</span><span><b>Catalogo CISA KEV</b>: le vulnerabilità sfruttate attivamente aggiunte di recente, con CVE e scadenza di patch.</span></li>
-            <li><span class="pill nuovo">Nuovo</span><span>Preferiti, letti, filtri salvati, tema chiaro/scuro e «Riparti dagli ultimi filtri» restano nel browser.</span></li>
-            <li><span class="pill cambiato">Cambiato</span><span>Le notizie scartate non hanno più un voto numerico: sono semplicemente escluse dalla selezione, con barretta grigia, e si vedono attivando «Mostra scartate».</span></li>
-            <li><span class="pill cambiato">Cambiato</span><span>La categoria «Sicurezza» è stata divisa in Vulnerabilità, Malware &amp; Ransomware, Data breach, Identità &amp; Accessi, Cloud &amp; Infra, OT &amp; ICS, Difesa, Ricerca, Policy &amp; Privacy e Altro.</span></li>
-          </ul>
-        </div>
-        <div class="cl"><h3><time datetime="2026-12-10">10 dicembre 2026</time></h3>
-          <ul>
-            <li><span class="pill nuovo">Nuovo</span><span>Timeline laterale per navigare i giorni con notizie e vedere a colpo d'occhio dove sono i casi più caldi.</span></li>
-            <li><span class="pill nuovo">Nuovo</span><span>Filtri per fonte con conteggi aggiornati e ordinamento per numero o alfabetico.</span></li>
-            <li><span class="pill corretto">Corretto</span><span>I link esterni si aprono in una nuova scheda (disattivabile dalle impostazioni) e le icone delle fonti sono coerenti in lista, breaking e vicende.</span></li>
-          </ul>
-        </div>
-        <div class="cl"><h3><time datetime="2026-12-01">1 dicembre 2026</time></h3>
-          <ul>
-            <li><span class="pill nuovo">Nuovo</span><span>Prima versione dell'osservatorio: feed, ricerca, filtri, preferiti e tema panna.</span></li>
-          </ul>
-        </div>
-      </section>
+      <header class="phd"><h2 id="ptitle" data-i18n="about.tabInfo">Come funziona</h2></header>
+      <section class="pane" id="tab-info" role="tabpanel"></section>
+      <section class="pane off" id="tab-log" role="tabpanel"></section>
     </div>
     <form method="dialog" class="xtop"><button class="close" aria-label="Chiudi" title="Chiudi"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></form>
   </dialog>
 
   <dialog id="notad" class="notad filo" aria-label="Nota dell'osservatore">
-    <div class="fh"><b><svg class="ic acc" aria-hidden="true"><use href="#i-pen"/></svg>Nota dell'osservatore</b>
+    <div class="fh"><b><svg class="ic acc" aria-hidden="true"><use href="#i-pen"/></svg><span data-i18n="note.title">Nota dell'osservatore</span></b>
       <form method="dialog"><button class="close" aria-label="Chiudi" title="Chiudi"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></form></div>
     <div class="nb"><h4 id="nota-title"></h4><p class="nx" id="nota-text"></p></div>
   </dialog>
 
   <dialog id="storyd" class="filo" aria-label="La vicenda">
-    <div class="fh"><b>La vicenda</b><span class="fhl" id="story-title"></span>
+    <div class="fh"><b data-i18n="story.title">La vicenda</b><span class="fhl" id="story-title"></span>
       <form method="dialog"><button class="close" aria-label="Chiudi" title="Chiudi"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></form></div>
     <div class="fb" id="story-body"></div>
   </dialog>
 
   <dialog id="impo" class="filo impo" aria-labelledby="impot">
-    <div class="fh"><b id="impot"><svg class="ic acc" aria-hidden="true"><use href="#i-impo"/></svg>Impostazioni</b>
+    <div class="fh"><b id="impot"><svg class="ic acc" aria-hidden="true"><use href="#i-impo"/></svg><span data-i18n="settings.title">Impostazioni</span></b>
       <form method="dialog"><button class="close" aria-label="Chiudi" title="Chiudi"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></form></div>
     <div class="fb">
-      <label class="opt"><input type="checkbox" id="scuro" checked> Dark Mode</label>
-      <label class="opt opt2"><input type="checkbox" id="schede" checked> Apri le notizie in una nuova scheda</label>
-      <p class="note">I link che portano fuori dal sito si aprono in una scheda a parte.</p>
-      <label class="opt opt2"><input type="checkbox" id="ricorda" checked> Riparti dagli ultimi filtri usati</label>
-      <p class="note">Alla prossima visita ritrovi la pagina con i filtri che stavi usando. Togliendo la spunta si riparte sempre dai filtri iniziali.</p>
+      <label class="opt"><input type="checkbox" id="scuro" checked> <span data-i18n="settings.dark">Dark Mode</span></label>
+      <label class="opt opt2"><input type="checkbox" id="schede" checked> <span data-i18n="settings.newtab">Apri le notizie in una nuova scheda</span></label>
+      <p class="note" data-i18n="settings.newtabNote">I link che portano fuori dal sito si aprono in una scheda a parte.</p>
+      <label class="opt opt2"><input type="checkbox" id="ricorda" checked> <span data-i18n="settings.remember">Riparti dagli ultimi filtri usati</span></label>
+      <p class="note" data-i18n="settings.rememberNote">Alla prossima visita ritrovi la pagina con i filtri che stavi usando. Togliendo la spunta si riparte sempre dai filtri iniziali.</p>
       <div class="mieisez" id="mieisez">
-        <div class="opt opt2 miei"><svg class="ic" aria-hidden="true"><use href="#i-filtri"/></svg> I miei filtri</div>
-        <p class="note">Scegli i filtri nella colonna a sinistra e salvali qui: in alto, accanto a Selezione e ai preferiti, compare un bottone che li rimette con un clic.
-          <span class="mieib"><button type="button" class="linkbtn" id="salvamiei">Salva i filtri attuali</button><span id="mieion" hidden> · <button type="button" class="linkbtn" id="toglimiei">Cancellali</button></span><span id="mieimsg"></span></span></p>
+        <div class="opt opt2 miei"><svg class="ic" aria-hidden="true"><use href="#i-filtri"/></svg> <span data-i18n="settings.myfilters">I miei filtri</span></div>
+        <p class="note"><span data-i18n="settings.myfiltersNote">Scegli i filtri nella colonna a sinistra e salvali qui: in alto, accanto a Selezione e ai preferiti, compare un bottone che li rimette con un clic.</span>
+          <span class="mieib"><button type="button" class="linkbtn" id="salvamiei" data-i18n="settings.saveFilters">Salva i filtri attuali</button><span id="mieion" hidden> · <button type="button" class="linkbtn" id="toglimiei" data-i18n="settings.deleteFilters">Cancellali</button></span><span id="mieimsg"></span></span></p>
       </div>
-      <label class="opt opt2"><input type="checkbox" id="novita"> Segnala le novità dalla mia ultima visita</label>
-      <p class="note">Evidenzia le notizie arrivate dopo la tua ultima visita. Togliendo la spunta si cancella l'ora salvata.</p>
-      <button type="button" class="linkbtn seen" id="viste">Segna tutte come viste</button>
-      <button type="button" class="linkbtn seen" id="azzera" style="margin-left:14px">Azzera preferiti, letti e filtri salvati</button>
-      <p class="solo">Le impostazioni restano solo nel tuo browser.</p>
+      <label class="opt opt2"><input type="checkbox" id="novita"> <span data-i18n="settings.news">Segnala le novità dalla mia ultima visita</span></label>
+      <p class="note" data-i18n="settings.newsNote">Evidenzia le notizie arrivate dopo la tua ultima visita. Togliendo la spunta si cancella l'ora salvata.</p>
+      <label class="opt opt2"><span data-i18n="settings.lang">Lingua / Language</span>
+        <select id="lingua" aria-label="Language"><option value="it">Italiano</option><option value="en">English</option></select></label>
+      <button type="button" class="linkbtn seen" id="viste" data-i18n="settings.markSeen">Segna tutte come viste</button>
+      <button type="button" class="linkbtn seen" id="azzera" style="margin-left:14px" data-i18n="settings.reset">Azzera preferiti, letti e filtri salvati</button>
+      <p class="solo" data-i18n="settings.local">Le impostazioni restano solo nel tuo browser.</p>
     </div>
   </dialog>
 
   <div class="layout">
     <aside id="aside">
-      <div class="sheethead">Filtri<button type="button" id="closefilt" aria-label="Chiudi i filtri"><svg class="ic" aria-hidden="true"><use href="#i-chiudi"/></svg></button></div>
+      <div class="sheethead"><span data-i18n="filter.title">Filtri</span><button type="button" id="closefilt" aria-label="Chiudi i filtri"><svg class="ic" aria-hidden="true"><use href="#i-chiudi"/></svg></button></div>
       <div class="scroll">
         <details id="filters" open>
-          <summary>Filtri</summary>
+          <summary data-i18n="filter.title">Filtri</summary>
           <form id="form" autocomplete="off">
             <div class="vista pref" role="group" aria-label="Quali notizie">
               <input type="checkbox" name="pref" value="1" id="pref" hidden>
-              <button type="button" data-v="selezione" title="Selezione" aria-label="Selezione" class="on"><svg class="ic" aria-hidden="true"><use href="#i-timeline"/></svg></button>
-              <button type="button" data-v="preferiti" title="I miei preferiti" aria-label="I miei preferiti"><svg class="ic cuore" aria-hidden="true"><use href="#i-cuore"/></svg><span class="n" id="favCount">0</span></button>
-              <button type="button" data-v="miei" title="I miei filtri: si impostano nelle impostazioni" aria-label="I miei filtri" class="vuoto"><svg class="ic" aria-hidden="true"><use href="#i-filtri"/></svg></button>
+              <button type="button" data-v="selezione" class="on"><svg class="ic" aria-hidden="true"><use href="#i-timeline"/></svg></button>
+              <button type="button" data-v="preferiti"><svg class="ic cuore" aria-hidden="true"><use href="#i-cuore"/></svg><span class="n" id="favCount">0</span></button>
+              <button type="button" data-v="miei" class="vuoto"><svg class="ic" aria-hidden="true"><use href="#i-filtri"/></svg></button>
             </div>
             <fieldset data-key="voto" class="vsw">
               <div>
-                <p class="legenda"><span class="totale" id="tot">0</span> notizie, di cui <span class="tot" id="totSel">0</span> selezionate e <button type="button" class="solohot" id="solohot" title="Mostra solo queste"><span class="lb hot"></span><span class="hotn" id="hotCount">0</span> da non perdere</button>.</p>
-                <label class="pin"><input type="checkbox" class="switch" id="scartate" name="scartate"> Mostra scartate
-                  <button type="button" class="q" data-tip="Le notizie scartate dalla selezione editoriale. Nella lista hanno la barretta grigia." aria-label="Le notizie scartate dalla selezione editoriale"><svg class="ic" aria-hidden="true"><use href="#i-aiuto"/></svg></button>
+                <p class="legenda"><span class="totale" id="tot">0</span> <span data-i18n="legend.news">notizie, di cui</span> <span class="tot" id="totSel">0</span> <span data-i18n="legend.selected">selezionate e</span> <button type="button" class="solohot" id="solohot" title="Mostra solo queste"><span class="lb hot"></span><span class="hotn" id="hotCount">0</span> <span data-i18n="legend.mustread">da non perdere</span></button>.</p>
+                <label class="pin"><input type="checkbox" class="switch" id="scartate" name="scartate"> <span data-i18n="filter.scartate">Mostra scartate</span>
+                  <button type="button" class="q" data-tip="Le notizie scartate dalla selezione editoriale. Nella lista hanno la barretta grigia." data-i18n-tip="tip.scartate" data-i18n-aria="tip.scartate" aria-label="Le notizie scartate dalla selezione editoriale"><svg class="ic" aria-hidden="true"><use href="#i-aiuto"/></svg></button>
                   <span class="n" id="totSc">0</span></label>
-                <label class="pin"><input type="checkbox" class="switch" id="solopoc" name="solopoc"> Solo con PoC
-                  <button type="button" class="q" data-tip="Mostra solo le notizie con una PoC pubblica disponibile (ricerca su PoC-in-GitHub) o indicata esplicitamente nella fonte." aria-label="Mostra solo le notizie con una PoC pubblica disponibile"><svg class="ic" aria-hidden="true"><use href="#i-aiuto"/></svg></button>
+                <label class="pin"><input type="checkbox" class="switch" id="solopoc" name="solopoc"> <span data-i18n="filter.pocOnly">Solo con PoC</span>
+                  <button type="button" class="q" data-tip="Mostra solo le notizie con una PoC pubblica disponibile (ricerca su PoC-in-GitHub) o indicata esplicitamente nella fonte." data-i18n-tip="tip.poc" data-i18n-aria="tip.poc" aria-label="Mostra solo le notizie con una PoC pubblica disponibile"><svg class="ic" aria-hidden="true"><use href="#i-aiuto"/></svg></button>
                   <span class="n" id="totPoc">0</span></label>
               </div>
             </fieldset>
-            <fieldset data-key="periodo" id="fs-periodo"><legend>Periodo</legend><div id="periodo-list"></div></fieldset>
-            <fieldset data-key="cat"><legend>Categoria
-                <button type="button" class="q" data-tip="Di cosa parla la notizia: vulnerabilità, malware, breach, ricerca, difesa, cloud, identità, policy, OT/ICS." aria-label="Di cosa parla la notizia"><svg class="ic" aria-hidden="true"><use href="#i-aiuto"/></svg></button>
-                <button type="button" class="all" data-all="cat">tutti</button><button type="button" class="all" data-none="cat">nessuno</button></legend>
+            <fieldset data-key="periodo" id="fs-periodo"><legend><span data-i18n="filter.period">Periodo</span></legend><div id="periodo-list"></div></fieldset>
+            <fieldset data-key="cat"><legend><span data-i18n="filter.category">Categoria</span>
+                <button type="button" class="q" data-tip="Di cosa parla la notizia: vulnerabilità, malware, breach, ricerca, difesa, cloud, identità, policy, OT/ICS." data-i18n-tip="tip.category" data-i18n-aria="tip.category" aria-label="Di cosa parla la notizia"><svg class="ic" aria-hidden="true"><use href="#i-aiuto"/></svg></button>
+                <button type="button" class="all" data-all="cat" data-i18n="filter.all">tutti</button><button type="button" class="all" data-none="cat" data-i18n="filter.none">nessuno</button></legend>
               <div id="cat-list"></div></fieldset>
-            <fieldset data-key="tipo"><legend>Genere
-                <button type="button" class="q" data-tip="Che tipo di testo è: un articolo di media, un advisory istituzionale, ricerca, threat intelligence, uno strumento open source o un'analisi." aria-label="Che tipo di testo è"><svg class="ic" aria-hidden="true"><use href="#i-aiuto"/></svg></button>
-                <button type="button" class="all" data-all="tipo">tutti</button><button type="button" class="all" data-none="tipo">nessuno</button></legend>
+            <fieldset data-key="tipo"><legend><span data-i18n="filter.genre">Genere</span>
+                <button type="button" class="q" data-tip="Che tipo di testo è: un articolo di media, un advisory istituzionale, ricerca, threat intelligence, uno strumento open source o un'analisi." data-i18n-tip="tip.genre" data-i18n-aria="tip.genre" aria-label="Che tipo di testo è"><svg class="ic" aria-hidden="true"><use href="#i-aiuto"/></svg></button>
+                <button type="button" class="all" data-all="tipo" data-i18n="filter.all">tutti</button><button type="button" class="all" data-none="tipo" data-i18n="filter.none">nessuno</button></legend>
               <div id="tipo-list"></div></fieldset>
-            <fieldset data-key="fonte"><legend>Fonte
-                <button type="button" class="q" data-tip="Da dove arriva la notizia: testate, istituzioni, laboratori di ricerca, threat intelligence e progetti." aria-label="Da dove arriva la notizia"><svg class="ic" aria-hidden="true"><use href="#i-aiuto"/></svg></button>
+            <fieldset data-key="fonte"><legend><span data-i18n="filter.source">Fonte</span>
+                <button type="button" class="q" data-tip="Da dove arriva la notizia: testate, istituzioni, laboratori di ricerca, threat intelligence e progetti." data-i18n-tip="tip.source" data-i18n-aria="tip.source" aria-label="Da dove arriva la notizia"><svg class="ic" aria-hidden="true"><use href="#i-aiuto"/></svg></button>
                 <button type="button" class="sort" id="sortFonte" title="Cambia ordine">per numero</button>
-                <button type="button" class="all" data-all="fonte">tutte</button><button type="button" class="all" data-none="fonte">nessuna</button></legend>
+                <button type="button" class="all" data-all="fonte" data-i18n="filter.allF">tutte</button><button type="button" class="all" data-none="fonte" data-i18n="filter.noneF">nessuna</button></legend>
               <div id="fonte-list"></div></fieldset>
-            <button type="submit" class="apply">Applica</button>
+            <button type="submit" class="apply" data-i18n="filter.apply">Applica</button>
           </form>
         </details>
       </div>
       <div class="hows">
-        <button type="button" class="how" id="how" title="Come funziona" aria-label="Come funziona"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></span>Come funziona</button>
-        <button type="button" class="how" id="impob" title="Impostazioni" aria-label="Impostazioni"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-impo"/></svg></span>Impostazioni</button>
+        <button type="button" class="how" id="how" title="Come funziona" aria-label="Come funziona" data-i18n-title="hows.how" data-i18n-aria="hows.how"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></span><span data-i18n="hows.how">Come funziona</span></button>
+        <button type="button" class="how" id="impob" title="Impostazioni" aria-label="Impostazioni" data-i18n-title="hows.settings" data-i18n-aria="hows.settings"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-impo"/></svg></span><span data-i18n="hows.settings">Impostazioni</span></button>
       </div>
     </aside>
 
@@ -205,12 +161,13 @@
         <div class="searchbar">
           <label class="search">
             <svg class="ic" aria-hidden="true"><use href="#i-cerca"/></svg>
-            <input type="search" name="q" id="q" placeholder="Cerca fra le notizie, CVE, fonti…" autocomplete="off" spellcheck="false">
-            <kbd title="Premi / per cercare">/</kbd>
+            <input type="search" name="q" id="q" placeholder="Cerca fra le notizie, CVE, fonti…" data-i18n-placeholder="search.placeholder" autocomplete="off" spellcheck="false">
+            <kbd title="Premi / per cercare" data-i18n-title="search.slash">/</kbd>
           </label>
-          <button type="button" class="filt" id="filt" aria-label="Filtri" title="Filtri"><svg class="ic" aria-hidden="true"><use href="#i-filtri"/></svg></button>
+          <button type="button" class="langbtn" id="langbtn" aria-label="Switch to English" title="Switch to English">EN</button>
+          <button type="button" class="filt" id="filt" aria-label="Filtri" title="Filtri" data-i18n-aria="search.filters" data-i18n-title="search.filters"><svg class="ic" aria-hidden="true"><use href="#i-filtri"/></svg></button>
         </div>
-        <div class="count"><span><span id="count"></span></span><span><span class="upd" id="upd" title="Ultimo aggiornamento"><svg class="ic" aria-hidden="true"><use href="#i-agg"/></svg></span></span></div>
+        <div class="count"><span><span id="count"></span></span><span><span class="upd" id="upd" title="Ultimo aggiornamento"><svg class="ic" aria-hidden="true"><use href="#i-agg"/></svg><span id="updLabel"></span></span></span></div>
       </div>
       <div id="breaking" hidden></div>
       <div id="list"></div>
@@ -223,7 +180,7 @@
 <div id="tip" role="tooltip" hidden></div>
 <nav class="tl" id="tl" aria-label="Vai a un giorno" hidden><div class="tk"></div><span class="tt" hidden></span></nav>
 <div class="agg" id="agg" hidden>
-  <button type="button" class="go"><b>Nuove funzionalità nell'osservatorio!</b><small>clicca per saperne di più</small></button>
+  <button type="button" class="go"><b data-i18n="agg.title">Nuove funzionalità nell'osservatorio!</b><small data-i18n="agg.cta">clicca per saperne di più</small></button>
   <i class="bar"></i>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
