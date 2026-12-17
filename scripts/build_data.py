@@ -12,7 +12,7 @@ import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-UA = "Mozilla/5.0 (compatible; OsservatorioSecurity/1.0; +https://example.invalid/bot)"
+UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
 NOW = datetime.datetime.now(datetime.timezone.utc)
 MESI_BREVE = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"]
 
@@ -39,6 +39,20 @@ FEEDS = {
     "githubsecurity": ("https://github.blog/tag/security/feed/", "GitHub Security", "GH", "strumenti", "github.blog"),
     "cloudflareblog": ("https://blog.cloudflare.com/rss/", "Cloudflare Blog", "CF", "analisi", "blog.cloudflare.com"),
     "hackernews": ("https://hnrss.org/frontpage?points=100", "Hacker News", "HN", "media", "news.ycombinator.com"),
+    "securityaffairs": ("https://securityaffairs.com/feed", "Security Affairs", "SA", "media", "securityaffairs.com"),
+    "hackread": ("https://hackread.com/feed/", "Hackread", "HR", "media", "hackread.com"),
+    "wired": ("https://www.wired.com/feed/category/security/latest/rss", "Wired Security", "WIRED", "media", "wired.com"),
+    "infosecuritymag": ("https://www.infosecurity-magazine.com/rss/news/", "Infosecurity Magazine", "IFM", "media", "infosecurity-magazine.com"),
+    "thecyberexpress": ("https://thecyberexpress.com/feed/", "The Cyber Express", "TCE", "media", "thecyberexpress.com"),
+    "welivesecurity": ("https://www.welivesecurity.com/en/rss/feed/", "ESET WeLiveSecurity", "WLS", "analisi", "welivesecurity.com"),
+    "securelist": ("https://securelist.com/feed/", "Securelist", "KL", "threatintel", "securelist.com"),
+    "malwarebytes": ("https://www.malwarebytes.com/blog/feed/index.xml", "Malwarebytes Labs", "MB", "analisi", "malwarebytes.com"),
+    "agendadigitale": ("https://www.agendadigitale.eu/sicurezza/feed/", "Agenda Digitale Sicurezza", "AD", "analisi", "agendadigitale.eu"),
+    "talos": ("https://blog.talosintelligence.com/rss/", "Cisco Talos", "TALOS", "threatintel", "blog.talosintelligence.com"),
+    "google_online_security": ("https://security.googleblog.com/feeds/posts/default", "Google Online Security", "GSB", "ricerca", "security.googleblog.com"),
+    "microsoft_security": ("https://www.microsoft.com/en-us/security/blog/feed/", "Microsoft Security", "MSRC", "ricerca", "microsoft.com"),
+    "cisanews": ("https://www.cisa.gov/news.xml", "CISA News", "CISA", "advisory", "cisa.gov"),
+    "rapid7": ("https://www.rapid7.com/blog/rss/", "Rapid7", "R7", "analisi", "rapid7.com"),
 }
 KEV_URL = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
 
@@ -193,7 +207,10 @@ STORY_PRIORITY = ["theregister", "thn", "unit42", "bleeping_gnews", "securitywee
                   "darkreading", "record", "cyberscoop", "cisa", "certagid", "cybersecurity360",
                   "krebsonsecurity", "helpnet", "cloudflareblog", "githubsecurity", "sansisc",
                   "projectzero", "trailofbits", "portswiggerresearch", "sentinellabs",
-                  "thedfirreport", "hackernews"]
+                  "thedfirreport", "hackernews", "securityaffairs", "infosecuritymag",
+                  "wired", "hackread", "thecyberexpress", "welivesecurity", "securelist",
+                  "malwarebytes", "agendadigitale", "talos", "google_online_security",
+                  "microsoft_security", "cisanews", "rapid7"]
 
 SOURCE_CAPS = {
     "thn": 16, "theregister": 13, "darkreading": 11, "bleeping_gnews": 24,
@@ -202,8 +219,12 @@ SOURCE_CAPS = {
     "portswiggerresearch": 5, "projectzero": 2, "trailofbits": 4, "unit42": 5,
     "sentinellabs": 2, "thedfirreport": 3, "sansisc": 2, "githubsecurity": 2,
     "cloudflareblog": 4, "hackernews": 2,
+    "securityaffairs": 3, "hackread": 2, "wired": 3, "infosecuritymag": 4,
+    "thecyberexpress": 2, "welivesecurity": 3, "securelist": 3, "malwarebytes": 3,
+    "agendadigitale": 2, "talos": 3, "google_online_security": 3,
+    "microsoft_security": 2, "cisanews": 2, "rapid7": 2,
 }
-MAX_TOTAL = 118
+MAX_TOTAL = 165
 
 HOT_PATTERNS = [
     r"^Critical Node\.js 26 JSON\.parse",
@@ -312,6 +333,10 @@ BADGE = {
     "portswiggerresearch": "PWR", "projectzero": "P0", "trailofbits": "TOB", "unit42": "U42",
     "sentinellabs": "SL", "thedfirreport": "DFIR", "sansisc": "ISC", "githubsecurity": "GH",
     "cloudflareblog": "CF", "hackernews": "HN", "kev": "KEV",
+    "securityaffairs": "SA", "hackread": "HR", "wired": "WIRED", "infosecuritymag": "IFM",
+    "thecyberexpress": "TCE", "welivesecurity": "WLS", "securelist": "KL", "malwarebytes": "MB",
+    "agendadigitale": "AD", "talos": "TALOS", "google_online_security": "GSB",
+    "microsoft_security": "MSRC", "cisanews": "CISA", "rapid7": "R7",
 }
 
 # --- Parsing ---------------------------------------------------------------
@@ -342,6 +367,13 @@ def parse_date(s):
         return dt.astimezone(datetime.timezone.utc)
     except Exception:
         pass
+    try:
+        dt = datetime.datetime.fromisoformat(s.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=datetime.timezone.utc)
+        return dt.astimezone(datetime.timezone.utc)
+    except Exception:
+        pass
     for fmt in ("%Y-%m-%dT%H:%M:%S%z", "%Y-%m-%dT%H:%M:%SZ", "%Y-%m-%d"):
         try:
             dt = datetime.datetime.strptime(s, fmt)
@@ -363,7 +395,7 @@ def fetch(url, timeout=25):
     ctx = ssl.create_default_context()
     ctx.check_hostname = False
     ctx.verify_mode = ssl.CERT_NONE
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, application/json, */*"})
     return urllib.request.urlopen(req, timeout=timeout, context=ctx).read()
 
 def load_feeds(cache_dir=None):
@@ -512,6 +544,11 @@ def classify(it):
         "bleeping_gnews": "vulnerabilita", "helpnet": "difesa", "cyberscoop": "policy",
         "record": "breach", "krebsonsecurity": "malware", "cybersecurity360": "difesa",
         "sansisc": "ricerca",
+        "securityaffairs": "vulnerabilita", "hackread": "malware", "wired": "policy",
+        "infosecuritymag": "vulnerabilita", "thecyberexpress": "breach",
+        "welivesecurity": "malware", "securelist": "malware", "malwarebytes": "malware",
+        "agendadigitale": "difesa", "talos": "malware", "google_online_security": "ricerca",
+        "microsoft_security": "ricerca", "cisanews": "policy", "rapid7": "vulnerabilita",
     }
     return fallback.get(it["source"], "altro")
 
@@ -733,6 +770,17 @@ def build(cache_dir=None, skip_poc=False):
     for it in cisa_forced:
         it["forced"] = True
 
+    # forza almeno un paio di voci dalle fonti appena aggiunte
+    new_sources = ["securityaffairs", "hackread", "wired", "infosecuritymag", "thecyberexpress",
+                   "welivesecurity", "securelist", "malwarebytes", "agendadigitale", "talos",
+                   "microsoft_security", "cisanews", "rapid7"]
+    for src in new_sources:
+        fresh = [it for it in uniq if it["source"] == src and not it["low"]]
+        fresh.sort(key=lambda x: -x["dt"].timestamp())
+        for it in fresh[:2]:
+            it["forced"] = True
+            forced.add(id(it))
+
     # candidati e scartate
     candidates = [it for it in uniq if not it["low"]]
     def is_important(it):
@@ -774,7 +822,7 @@ def build(cache_dir=None, skip_poc=False):
     older.sort(key=lambda x: (story_rank.get(x["source"], 99), -x["dt"].timestamp()))
     old_counts = {}
     for it in older:
-        if len([x for x in selected if x["dt"] < old_cut]) >= 14:
+        if len([x for x in selected if x["dt"] < old_cut]) >= 18:
             break
         src = it["source"]
         if old_counts.get(src, 0) >= 2:
@@ -966,7 +1014,7 @@ def build(cache_dir=None, skip_poc=False):
         "generatedAt": NOW.isoformat().replace("+00:00", "Z"),
         "generatedLabel": f"{NOW.day} {MESI_BREVE[NOW.month - 1]}, {NOW:%H:%M}",
         "newest": max(it["added"] for it in items_out),
-        "changelogVersion": "2026-12-17/2",
+        "changelogVersion": "2026-12-17/3",
         "categories": [{"id": c[0], "label": c[1], "icon": c[2]} for c in CATS if c[0] in used_cats],
         "genres": [{"id": g[0], "label": g[1], "icon": g[2]} for g in GENRES if g[0] in used_genres],
         "sources": sources_meta,

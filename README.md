@@ -30,7 +30,7 @@ a runtime, solo `<script src="data.js">`.
 - **La vicenda**: gruppi di notizie correlate (NemesIIS/IIS2Bleed, Fortinet, Cisco, VMware vCenter,
   SAP NetWeaver, Akira, Predator, PHP, Oracle, ecc.) con riquadro completo.
 - **Fonte e riferimenti**: ogni scheda dichiara la fonte principale (`Fonte: ...`) e gli altri link utili (NVD, CISA KEV, ecc.).
-- **PoC pubblica**: per le notizie con CVE il badge `PoC ×N` porta al repository pubblico trovato su PoC-in-GitHub; `PoC –` indica che non ne è stata trovata una. C'è anche il filtro «Solo con PoC» (16 notizie nello snapshot).
+- **PoC pubblica**: per le notizie con CVE il badge `PoC ×N` porta al repository pubblico trovato su PoC-in-GitHub; `PoC –` indica che non ne è stata trovata una. C'è anche il filtro «Solo con PoC» (18 notizie nello snapshot).
 - **Note dell'osservatore** espandibili e **preferiti** con cuore (persistiti nel browser).
 - **Timeline** laterale dei giorni: passaggio del mouse per data e conteggio, clic per saltare al
   giorno; si adatta ai filtri attivi.
@@ -48,7 +48,7 @@ a runtime, solo `<script src="data.js">`.
 index.html            shell, sprite SVG, dialoghi (Come funziona, Changelog, Impostazioni, vicenda, nota)
 styles.css            tema scuro/chiaro panna e layout responsive
 app.js                filtro, ricerca, timeline, preferiti, URL, localStorage, dialoghi
-data.js               snapshot generato: 162 notizie, 19 fonti, 14 storie, 27 scartate, 22 hot
+data.js               snapshot generato: 209 notizie, 34 fonti, 16 storie, 30 scartate, 22 hot
 manifest.webmanifest  PWA
 assets/               icona SVG e PNG
 scripts/build_data.py raccoglitore feed RSS/Atom + CISA KEV -> data.js
@@ -59,8 +59,10 @@ scripts/serve.py      server statico locale
 
 `data.js` è uno snapshot reale generato il 17 dicembre 2026 da feed pubblici (The Hacker News,
 The Register, Dark Reading, BleepingComputer, SecurityWeek, Help Net Security, CyberScoop, The Record,
-KrebsOnSecurity, Cybersecurity360, CERT-AGID, CISA ICS, PortSwigger Research, Google Project Zero,
-Trail of Bits, Unit 42, SentinelLabs, The DFIR Report, SANS ISC, GitHub Security, Cloudflare Blog,
+KrebsOnSecurity, Cybersecurity360, CERT-AGID, CISA ICS e CISA News, Security Affairs, Hackread, Wired
+Security, Infosecurity Magazine, The Cyber Express, ESET WeLiveSecurity, Securelist, Malwarebytes Labs,
+Cisco Talos, Agenda Digitale Sicurezza, Microsoft Security, Rapid7, PortSwigger Research, Google Project
+Zero, Trail of Bits, Unit 42, SentinelLabs, The DFIR Report, SANS ISC, GitHub Security, Cloudflare Blog,
 Hacker News) più il catalogo **CISA KEV** e, per le CVE, l'API pubblica **PoC-in-GitHub**
 (`poc-in-github.motikan2010.net`) per segnalare le PoC disponibili.
 
@@ -74,7 +76,7 @@ python3 scripts/build_data.py --skip-poc # solo feed, senza interrogare PoC-in-G
 
 Lo script usa solo la libreria standard di Python 3, scarica i feed in parallelo, deduplica, classifica
 per categoria/genere, raggruppa le storie, applica la selezione editoriale (hot, scartate, note,
-sintesi italiane curate), integra le ultime CVE KEV e interroga PoC-in-GitHub per le CVE presenti. Le sintesi in italiano sono curate per i casi
+sintesi italiane curate), integra le ultime CVE KEV e interroga PoC-in-GitHub per le CVE presenti. I feed sono 36 configurati (34 presenti nello snapshot; Google Online Security non aveva articoli recenti nel periodo). Le sintesi in italiano sono curate per i casi
 principali; per le altre la scheda riporta l'estratto originale della fonte.
 
 ## Note su stile e diritti
