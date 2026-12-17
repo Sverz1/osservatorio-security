@@ -1130,7 +1130,7 @@ def build(cache_dir=None, skip_poc=False):
         "generatedAt": NOW.isoformat().replace("+00:00", "Z"),
         "generatedLabel": f"{NOW.day} {MESI_BREVE[NOW.month - 1]}, {NOW:%H:%M}",
         "newest": max(it["added"] for it in items_out),
-        "changelogVersion": "2026-12-17/4",
+        "changelogVersion": "2026-12-17/5",
         "categories": [{"id": c[0], "label": c[1], "icon": c[2]} for c in CATS if c[0] in used_cats],
         "genres": [{"id": g[0], "label": g[1], "icon": g[2]} for g in GENRES if g[0] in used_genres],
         "sources": sources_meta,

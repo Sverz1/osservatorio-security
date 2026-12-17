@@ -48,9 +48,13 @@ open `index.html` directly (`file://`): the app performs no runtime `fetch`.
   vCenter, SAP NetWeaver, Akira, Predator, PHP, Oracle, ecc.) con riquadro completo.
 - **Fonte e riferimenti**: ogni scheda dichiara `Fonte:`/`Source:` e gli altri link (NVD, CISA KEV, ecc.).
 - **PoC pubblica**: per le notizie con CVE il badge `PoC ×N` porta al repository trovato su
-  PoC-in-GitHub; `PoC –` indica che non ne è stata trovata una. Filtro «Solo con PoC» (17 nello snapshot). /
+  PoC-in-GitHub; `PoC –` indica che non ne è stata trovata una. Filtro «Solo con PoC» (16 nello snapshot). /
   **Public PoC**: for CVE items the `PoC ×N` badge links to a repository found on PoC-in-GitHub; `PoC –`
   means none was found. “PoC only” filter (17 in the snapshot).
+- **Commenta su Macchina Zero**: ogni scheda ha il link «Commenta su MZ» / «Discuss on MZ» che apre
+  `https://macchinazero.com/submit` e copia titolo + URL della notizia negli appunti per il post sul forum
+  italiano. / **Discuss on Macchina Zero**: every card has a “Discuss on MZ” link that opens
+  `https://macchinazero.com/submit` and copies the news title + URL for a forum post.
 - **Note dell'osservatore** espandibili, **preferiti** con cuore, **timeline** laterale cliccabile,
   **novità dall'ultima visita**, **segna tutte come viste**, filtri condivisibili via URL.
 - **Tema chiaro/scuro**, nuova scheda esterna on/off, filtri ricordati, «I miei filtri», PWA minima, icona
@@ -63,7 +67,7 @@ open `index.html` directly (`file://`): the app performs no runtime `fetch`.
 index.html            shell, SVG sprite, dialogs (How it works / Changelog, Settings, story, note)
 styles.css            dark/cream theme + responsive layout
 app.js                filtering, search, timeline, favourites, i18n IT/EN, URL, localStorage, dialogs
-data.js               generated snapshot: 209 news, 34 sources, 16 stories, 30 discarded, 22 hot, 17 PoC
+data.js               generated snapshot: 209 news, 34 sources, 16 stories, 30 discarded, 22 hot, 16 PoC
 manifest.webmanifest  PWA
 assets/               SVG and PNG icons
 scripts/build_data.py RSS/Atom feeds + CISA KEV + PoC-in-GitHub -> data.js

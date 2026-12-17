@@ -64,6 +64,8 @@
       'meta.title': 'Osservatorio Security',
       'meta.desc': 'Osservatorio indipendente sulla sicurezza informatica: vulnerabilità, malware, breach, advisory e ricerca, selezionati dalle fonti pubbliche.',
       'common.close': 'Chiudi', 'common.source': 'Fonte:', 'common.more': 'continua ›',
+      'mz.label': 'Commenta su MZ', 'mz.title': 'Commenta questa notizia su Macchina Zero (macchinazero.com)',
+      'mz.copied': 'Titolo e link copiati: incollali nel post su Macchina Zero.',
       'common.newsOne': '1 notizia', 'common.newsMany': '{n} notizie',
       'count.searchOne': '1 notizia per “{q}”', 'count.searchMany': '{n} notizie per “{q}”',
       'legend.news': 'notizie, di cui', 'legend.selected': 'selezionate e', 'legend.mustread': 'da non perdere',
@@ -105,10 +107,12 @@
 <p>Le notizie arrivano in automatico dai feed di testate, istituzioni (CISA, CERT-AGID), laboratori di ricerca e threat intelligence. Una selezione editoriale tiene quelle davvero utili, scarta quelle a basso segnale (che restano visibili attivando «Mostra scartate») e marca con una barretta arancione le poche <b class="piccante">Da non perdere</b>. Le <b>Breaking</b> in cima sono i casi più urgenti del momento.</p>
 <p>Per le notizie principali la scheda ha una sintesi in italiano; per le altre trovi l'estratto della fonte, nella lingua originale. Ogni scheda indica la <b>fonte</b> principale e i riferimenti; per le notizie con CVE controlliamo se esiste una <b>PoC pubblica</b> (tramite PoC-in-GitHub): il badge <b>PoC</b> porta al repository, «PoC –» significa che non ne è stata trovata una al momento dell'aggiornamento. Puoi filtrare le sole notizie con PoC con «Solo con PoC».</p>
 <p>Le notizie sulla stessa vicenda sono raggruppate: sotto ogni scheda trovi le correlate e il pulsante «La vicenda» apre il quadro completo. Le <b>note dell'osservatore</b> aggiungono un commento breve dove serve contesto. Puoi usare la ricerca (basta premere <kbd>/</kbd>), i filtri per categoria, genere, fonte e periodo, la timeline sulla destra per muoverti fra i giorni, il cuore per salvare i preferiti e le impostazioni per cambiare tema e lingua.</p>
+<p>Vuoi discuterne? Ogni scheda ha il collegamento <b>Commenta su MZ</b>: apre <a href="https://macchinazero.com/submit" target="_blank" rel="noopener">Macchina Zero</a>, il forum italiano di news e discussioni, e copia titolo e link della notizia negli appunti per il tuo post.</p>
 <p>Preferiti, letti, filtri e impostazioni restano solo nel tuo browser: nessun dato lascia la pagina. Le fonti sono linkate articolo per articolo; i contenuti appartengono ai rispettivi autori.</p>`,
       'about.changelogHtml': `<div class="cl"><h3><time datetime="2026-12-17">17 dicembre 2026</time></h3><ul>
 <li><span class="pill nuovo">Nuovo</span><span><b>Versione inglese completa</b>: interfaccia, filtri, dialoghi, sintesi curate e documentazione sono ora bilingui (IT/EN). Cambia lingua dal pulsante in alto o dalle impostazioni.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Clonato da Osservatorio AI di Enkk</b> (enkk.me/aio) perché era semplice da ricostruire e molto utile per la comunità security. Progetto indipendente, non affiliato a Enkk.</span></li>
+<li><span class="pill nuovo">Nuovo</span><span><b>Commenta su Macchina Zero</b>: ogni scheda ha il link «Commenta su MZ» che apre il submit di macchinazero.com e copia titolo e URL della notizia per aprire una discussione nel forum.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Fonti ampliate</b>: 14 nuovi feed di sicurezza, internazionali e italiani (Security Affairs, Hackread, Wired Security, Infosecurity Magazine, The Cyber Express, ESET WeLiveSecurity, Securelist, Malwarebytes Labs, Agenda Digitale Sicurezza, Cisco Talos, Google Online Security, Microsoft Security, CISA News, Rapid7). L'osservatorio raccoglie ora {items} notizie da {sources} fonti.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span>Ogni scheda dichiara la <b>Fonte</b>, i riferimenti e se c'è una <b>PoC pubblica</b> (via PoC-in-GitHub): badge arancione «PoC» con link al repository, oppure «PoC –». Aggiunto l'interruttore «Solo con PoC».</span></li>
 <li><span class="pill nuovo">Nuovo</span><span>Nasce Osservatorio Security: notizie, advisory, CVE e ricerche da fonti pubbliche, con selezione editoriale, {hot} «Da non perdere», {stories} vicende, Breaking e catalogo CISA KEV.</span></li>
@@ -147,7 +151,7 @@
       'agg.title': "Nuove funzionalità nell'osservatorio!", 'agg.cta': 'clicca per saperne di più',
       'breaking.lessHour': "da meno di un'ora", 'breaking.hour': 'da {h} ora', 'breaking.hours': 'da {h} ore',
       'breaking.days': 'da {n} giorni',
-      'footer.text': 'Osservatorio Security — {items} notizie da {sources} fonti pubbliche · Ultimo aggiornamento {label} · <b>Clonato da Osservatorio AI di Enkk</b> (<a href="https://enkk.me/aio/" target="_blank" rel="noopener">enkk.me/aio</a>) perché era semplice da ricostruire e molto utile per la comunità security. Progetto indipendente, non affiliato a Enkk.',
+      'footer.text': 'Osservatorio Security — {items} notizie da {sources} fonti pubbliche · Ultimo aggiornamento {label} · <b>Clonato da Osservatorio AI di Enkk</b> (<a href="https://enkk.me/aio/" target="_blank" rel="noopener">enkk.me/aio</a>) perché era semplice da ricostruire e molto utile per la comunità security. Progetto indipendente, non affiliato a Enkk · <a href="https://macchinazero.com/" target="_blank" rel="noopener">Macchina Zero</a>.',
       'lang.switch': 'Switch to English',
       'cat.vulnerabilita': 'Vulnerabilità', 'cat.malware': 'Malware & Ransomware', 'cat.breach': 'Data breach',
       'cat.ricerca': 'Ricerca', 'cat.difesa': 'Difesa', 'cat.cloud': 'Cloud & Infra',
@@ -159,6 +163,8 @@
       'meta.title': 'Security Observatory',
       'meta.desc': 'Independent observatory on cybersecurity: vulnerabilities, malware, breaches, advisories and research selected from public sources.',
       'common.close': 'Close', 'common.source': 'Source:', 'common.more': 'more ›',
+      'mz.label': 'Discuss on MZ', 'mz.title': 'Discuss this news item on Macchina Zero (macchinazero.com)',
+      'mz.copied': 'Title and link copied: paste them into your Macchina Zero post.',
       'common.newsOne': '1 news item', 'common.newsMany': '{n} news items',
       'count.searchOne': '1 news item for “{q}”', 'count.searchMany': '{n} news items for “{q}”',
       'legend.news': 'news items, of which', 'legend.selected': 'selected and', 'legend.mustread': 'must-read',
@@ -200,10 +206,12 @@
 <p>News items arrive automatically from feeds of media outlets, institutions (CISA, CERT-AGID), research labs and threat intelligence teams. An editorial selection keeps what is genuinely useful, discards low-signal items (still visible with “Show discarded”) and marks the few <b class="piccante">Must-read</b> items with an orange bar. <b>Breaking</b> at the top covers the most urgent cases of the moment.</p>
 <p>Key items include a summary; other items show an excerpt from the source in its original language. Every card states its primary <b>source</b> and references; for items with a CVE we check whether a <b>public PoC</b> exists (via PoC-in-GitHub): the <b>PoC</b> badge links to the repository, while “PoC –” means none was found at update time. You can filter items with a PoC using “PoC only”.</p>
 <p>Items about the same story are grouped: below each card you find related items and the “Open story” button shows the full picture. <b>Observer notes</b> add brief context where needed. Use search (press <kbd>/</kbd>), filters by category, genre, source and period, the timeline on the right to move across days, the heart to save favourites and settings to change theme and language.</p>
+<p>Want to discuss it? Every card has a <b>Discuss on MZ</b> link: it opens <a href="https://macchinazero.com/submit" target="_blank" rel="noopener">Macchina Zero</a>, the Italian news and discussion forum, and copies the news title and link to your clipboard for your post.</p>
 <p>Favourites, read items, filters and settings stay only in your browser: no data leaves the page. Sources are linked article by article; content belongs to its respective authors.</p>`,
       'about.changelogHtml': `<div class="cl"><h3><time datetime="2026-12-17">17 December 2026</time></h3><ul>
 <li><span class="pill nuovo">New</span><span><b>Full English version</b>: interface, filters, dialogs, curated summaries and documentation are now bilingual (IT/EN). Switch language from the top button or settings.</span></li>
 <li><span class="pill nuovo">New</span><span><b>Cloned from Enkk's Osservatorio AI</b> (enkk.me/aio) because it was simple to rebuild and very useful for the security community. Independent project, not affiliated with Enkk.</span></li>
+<li><span class="pill nuovo">New</span><span><b>Discuss on Macchina Zero</b>: every card has a “Discuss on MZ” link that opens the macchinazero.com submit page and copies the news title and URL to start a forum thread.</span></li>
 <li><span class="pill nuovo">New</span><span><b>Expanded sources</b>: 14 new security feeds, international and Italian (Security Affairs, Hackread, Wired Security, Infosecurity Magazine, The Cyber Express, ESET WeLiveSecurity, Securelist, Malwarebytes Labs, Agenda Digitale Sicurezza, Cisco Talos, Google Online Security, Microsoft Security, CISA News, Rapid7). The observatory now collects {items} news items from {sources} sources.</span></li>
 <li><span class="pill nuovo">New</span><span>Every card states its <b>Source</b>, references and whether a <b>public PoC</b> exists (via PoC-in-GitHub): orange “PoC” badge linking to the repository, or “PoC –”. Added the “PoC only” switch.</span></li>
 <li><span class="pill nuovo">New</span><span>Security Observatory is born: news, advisories, CVEs and research from public sources, with editorial selection, {hot} must-read items, {stories} stories, Breaking and the CISA KEV catalog.</span></li>
@@ -242,7 +250,7 @@
       'agg.title': 'New features in the observatory!', 'agg.cta': 'click to learn more',
       'breaking.lessHour': 'less than an hour ago', 'breaking.hour': '{h} hour ago', 'breaking.hours': '{h} hours ago',
       'breaking.days': '{n} days ago',
-      'footer.text': 'Security Observatory — {items} news items from {sources} public sources · Last update {label} · <b>Cloned from Enkk\'s Osservatorio AI</b> (<a href="https://enkk.me/aio/" target="_blank" rel="noopener">enkk.me/aio</a>) because it was simple to rebuild and very useful for the security community. Independent project, not affiliated with Enkk.',
+      'footer.text': 'Security Observatory — {items} news items from {sources} public sources · Last update {label} · <b>Cloned from Enkk\'s Osservatorio AI</b> (<a href="https://enkk.me/aio/" target="_blank" rel="noopener">enkk.me/aio</a>) because it was simple to rebuild and very useful for the security community. Independent project, not affiliated with Enkk · <a href="https://macchinazero.com/" target="_blank" rel="noopener">Macchina Zero</a>.',
       'lang.switch': 'Passa all\'italiano',
       'cat.vulnerabilita': 'Vulnerabilities', 'cat.malware': 'Malware & Ransomware', 'cat.breach': 'Data breach',
       'cat.ricerca': 'Research', 'cat.difesa': 'Defense', 'cat.cloud': 'Cloud & Infra',
@@ -590,6 +598,8 @@
       out += ' · ' + uniqRefs.map(r => `<a class="ext" href="${esc(safeUrl(r.url))}"${tabAttrs()}>${esc(r.label)}</a>`).join(' · ');
     }
     out += pocHtml(it);
+    const mzTitle = t('mz.title');
+    out += `<a class="mz-link ext" href="https://macchinazero.com/submit"${tabAttrs()} data-mz="${it.id}" title="${esc(mzTitle)}" aria-label="${esc(mzTitle)}"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>${esc(t('mz.label'))}</a>`;
     return `<div class="refs">${out}</div>`;
   }
   function storyPreviewHtml(it) {
@@ -1149,8 +1159,33 @@
     }
   });
 
+  function fallbackCopy(text) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+    } catch {}
+  }
+  async function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      try { await navigator.clipboard.writeText(text); return; } catch {}
+    }
+    fallbackCopy(text);
+  }
+
   /* ---------- eventi: schede dinamiche ---------- */
   document.addEventListener('click', e => {
+    // commenta su Macchina Zero: copia titolo + link e lascia aprire il forum
+    const mz = e.target.closest('.mz-link');
+    if (mz) {
+      const it = byId.get(mz.dataset.mz);
+      if (it) {
+        copyText(`${it.title}\n${it.url}`);
+        toast(t('mz.copied'));
+      }
+      // non blocchiamo la navigazione: il link esterno apre /submit (anche in nuova scheda)
+    }
     // cuore preferiti
     const fav = e.target.closest('.fav');
     if (fav) { e.preventDefault(); e.stopPropagation(); toggleFav(fav.dataset.k); return; }
