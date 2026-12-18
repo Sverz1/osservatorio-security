@@ -72,6 +72,8 @@
       'common.close': 'Chiudi', 'common.source': 'Fonte:', 'common.more': 'continua ›',
       'mz.label': 'Commenta su MZ', 'mz.title': 'Apri Macchina Zero nel canale /cybersecurity per questa notizia (copia anche titolo e link)',
       'mz.copied': 'Titolo e link copiati negli appunti.',
+      'fix.label': 'Prompt fix', 'fix.title': 'Copia un prompt pronto per correggere la vulnerabilità con un LLM o un agente di coding',
+      'fix.copied': 'Prompt fix copiato negli appunti.',
       'vendor.title': 'Vendor/prodotto: {name}',
       'live.label': 'Live', 'live.title': 'Aggiornamento automatico attivo (controlla ogni 60 secondi)',
       'live.updatedOne': 'Aggiornato: 1 nuova notizia', 'live.updatedMany': 'Aggiornato: {n} nuove notizie',
@@ -120,8 +122,9 @@
 <p>Le notizie arrivano in automatico da testate, istituzioni (CISA, CERT-AGID), laboratori di ricerca e threat intelligence. Una selezione editoriale tiene quelle utili, scarta quelle a basso segnale («Mostra scartate») e marca con una barretta arancione le poche <b class="piccante">Da non perdere</b>; le <b>Breaking</b> in cima sono i casi più urgenti del momento.</p>
 <p>Ogni scheda indica la <b>fonte</b>, i riferimenti e il <b>logo di vendor o prodotto</b>; per le notizie con CVE controlliamo se esiste una <b>PoC pubblica</b> (via PoC-in-GitHub): il badge <b>PoC</b> porta al repository, «senza PoC» indica che non ne è stata trovata una. Le notizie correlate sono raggruppate in «La vicenda», le <b>note dell'osservatore</b> aggiungono contesto e il tasto pixel-art <b>Commenta su MZ</b> apre Macchina Zero nel canale <b>/cybersecurity</b> copiando titolo e link.</p>
 <p>Usa la ricerca (<kbd>/</kbd>), i filtri per categoria, genere, fonte e periodo, la timeline a destra (i trattini si colorano per severità CVE; passando sopra la barra viene in avanti con un grande zoom e mostra in orizzontale le CVE del giorno) per muoverti fra i giorni, il cuore per i preferiti e le impostazioni per tema e lingua. Il sito è <b>live</b>: GitHub Actions aggiorna i feed ogni 15 minuti e la pagina controlla <code>data.js</code> ogni 60 secondi, aggiungendo le nuove notizie senza ricaricare.</p>
-<p>Preferiti, letti, filtri e impostazioni restano solo nel tuo browser: nessun dato lascia la pagina. Le fonti sono linkate articolo per articolo; i contenuti appartengono ai rispettivi autori.</p>`,
+<p>Titoli, URL e date arrivano dai feed pubblici originali; sintesi, note editoriali, classificazioni, severity e PoC sono curate o calcolate. Preferiti, letti, filtri e impostazioni restano solo nel tuo browser: nessun dato lascia la pagina. Le fonti sono linkate articolo per articolo; i contenuti appartengono ai rispettivi autori.</p>`,
       'about.changelogHtml': `<div class="cl"><h3><time datetime="2026-12-17">17 dicembre 2026</time></h3><ul>
+<li><span class="pill nuovo">Nuovo</span><span><b>Prompt fix per vulnerabilità</b>: sulle notizie con CVE compare «Prompt fix» / «Fix prompt», che copia un prompt pronto per LLM e agenti di coding con CVE, severità, CVSS, fonte, PoC e passi di remediation e verifica.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Timeline per severità CVE</b>: trattini colorati in base alla severità massima del giorno (critica, alta, media, bassa), passando sulla barra questa viene in avanti con un grande zoom 3D, la pagina resta in secondo piano e le CVE del giorno compaiono in orizzontale colorate per severità; legenda accanto alla timeline.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Loghi delle fonti</b> accanto al titolo, presi dalle favicon ufficiali dei siti (dove disponibili) con fallback al monogramma.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Simboli di vendor e prodotto</b> accanto al titolo (Microsoft, Cisco, Fortinet, Oracle, VMware, SAP, PHP, Google, Apple, ecc.) con icone Simple Icons e iniziali colorate per i marchi senza logo.</span></li>
@@ -181,6 +184,8 @@
       'common.close': 'Close', 'common.source': 'Source:', 'common.more': 'more ›',
       'mz.label': 'Discuss on MZ', 'mz.title': 'Open Macchina Zero in /cybersecurity for this news item (also copies title and link)',
       'mz.copied': 'Title and link copied to clipboard.',
+      'fix.label': 'Fix prompt', 'fix.title': 'Copy a ready prompt to fix the vulnerability with an LLM or coding agent',
+      'fix.copied': 'Fix prompt copied to clipboard.',
       'vendor.title': 'Vendor/product: {name}',
       'live.label': 'Live', 'live.title': 'Auto-update on (checks every 60 seconds)',
       'live.updatedOne': 'Updated: 1 new news item', 'live.updatedMany': 'Updated: {n} new news items',
@@ -229,8 +234,9 @@
 <p>News items arrive automatically from media outlets, institutions (CISA, CERT-AGID), research labs and threat intelligence. An editorial selection keeps what is useful, discards low-signal items (“Show discarded”) and marks the few <b class="piccante">Must-read</b> items with an orange bar; <b>Breaking</b> at the top covers the most urgent cases of the moment.</p>
 <p>Every card shows the <b>source</b>, references and the <b>vendor or product logo</b>; for items with a CVE we check whether a <b>public PoC</b> exists (via PoC-in-GitHub): the <b>PoC</b> badge links to the repository, “no PoC” means none was found. Related items are grouped in “The story”, <b>observer notes</b> add context and the pixel-art <b>Discuss on MZ</b> button opens Macchina Zero in the <b>/cybersecurity</b> channel and copies the title and link.</p>
 <p>Use search (<kbd>/</kbd>), filters by category, genre, source and period, the timeline on the right (ticks are coloured by CVE severity; hovering brings the bar forward with a large zoom and that day's CVEs in a horizontal row) to move across days, the heart for favourites and settings for theme and language. The site is <b>live</b>: GitHub Actions refreshes feeds every 15 minutes and the page checks <code>data.js</code> every 60 seconds, adding new items without a reload.</p>
-<p>Favourites, read items, filters and settings stay only in your browser: no data leaves the page. Sources are linked article by article; content belongs to its respective authors.</p>`,
+<p>Titles, URLs and dates come from the original public feeds; summaries, editorial notes, classifications, severities and PoCs are curated or computed. Favourites, read items, filters and settings stay only in your browser: no data leaves the page. Sources are linked article by article; content belongs to its respective authors.</p>`,
       'about.changelogHtml': `<div class="cl"><h3><time datetime="2026-12-17">17 December 2026</time></h3><ul>
+<li><span class="pill nuovo">New</span><span><b>Vulnerability fix prompt</b>: CVE items now show “Fix prompt”, which copies a ready prompt for LLMs and coding agents with CVE, severity, CVSS, source, PoC and remediation/verification steps.</span></li>
 <li><span class="pill nuovo">New</span><span><b>CVE severity timeline</b>: ticks coloured by the day's highest severity (critical, high, medium, low), hovering brings the bar forward with a large 3D zoom, the page recedes into the background and that day's colour-coded CVEs appear horizontally; legend next to the timeline.</span></li>
 <li><span class="pill nuovo">New</span><span><b>Source logos</b> next to the title, taken from the official site favicons where available, with monogram fallback.</span></li>
 <li><span class="pill nuovo">New</span><span><b>Vendor and product symbols</b> next to the title (Microsoft, Cisco, Fortinet, Oracle, VMware, SAP, PHP, Google, Apple, etc.) using Simple Icons and coloured initials for brands without an icon.</span></li>
@@ -639,6 +645,10 @@
       out += ' · ' + uniqRefs.map(r => `<a class="ext" href="${esc(safeUrl(r.url))}"${tabAttrs()}>${esc(r.label)}</a>`).join(' · ');
     }
     out += pocHtml(it);
+    if (it.cve && it.cve.length) {
+      const fixTitle = t('fix.title');
+      out += `<button type="button" class="fix-link" data-fix="${it.id}" title="${esc(fixTitle)}" aria-label="${esc(fixTitle)}"><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg>${esc(t('fix.label'))}</button>`;
+    }
     const mzTitle = t('mz.title');
     out += `<a class="mz-link ext" href="${esc(mzUrl(it))}"${tabAttrs()} data-mz="${it.id}" title="${esc(mzTitle)}" aria-label="${esc(mzTitle)}"><img class="mz-pixel" src="assets/macchinazero.svg" alt="" width="16" height="16">${esc(t('mz.label'))}</a>`;
     return `<div class="refs">${out}</div>`;
@@ -1283,6 +1293,58 @@
     }
   });
 
+  function buildFixPrompt(it) {
+    const cves = (it.cve || []).map(cve => {
+      const info = (DATA.cves && DATA.cves[cve]) || {};
+      const sev = t('sev.' + (info.severity || it.severity || 'unknown'));
+      const score = info.score != null ? `, CVSS ${info.score}` : '';
+      return `${cve}: ${sev}${score}`;
+    });
+    const vendor = it.vendor ? it.vendor.name : '';
+    const poc = (it.poc && it.poc.available) ? (it.poc.url || 'disponibile') : t('poc.noneTitle');
+    const refs = (it.refs || []).map(r => `${r.label}: ${r.url}`).join('\n');
+    if (lang === 'en') {
+      return [
+        'You are an application security assistant. Help me fix and verify the following vulnerability in my project, working only in authorised environments.',
+        '',
+        'Vulnerability: ' + cves.join('; '),
+        'News title: ' + it.title,
+        vendor ? 'Vendor/product: ' + vendor : '',
+        'Source: ' + it.url,
+        'Public PoC: ' + poc,
+        'References:\n' + refs,
+        '',
+        'Tasks:',
+        '1. Locate the affected components, versions and configurations in the repository.',
+        '2. Propose the smallest safe fix (code, configuration or dependency upgrade) with files and commands.',
+        '3. Add regression tests and an isolated reproduction test.',
+        '4. Suggest temporary mitigations and detection rules (logs, WAF, IDS).',
+        '5. List validation steps, rollback plan and residual risks.',
+        '',
+        'Constraints: do not invent CVEs or references; cite the sources; ask before modifying files; do not run offensive actions outside the authorised scope.'
+      ].filter(Boolean).join('\n');
+    }
+    return [
+      'Sei un assistente di sicurezza applicativa. Aiutami a correggere e verificare la vulnerabilità seguente nel mio progetto, operando solo in ambienti autorizzati.',
+      '',
+      'Vulnerabilità: ' + cves.join('; '),
+      'Titolo notizia: ' + it.title,
+      vendor ? 'Vendor/prodotto: ' + vendor : '',
+      'Fonte: ' + it.url,
+      'PoC pubblica: ' + poc,
+      'Riferimenti:\n' + refs,
+      '',
+      'Obiettivo:',
+      '1. Individua nel repository i componenti, le versioni e le configurazioni esposte.',
+      '2. Proponi la patch minima e sicura (codice, configurazione o aggiornamento) con file e comandi.',
+      '3. Aggiungi test di regressione e un test di riproduzione in ambiente isolato.',
+      '4. Suggerisci mitigazioni temporanee e regole di rilevamento (log, WAF, IDS).',
+      '5. Elenca passi di validazione, piano di rollback e rischi residui.',
+      '',
+      'Vincoli: non inventare CVE o riferimenti; cita le fonti; chiedi conferma prima di modificare file; nessuna azione offensiva fuori perimetro.'
+    ].filter(Boolean).join('\n');
+  }
+
   function fallbackCopy(text) {
     try {
       const ta = document.createElement('textarea');
@@ -1300,6 +1362,14 @@
 
   /* ---------- eventi: schede dinamiche ---------- */
   document.addEventListener('click', e => {
+    // copia prompt fix per LLM/agente
+    const fix = e.target.closest('.fix-link');
+    if (fix) {
+      const it = byId.get(fix.dataset.fix);
+      if (it) { copyText(buildFixPrompt(it)); toast(t('fix.copied')); }
+      e.preventDefault();
+      return;
+    }
     // commenta su Macchina Zero: copia titolo + link e lascia aprire il forum
     const mz = e.target.closest('.mz-link');
     if (mz) {

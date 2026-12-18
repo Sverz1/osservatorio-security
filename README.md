@@ -64,6 +64,7 @@ Su HTTP/GitHub Pages l'app controlla `data.js` ogni 60 secondi. / You can also o
   pagina controlla `data.js` ogni 60 secondi, aggiungendo le nuove notizie senza ricaricare. / GitHub Actions
   rebuilds `data.js` every 15 minutes and the page polls `data.js` every 60 seconds, adding new items
   without a page reload.
+- **Prompt fix per vulnerabilità**: ogni notizia con CVE offre un pulsante «Prompt fix» / «Fix prompt» che copia un prompt pronto per LLM e agenti di coding (CVE, severità, CVSS, vendor, fonte, PoC, riferimenti, obiettivi di patch/test/rollback). / **Vulnerability fix prompt**: CVE items have a “Fix prompt” button copying a ready LLM/coding-agent prompt.
 - **Commenta su Macchina Zero**: tasto pixel-art «Commenta su MZ» / «Discuss on MZ» (icona pixel da
   antirez/macchinazero, licenza MIT) che apre `https://macchinazero.com/submit?sub=cybersecurity` nel canale
   `/cybersecurity` e copia titolo e URL della notizia negli appunti. /
@@ -89,6 +90,35 @@ scripts/build_data.py RSS/Atom feeds + CISA KEV + PoC-in-GitHub + vendor detecti
 scripts/serve.py      local static server
 .github/workflows/update-data.yml   cron ogni 15 minuti: rigenera e committa data.js
 ```
+
+
+## Live e verifica / Live and verification
+
+`data.js` viene generato da `scripts/build_data.py` leggendo feed RSS/Atom pubblici, CISA KEV, CVE
+Services (severity) e PoC-in-GitHub. I titoli, gli URL e le date sono quelli originali delle fonti; le
+sintesi italiane, le note editoriali, le classificazioni, le severity e le PoC sono curate o calcolate.
+Gli unici elementi costruiti sono le voci CISA KEV (titolo "CISA KEV: ..." dai dati ufficiali).
+
+Il workflow `.github/workflows/update-data.yml` gira ogni 15 minuti (minuti 7, 22, 37, 52), rigenera
+`data.js` e lo committa solo se il contenuto cambia; GitHub Pages rifà il deploy e la pagina controlla
+`data.js` ogni 60 secondi, aggiornando le notizie senza reload. GitHub Pages è statico: non può avere
+WebSocket o push dal server, quindi il tempo massimo è circa un ciclo cron più il deploy.
+
+Verifica locale:
+
+```bash
+python3 scripts/check_live.py
+# oppure: gh workflow run update-data.yml && gh run list --workflow=update-data.yml --limit 3
+```
+
+Se il cron di GitHub Actions non parte o è in ritardo:
+1. controlla `gh run list --workflow=update-data.yml --event schedule`;
+2. esegui `gh workflow run update-data.yml` per forzare un aggiornamento;
+3. per una cadenza garantita, usa un cron esterno (cron-job.org, UptimeRobot, Cloudflare Worker Cron)
+   che chiami `POST https://api.github.com/repos/Sverz1/osservatorio-security/actions/workflows/update-data.yml/dispatches`
+   con un fine-grained PAT con permesso `Actions: write`;
+4. per vero real-time (<1 min) serve un backend serverless (Cloudflare Worker, Vercel/Netlify Function)
+   che scarichi i feed e serva un JSON/API, con il frontend in polling o SSE.
 
 ## Dati e aggiornamento / Data & refresh
 
