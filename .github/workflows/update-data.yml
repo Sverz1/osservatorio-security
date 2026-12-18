@@ -1,4 +1,4 @@
-name: Update ZeroDayNews data
+name: Update 0dayNews and GeoNews data
 
 on:
   schedule:
@@ -15,29 +15,39 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 18
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: Rebuild data.js from feeds, CISA KEV and PoC-in-GitHub
-        run: python3 scripts/build_data.py
-
-      - name: Commit data.js when changed
-        shell: bash
+      - name: Test ingestion and editorial rules
         run: |
-          if git diff --quiet -- data.js; then
-            echo "No changes"
-            exit 0
+          python3 -B -m unittest discover -s scripts -p 'test_*.py'
+          node scripts/test_editorial.cjs
+
+      - name: Refresh GeoNews
+        id: geo
+        continue-on-error: true
+        run: python3 -B scripts/build_geo.py
+
+      - name: Refresh 0dayNews
+        id: cyber
+        continue-on-error: true
+        run: python3 -B scripts/build_data.py
+
+      - name: Commit only successfully generated editions together
+        env:
+          GEO: ${{ steps.geo.outcome }}
+          CYBER: ${{ steps.cyber.outcome }}
+        run: |
+          if [ "$GEO" = success ]; then git add geo/index.json geo/news.json; fi
+          if [ "$CYBER" = success ]; then git add data.js; fi
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Refresh news snapshots"
+            git push
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data.js
-          git commit -m "Aggiorna data.js (feed live e PoC)"
-          git push
+          test "$GEO" = success && test "$CYBER" = success

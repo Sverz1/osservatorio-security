@@ -1,7 +1,7 @@
-# ZeroDayNews · brief per 3 proposte UX/UI
+# 0dayNews · brief per 3 proposte UX/UI
 
 ## Progetto
-Osservatorio indipendente di notizie di cybersecurity, oggi chiamato Osservatorio Security, da rinominare ZeroDayNews.
+Osservatorio indipendente di notizie di cybersecurity, oggi chiamato Osservatorio Security, da rinominare 0dayNews.
 Sito statico live (GitHub Pages), bilingue IT/EN, feed pubblici, ricerca, filtri per categoria/genere/fonte/periodo, Breaking, vicende correlate, note dell'osservatore, PoC, severity CVE, timeline verticale a destra, preferiti, tema chiaro/scuro, prompt di fix per LLM.
 
 ## Riferimenti e gusto del proprietario

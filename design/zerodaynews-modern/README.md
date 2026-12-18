@@ -1,4 +1,4 @@
-# ZeroDayNews · Tre proposte desktop
+# 0dayNews · Tre proposte desktop
 
 **Per decidere cosa aggiornare partirei da M2 Advisory.** Le cinque righe hanno prodotto, codice e CVSS nelle stesse posizioni. M1 mantiene il ritmo del sito attuale per chi alterna vulnerabilità e cronaca. M3 dà più spazio al contesto e alla nota dell’Osservatore.
 

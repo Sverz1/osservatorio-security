@@ -1,4 +1,4 @@
-# ZeroDayNews · 6 mutazioni UX/UI dell'organizzazione attuale
+# 0dayNews · 6 mutazioni UX/UI dell'organizzazione attuale
 
 ## Direttiva del proprietario
 Non un redesign radicale: leggere mutazioni dell'organizzazione attuale del sito.
@@ -26,7 +26,7 @@ Tutte devono mostrare chiaramente: ricerca/updated in alto al centro, filtri a s
 
 ## Output
 Cartella `/home/sverzone/zerodaynews/design/zerodaynews-proposals-v2/`:
-1. 6 file FigCraft nativi: `ZeroDayNews-V1-Glass-Edge.figcraft`, `...V2-Editoriale.figcraft`, `...V3-Newsroom-Densita.figcraft`, `...V4-Apple-Soft.figcraft`, `...V5-Carta-Quiete.figcraft`, `...V6-Segnale.figcraft`.
+1. 6 file FigCraft nativi: [0dayNews-V1-Glass-Edge.figcraft](ZeroDayNews-V1-Glass-Edge.figcraft), `...V2-Editoriale.figcraft`, `...V3-Newsroom-Densita.figcraft`, `...V4-Apple-Soft.figcraft`, `...V5-Carta-Quiete.figcraft`, `...V6-Segnale.figcraft`.
 2. Per ogni variante due frame 1440x1000: `Chiaro` e `Scuro`, con layer reali e modificabili.
 3. 12 anteprime PNG: `V1-chiaro.png`, `V1-scuro.png`, ... `V6-chiaro.png`, `V6-scuro.png`.
 4. `README.md` con differenze tra le 6 varianti, palette, scelte UX, verifica e limiti.

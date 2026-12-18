@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Server statico minimo per ZeroDayNews.
+"""Server statico minimo per 0dayNews.
 
 Uso:
     python3 scripts/serve.py [porta] [host]
@@ -14,7 +14,7 @@ def main():
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=root)
     socketserver.TCPServer.allow_reuse_address = True
     with socketserver.ThreadingTCPServer((host, port), handler) as httpd:
-        print(f"ZeroDayNews in ascolto su http://localhost:{port}/ (root: {root})")
+        print(f"0dayNews in ascolto su http://localhost:{port}/ (root: {root})")
         try:
             httpd.serve_forever()
         except KeyboardInterrupt:

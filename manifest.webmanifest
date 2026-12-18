@@ -1,15 +1,28 @@
 {
-  "name": "ZeroDayNews",
-  "short_name": "ZeroDayNews",
-  "description": "ZeroDayNews: osservatorio indipendente sulla sicurezza informatica. Vulnerabilità, malware, breach, advisory e ricerca.",
+  "name": "0dayNews",
+  "short_name": "0dayNews",
+  "description": "0dayNews · Osservatorio indipendente sulla sicurezza informatica",
   "lang": "it",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#1E2025",
-  "theme_color": "#1E2025",
+  "background_color": "#101010",
+  "theme_color": "#101010",
   "icons": [
-    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }
-  ]
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "scope": "./"
 }

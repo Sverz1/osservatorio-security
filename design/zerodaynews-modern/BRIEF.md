@@ -1,11 +1,11 @@
-# ZeroDayNews · Restyle moderno, essenziale, leggibile
+# 0dayNews · Restyle moderno, essenziale, leggibile
 
 ## Obiettivo
-ZeroDayNews è un posto dove la community, in pochi secondi ogni giorno, deve vedere le vulnerabilità (CVE) appena scovate dalle fonti e capire cosa patchare subito.
+0dayNews è un posto dove la community, in pochi secondi ogni giorno, deve vedere le vulnerabilità (CVE) appena scovate dalle fonti e capire cosa patchare subito.
 Design moderno, essenziale, comodo per leggere le news. Niente cose ridondanti, niente decorazioni fini a se stesse, niente effetto "design contest". Usare pattern noti e collaudati (lettori di news, command bar, rail filtri, advisory feed), eseguiti bene.
 
 ## Cosa piace del sito attuale e va mantenuto
-- ZeroDayNews "schiacciato al centro" con ampie bande nere/scure ai lati: colonna applicativa centrata e stretta, non layout a tutto schermo.
+- 0dayNews "schiacciato al centro" con ampie bande nere/scure ai lati: colonna applicativa centrata e stretta, non layout a tutto schermo.
 - Note/notizie chiare a cascata al centro: leggibilità immediata, una dopo l'altra.
 - Evidenziare le CVE.
 - Le categorie al lato piacciono, ma vanno integrate diversamente: rail laterale leggero e parte del layout, non un pannello pesante con tante scatole.
@@ -30,7 +30,7 @@ Tutte e tre: sidebar categorie a lato, feed al centro, timeline CVE a destra, ba
 
 ## Output
 Cartella `/home/sverzone/zerodaynews/design/zerodaynews-modern/`:
-- 3 file FigCraft: `ZeroDayNews-M1-Quotidiano.figcraft`, `ZeroDayNews-M2-Advisory.figcraft`, `ZeroDayNews-M3-Reader.figcraft`
+- 3 file FigCraft: [0dayNews-M1-Quotidiano.figcraft](ZeroDayNews-M1-Quotidiano.figcraft), [0dayNews-M2-Advisory.figcraft](ZeroDayNews-M2-Advisory.figcraft), [0dayNews-M3-Reader.figcraft](ZeroDayNews-M3-Reader.figcraft)
 - 2 frame 1440x1000 per file: `Chiaro` e `Scuro`
 - 6 PNG: `M1-chiaro.png`, `M1-scuro.png`, `M2-chiaro.png`, `M2-scuro.png`, `M3-chiaro.png`, `M3-scuro.png`
 - `README.md` con scelte, palette, verifica e limiti

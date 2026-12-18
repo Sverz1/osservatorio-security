@@ -1,4 +1,4 @@
-# ZeroDayNews · Sei varianti desktop
+# 0dayNews · Sei varianti desktop
 
 **ASTRA · 1440 × 1000 px · 18 dicembre 2026**
 

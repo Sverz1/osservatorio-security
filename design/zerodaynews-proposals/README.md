@@ -1,4 +1,4 @@
-# ZeroDayNews · Tre proposte desktop
+# 0dayNews · Tre proposte desktop
 
 **ASTRA** · 17 dicembre 2026 · 1440 × 1000 px
 
@@ -12,7 +12,7 @@ Ogni progetto ha una pagina con due frame affiancati, **Chiaro** e **Scuro**. Le
 
 ## La scena e il metodo Breccia
 
-Alla fine del turno, un’analista apre ZeroDayNews con una mano sul mouse e l’altra sulla tastiera. Deve capire cosa segnalare al collega, trovare il codice di una vulnerabilità e tornare alla fonte. Ha letto di Node.js, ma cerca anche un avviso sui firewall Cisco.
+Alla fine del turno, un’analista apre 0dayNews con una mano sul mouse e l’altra sulla tastiera. Deve capire cosa segnalare al collega, trovare il codice di una vulnerabilità e tornare alla fonte. Ha letto di Node.js, ma cerca anche un avviso sui firewall Cisco.
 
 La home attuale tiene bene in vista la ricerca e le Breaking. Per leggere le CVE di un giorno occorre però scoprire che la sottile scala laterale si espande al passaggio del mouse. Le tre proposte mantengono la scorciatoia `/` e aprono già il 17 dicembre. **Prodotto, identificativo e punteggio sono leggibili senza passare il puntatore sulla timeline.**
 
@@ -60,7 +60,7 @@ Il gruppo di variabili `Prototipo` controlla la visibilità degli stati. I livel
 
 ## Colore e materiali
 
-Il tema chiaro parte in tutte le direzioni da **#F5D0C5**, con **#F0C5B8** e **#E8B5A5**. Il rosa proviene dal brief. Griglie, marchio e illustrazioni sono specifici di ZeroDayNews. I valori a otto cifre includono l’opacità finale.
+Il tema chiaro parte in tutte le direzioni da **#F5D0C5**, con **#F0C5B8** e **#E8B5A5**. Il rosa proviene dal brief. Griglie, marchio e illustrazioni sono specifici di 0dayNews. I valori a otto cifre includono l’opacità finale.
 
 | Token | A chiaro | A scuro | B chiaro | B scuro | C chiaro | C scuro |
 | --- | --- | --- | --- | --- | --- | --- |

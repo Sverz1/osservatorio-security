@@ -59,6 +59,18 @@ class LinkTests(unittest.TestCase):
         self.assertEqual(items[0]["refs"], [])
         self.assertEqual(items[0]["fixes"], [{"label": "Hotfix", "kind": "hotfix", "url": fix}])
 
+    def test_multi_product_fixes(self):
+        codes = ["CVE-2000-0001", "CVE-2000-0002"]
+        items = [{"url": "https://example.org/news", "cve": codes, "refs": []}]
+        entries = {code: {"score": None, "severity": "unknown", "product": product,
+                          "fixes": [{"kind": "patch", "label": "Patch", "url": "https://example.org/"+product}]}
+                   for code, product in zip(codes, ["One", "Two"])}
+        with patch.object(build, "fetch_cve_severity", return_value=entries):
+            cves = build.enrich_severity(items)
+        with patch.object(build, "check_links", side_effect=lambda urls: urls):
+            build.verify_items(items, cves, True)
+        self.assertEqual([f["product"] for f in items[0]["fixes"]], ["One", "Two"])
+
     def test_unavailable_link(self):
         cve = "CVE-2000-0001"
         url = "https://example.org/news"

@@ -982,7 +982,12 @@ def enrich_severity(items):
         cve_map[cve] = {**info, "url": NVD + cve}
     for it in items:
         ids = it.get("cve") or []
-        it["fixes"] = [ref for cve in ids for ref in fixes[cve]]
+        # Multiple CVEs can require different products' releases. Preserve
+        # the historical shape for one CVE and bind each multi-CVE reference.
+        it["fixes"] = [
+            {**ref, "cve": cve, "product": cve_map[cve].get("product")} if len(ids) > 1 else ref
+            for cve in ids for ref in fixes[cve]
+        ]
         if not ids:
             continue
         best = max((cve_map[c] for c in ids), key=lambda x: (SEV_RANK[x["severity"]], x["score"] or 0))
@@ -1067,14 +1072,15 @@ def verify_items(items, cves, skip_poc):
             seen.add(link_key(repo["url"]))
         elif ids and not skip_poc:
             it["poc"] = {"available": False}
-        # Un link per tipo, dando precedenza ai riferimenti CNA rispetto alle refs generiche.
+        # Un link per CVE e tipo, dando precedenza ai riferimenti CNA rispetto alle refs generiche.
         fixes = {}
         for fix in it["fixes"]:
             url, kind = fix["url"], fix["kind"]
-            if url in valid and link_key(url) not in seen and kind not in fixes:
-                fixes[kind] = fix
+            slot = (fix.get("cve"), kind)
+            if url in valid and link_key(url) not in seen and slot not in fixes:
+                fixes[slot] = fix
                 seen.add(link_key(url))
-        it["fixes"] = [fixes[k] for k in FIX_LABELS if k in fixes]
+        it["fixes"] = [fix for kind in FIX_LABELS for (_, k), fix in fixes.items() if k == kind]
         refs = []
         for ref in it["refs"]:
             if ref["url"] in valid and link_key(ref["url"]) not in seen:

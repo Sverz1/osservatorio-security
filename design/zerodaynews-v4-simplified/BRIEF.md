@@ -1,4 +1,4 @@
-# ZeroDayNews · Varianti semplificate di V4 Apple Soft
+# 0dayNews · Varianti semplificate di V4 Apple Soft
 
 ## Direttiva del proprietario
 La direzione scelta è **V4 Apple Soft**, ma il proprietario la vuole molto meno carica di dettagli: design moderno, molto semplice, pulito, super leggero visivamente.
@@ -27,7 +27,7 @@ Tutte devono sembrare la stessa famiglia di V4, con differenze leggere di densit
 
 ## Output
 Cartella `/home/sverzone/zerodaynews/design/zerodaynews-v4-simplified/`:
-- 4 file FigCraft: `ZeroDayNews-S1-Linea.figcraft`, `ZeroDayNews-S2-Bordo.figcraft`, `ZeroDayNews-S3-Aria.figcraft`, `ZeroDayNews-S4-Compatta.figcraft`
+- 4 file FigCraft: [0dayNews-S1-Linea.figcraft](ZeroDayNews-S1-Linea.figcraft), [0dayNews-S2-Bordo.figcraft](ZeroDayNews-S2-Bordo.figcraft), [0dayNews-S3-Aria.figcraft](ZeroDayNews-S3-Aria.figcraft), [0dayNews-S4-Compatta.figcraft](ZeroDayNews-S4-Compatta.figcraft)
 - 2 frame 1440x1000 per file: `Chiaro` e `Scuro`
 - 8 PNG: `S1-chiaro.png`, `S1-scuro.png`, ... `S4-scuro.png`
 - `README.md` con differenze, palette, verifica, limiti

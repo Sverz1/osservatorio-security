@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="it" data-edition="geo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>GeoNews</title>
+<meta name="description" content="GeoNews · Rassegna stampa dal mondo e dalle regioni italiane">
+<meta name="theme-color" content="#101010">
+<meta name="apple-mobile-web-app-title" content="GeoNews">
+<link rel="icon" href="../assets/icons/mondo.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css">
+<script>
+try {
+  if (localStorage.getItem('obs.tema') === 'chiaro') document.documentElement.dataset.theme = 'light';
+} catch {}
+</script>
+</head>
+<body>
+<template id="places"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  <path d="M2.4 5.2 5.9 3.6l1.5 1L9.5 3l1.9.7L13.9 2l4.3 1-.5 2.4-3.1 1.4q-.6 2 1.5 3.1 1.6.7 2.7 3.1 1.2 2.7 4.8 2.5l-.4 1.3q5 1.7 6.1 4.3l-1.1.9-3.6-2.2-1.3 1.6 1.8 1.9-.3 1.7-2.7 1.9-.9-1 1-2.4-1.8-3.2-2.5-1.3-1.5-2q-4.1-1.6-6.1-4.8l-1-2.3Q7 8.3 4.2 10.6L2.6 9l.7-2Z"/>
+  <path d="m5 17 2.5-1 1 2.9-.6 3.1-2.2.5-.3-2.9Z M13.5 25.8l2.9-.2 2.4-.7-.8 2.1.2 2.6-2.5-1.3-2.4-1.4Z"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  <circle cx="16" cy="16" r="13.7"/>
+  <path d="M4.6 8.5 8 8l2-2 2.8.7.7 2-3.1 2.2-1.6 2.9-2-.4-.4 1.8 2.5 2.1 2.9-.5 3.8 3.2-.8 2.5-2.2 1.2-1.4 3.8-1.1-3.1.1-3.7-2.1-2.1.5-1.4M22 3.8l-1 2.4-3 2.1.9 1.6 2.7-.7 1.6 2.3 2.2-.6 2.3 1.6-2.1 1.5-2.7-.2-2.2-1.7-3.5.4-1.5 2.6.7 2.1 3.5.5 1.4 3 .1 3.6 2.6-2.4.4-3.1 2.4-2.7 2.7.2"/>
+</svg>
+</template>
+<main id="reader" aria-busy="true"><noscript>GeoNews richiede JavaScript. Please enable JavaScript.</noscript></main>
+
+<script src="../js/icons.js"></script>
+<script src="../js/timeline.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

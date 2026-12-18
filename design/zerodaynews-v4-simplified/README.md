@@ -1,4 +1,4 @@
-# ZeroDayNews · Apple Soft semplificata
+# 0dayNews · Apple Soft semplificata
 
 **ASTRA · Quattro studi desktop · 1440 × 1000 px**
 
