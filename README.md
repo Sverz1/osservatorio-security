@@ -1,6 +1,6 @@
-# Osservatorio Security / Security Observatory
+# ZeroDayNews
 
-**Live:** https://sverz1.github.io/osservatorio-security/ (deploy automatico con GitHub Pages
+**Live:** https://sverz1.github.io/zerodaynews/ (deploy automatico con GitHub Pages
 branch `main`, root `/`, `.nojekyll`). / automatic GitHub Pages deployment (branch `main`, root `/`, `.nojekyll`).
 
 > **Clonato da Osservatorio AI di Enkk** ([enkk.me/aio](https://enkk.me/aio/)) perché era semplice da
@@ -11,12 +11,12 @@ branch `main`, root `/`, `.nojekyll`). / automatic GitHub Pages deployment (bran
 > rebuild and very useful for the security community. Independent project, not affiliated with Enkk:
 > code, content, data and icons are original and no asset from enkk.me was copied.
 
-Osservatorio indipendente sulla sicurezza informatica, bilingue **Italiano / English**, con feed di
+ZeroDayNews è un osservatorio indipendente sulla sicurezza informatica, bilingue **Italiano / English**, con feed di
 notizie, ricerca, filtri, preferiti, timeline, Breaking, vicende correlate, note editoriali, fonte
 esplicita, PoC pubbliche, CISA KEV, tema scuro e tema chiaro panna. Tutto statico, senza dipendenze e
 senza backend: i dati arrivano da `data.js`, lo stato utente resta in `localStorage`.
 
-An independent, bilingual **Italian / English** cybersecurity observatory: news feeds, search,
+ZeroDayNews is an independent, bilingual **Italian / English** cybersecurity observatory: news feeds, search,
 filters, favourites, timeline, Breaking, related stories, editor notes, explicit source, public PoCs,
 CISA KEV, dark theme and cream light theme. Fully static, dependency-free and backend-free: data lives
 in `data.js`, user state stays in `localStorage`.
@@ -115,7 +115,7 @@ Se il cron di GitHub Actions non parte o è in ritardo:
 1. controlla `gh run list --workflow=update-data.yml --event schedule`;
 2. esegui `gh workflow run update-data.yml` per forzare un aggiornamento;
 3. per una cadenza garantita, usa un cron esterno (cron-job.org, UptimeRobot, Cloudflare Worker Cron)
-   che chiami `POST https://api.github.com/repos/Sverz1/osservatorio-security/actions/workflows/update-data.yml/dispatches`
+   che chiami `POST https://api.github.com/repos/Sverz1/zerodaynews/actions/workflows/update-data.yml/dispatches`
    con un fine-grained PAT con permesso `Actions: write`;
 4. per vero real-time (<1 min) serve un backend serverless (Cloudflare Worker, Vercel/Netlify Function)
    che scarichi i feed e serva un JSON/API, con il frontend in polling o SSE.
@@ -158,6 +158,16 @@ very useful for the security community. This project is independent and not affi
 content or asset from enkk.me was copied. News content and trademarks belong to their respective owners;
 links always point to the source.
 
+
+## Proposte UX/UI (ASTRA + FigCraft)
+
+Tre direzioni di redesign create da ASTRA con la skill Breccia e FigCraft, in `design/zerodaynews-proposals/`:
+
+- `ZeroDayNews-A-Cipria-Glass.figcraft`: Cipria Glass, griglia bento e vetro Apple, tema scuro petrolio.
+- `ZeroDayNews-B-Newsroom-Split.figcraft`: Newsroom Split, rail filtri e notiziario editoriale, tema scuro grafite blu.
+- `ZeroDayNews-C-Focus-Deck.figcraft`: Focus Deck, schede compatte, pillole filtro e Breaking sfogliabile, tema scuro prugna.
+
+Ogni file ha i frame Chiaro e Scuro 1440x1000, variabili colore, prototipo e anteprime PNG. Dettagli in `design/zerodaynews-proposals/README.md`.
 
 ## Aggiornamento continuo (autopilot)
 

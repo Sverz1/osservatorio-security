@@ -3,7 +3,7 @@
 import json, sys, datetime, urllib.request, os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LIVE = "https://sverz1.github.io/osservatorio-security/data.js"
+LIVE = "https://sverz1.github.io/zerodaynews/data.js"
 
 def load(text):
     i = text.index("window.OBS_DATA = ")

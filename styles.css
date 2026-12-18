@@ -1,4 +1,4 @@
-/* Osservatorio Security - stile ispirato all'Osservatorio AI (tema scuro e chiaro panna). */
+/* ZeroDayNews - stile ispirato all'Osservatorio AI (tema scuro e chiaro panna). */
 :root {
   color-scheme: dark; --tl-right: max(6px, (100vw - 1190px) / 2 - 40px);
   --bg: #121212; --text: #d6d6d6; --title: #ededed; --muted: #8a8a8a; --faint: #2a2a2a;

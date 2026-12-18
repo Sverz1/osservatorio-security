@@ -1,7 +1,7 @@
 {
-  "name": "Osservatorio Security",
-  "short_name": "Osservatorio",
-  "description": "Osservatorio indipendente sulla sicurezza informatica: vulnerabilità, malware, breach, advisory e ricerca.",
+  "name": "ZeroDayNews",
+  "short_name": "ZeroDayNews",
+  "description": "ZeroDayNews: osservatorio indipendente sulla sicurezza informatica. Vulnerabilità, malware, breach, advisory e ricerca.",
   "lang": "it",
   "start_url": "./",
   "display": "standalone",

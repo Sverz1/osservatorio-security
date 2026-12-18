@@ -1,4 +1,4 @@
-name: Update observatory data
+name: Update ZeroDayNews data
 
 on:
   schedule:

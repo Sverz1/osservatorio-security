@@ -1,4 +1,4 @@
-/* Osservatorio Security - logica client, senza dipendenze.
+/* ZeroDayNews - logica client, senza dipendenze.
    I dati arrivano da data.js (window.OBS_DATA); tutto lo stato utente resta in localStorage. */
 (() => {
   'use strict';
@@ -6,7 +6,7 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
   let DATA = window.OBS_DATA;
-  if (!DATA) { console.error('Osservatorio Security: data.js mancante'); return; }
+  if (!DATA) { console.error('ZeroDayNews: data.js mancante'); return; }
 
   document.documentElement.classList.remove('nojs');
 
@@ -69,8 +69,8 @@
   };
   const I18N = {
     it: {
-      'meta.title': 'Osservatorio Security',
-      'meta.desc': 'Osservatorio indipendente sulla sicurezza informatica: vulnerabilità, malware, breach, advisory e ricerca, selezionati dalle fonti pubbliche.',
+      'meta.title': 'ZeroDayNews',
+      'meta.desc': 'ZeroDayNews: osservatorio indipendente sulla sicurezza informatica. Vulnerabilità, malware, breach, advisory e ricerca selezionati dalle fonti pubbliche.',
       'common.close': 'Chiudi', 'common.source': 'Fonte:', 'common.more': 'continua ›',
       'mz.label': 'Commenta su MZ', 'mz.title': 'Apri Macchina Zero nel canale /cybersecurity per questa notizia (copia anche titolo e link)',
       'mz.copied': 'Titolo e link copiati negli appunti.',
@@ -137,7 +137,7 @@
 <li><span class="pill nuovo">Nuovo</span><span><b>Commenta su Macchina Zero</b>: tasto pixel-art «Commenta su MZ» che apre il submit di macchinazero.com nel canale <b>/cybersecurity</b> e copia titolo e URL della notizia negli appunti.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Fonti ampliate</b>: 14 nuovi feed di sicurezza, internazionali e italiani (Security Affairs, Hackread, Wired Security, Infosecurity Magazine, The Cyber Express, ESET WeLiveSecurity, Securelist, Malwarebytes Labs, Agenda Digitale Sicurezza, Cisco Talos, Google Online Security, Microsoft Security, CISA News, Rapid7). L'osservatorio raccoglie ora {items} notizie da {sources} fonti.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span>Ogni scheda dichiara la <b>Fonte</b>, i riferimenti e se c'è una <b>PoC pubblica</b> (via PoC-in-GitHub): badge arancione «PoC» con link al repository, oppure «senza PoC». Aggiunto l'interruttore «Solo con PoC».</span></li>
-<li><span class="pill nuovo">Nuovo</span><span>Nasce Osservatorio Security: notizie, advisory, CVE e ricerche da fonti pubbliche, con selezione editoriale, {hot} «Da non perdere», {stories} vicende, Breaking e catalogo CISA KEV.</span></li>
+<li><span class="pill nuovo">Nuovo</span><span>Nasce ZeroDayNews: notizie, advisory, CVE e ricerche da fonti pubbliche, con selezione editoriale, {hot} «Da non perdere», {stories} vicende, Breaking e catalogo CISA KEV.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span>Preferiti, letti, filtri salvati, tema chiaro/scuro, novità dall'ultima visita e «Riparti dagli ultimi filtri» restano nel browser.</span></li>
 <li><span class="pill cambiato">Cambiato</span><span>Le notizie scartate non hanno più un voto numerico: sono escluse dalla selezione, con barretta grigia, e si vedono attivando «Mostra scartate».</span></li>
 <li><span class="pill cambiato">Cambiato</span><span>La categoria «Sicurezza» è divisa in Vulnerabilità, Malware &amp; Ransomware, Data breach, Identità &amp; Accessi, Cloud &amp; Infra, OT &amp; ICS, Difesa, Ricerca, Policy &amp; Privacy e Altro.</span></li>
@@ -173,7 +173,7 @@
       'agg.title': "Nuove funzionalità nell'osservatorio!", 'agg.cta': 'clicca per saperne di più',
       'breaking.lessHour': "da meno di un'ora", 'breaking.hour': 'da {h} ora', 'breaking.hours': 'da {h} ore',
       'breaking.days': 'da {n} giorni',
-      'footer.text': 'Osservatorio Security - {items} notizie da {sources} fonti pubbliche · Ultimo aggiornamento {label} · <b>Clonato da Osservatorio AI di Enkk</b> (<a href="https://enkk.me/aio/" target="_blank" rel="noopener">enkk.me/aio</a>) perché era semplice da ricostruire e molto utile per la comunità security. Progetto indipendente, non affiliato a Enkk · <a href="https://macchinazero.com/" target="_blank" rel="noopener">Macchina Zero</a>.',
+      'footer.text': 'ZeroDayNews - {items} notizie da {sources} fonti pubbliche · Ultimo aggiornamento {label} · <b>Clonato da Osservatorio AI di Enkk</b> (<a href="https://enkk.me/aio/" target="_blank" rel="noopener">enkk.me/aio</a>) perché era semplice da ricostruire e molto utile per la comunità security. Progetto indipendente, non affiliato a Enkk · <a href="https://macchinazero.com/" target="_blank" rel="noopener">Macchina Zero</a>.',
       'lang.switch': 'Switch to English',
       'cat.vulnerabilita': 'Vulnerabilità', 'cat.malware': 'Malware & Ransomware', 'cat.breach': 'Data breach',
       'cat.ricerca': 'Ricerca', 'cat.difesa': 'Difesa', 'cat.cloud': 'Cloud & Infra',
@@ -182,8 +182,8 @@
       'genre.threatintel': 'Threat Intel', 'genre.strumenti': 'Strumenti', 'genre.analisi': 'Analisi',
     },
     en: {
-      'meta.title': 'Security Observatory',
-      'meta.desc': 'Independent observatory on cybersecurity: vulnerabilities, malware, breaches, advisories and research selected from public sources.',
+      'meta.title': 'ZeroDayNews',
+      'meta.desc': 'ZeroDayNews: an independent cybersecurity observatory. Vulnerabilities, malware, breaches, advisories and research selected from public sources.',
       'common.close': 'Close', 'common.source': 'Source:', 'common.more': 'more ›',
       'mz.label': 'Discuss on MZ', 'mz.title': 'Open Macchina Zero in /cybersecurity for this news item (also copies title and link)',
       'mz.copied': 'Title and link copied to clipboard.',
@@ -250,7 +250,7 @@
 <li><span class="pill nuovo">New</span><span><b>Discuss on Macchina Zero</b>: pixel-art “Discuss on MZ” button that opens the macchinazero.com submit page in the <b>/cybersecurity</b> channel and copies the news title and URL to the clipboard.</span></li>
 <li><span class="pill nuovo">New</span><span><b>Expanded sources</b>: 14 new security feeds, international and Italian (Security Affairs, Hackread, Wired Security, Infosecurity Magazine, The Cyber Express, ESET WeLiveSecurity, Securelist, Malwarebytes Labs, Agenda Digitale Sicurezza, Cisco Talos, Google Online Security, Microsoft Security, CISA News, Rapid7). The observatory now collects {items} news items from {sources} sources.</span></li>
 <li><span class="pill nuovo">New</span><span>Every card states its <b>Source</b>, references and whether a <b>public PoC</b> exists (via PoC-in-GitHub): orange “PoC” badge linking to the repository, or “no PoC”. Added the “PoC only” switch.</span></li>
-<li><span class="pill nuovo">New</span><span>Security Observatory is born: news, advisories, CVEs and research from public sources, with editorial selection, {hot} must-read items, {stories} stories, Breaking and the CISA KEV catalog.</span></li>
+<li><span class="pill nuovo">New</span><span>ZeroDayNews is born: news, advisories, CVEs and research from public sources, with editorial selection, {hot} must-read items, {stories} stories, Breaking and the CISA KEV catalog.</span></li>
 <li><span class="pill nuovo">New</span><span>Favourites, read items, saved filters, light/dark theme, news since last visit and “Resume from the last filters used” stay in the browser.</span></li>
 <li><span class="pill cambiato">Changed</span><span>Discarded items no longer have a numeric score: they are excluded from the selection, marked with a grey bar, and visible with “Show discarded”.</span></li>
 <li><span class="pill cambiato">Changed</span><span>The “Security” category is split into Vulnerabilities, Malware &amp; Ransomware, Data breach, Identity &amp; Access, Cloud &amp; Infra, OT &amp; ICS, Defense, Research, Policy &amp; Privacy and Other.</span></li>
@@ -286,7 +286,7 @@
       'agg.title': 'New features in the observatory!', 'agg.cta': 'click to learn more',
       'breaking.lessHour': 'less than an hour ago', 'breaking.hour': '{h} hour ago', 'breaking.hours': '{h} hours ago',
       'breaking.days': '{n} days ago',
-      'footer.text': 'Security Observatory - {items} news items from {sources} public sources · Last update {label} · <b>Cloned from Enkk\'s Osservatorio AI</b> (<a href="https://enkk.me/aio/" target="_blank" rel="noopener">enkk.me/aio</a>) because it was simple to rebuild and very useful for the security community. Independent project, not affiliated with Enkk · <a href="https://macchinazero.com/" target="_blank" rel="noopener">Macchina Zero</a>.',
+      'footer.text': 'ZeroDayNews - {items} news items from {sources} public sources · Last update {label} · <b>Cloned from Enkk\'s Osservatorio AI</b> (<a href="https://enkk.me/aio/" target="_blank" rel="noopener">enkk.me/aio</a>) because it was simple to rebuild and very useful for the security community. Independent project, not affiliated with Enkk · <a href="https://macchinazero.com/" target="_blank" rel="noopener">Macchina Zero</a>.',
       'lang.switch': 'Passa all\'italiano',
       'cat.vulnerabilita': 'Vulnerabilities', 'cat.malware': 'Malware & Ransomware', 'cat.breach': 'Data breach',
       'cat.ricerca': 'Research', 'cat.difesa': 'Defense', 'cat.cloud': 'Cloud & Infra',

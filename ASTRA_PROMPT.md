@@ -1,7 +1,7 @@
 # Prompt per Astra: debug animazione timeline
 
 Sei Astra, un agente di sviluppo frontend con capacità di debugging reale. Devi lavorare sul progetto
-`osservatorio-security` (sito statico su GitHub Pages, repo `Sverz1/osservatorio-security`).
+`zerodaynews` (sito statico su GitHub Pages, repo `Sverz1/zerodaynews`).
 
 ## Obiettivo
 Sistemare l'animazione della timeline verticale a destra e rendere le CVE cliccabili verso la notizia
@@ -28,7 +28,7 @@ corrispondente, senza regressioni grafiche.
   console errors, page errors, overflow orizzontale.
 - Usa **sub-worker paralleli** per verificare almeno 1440x1000, 1280x800, 1024x768 e 390x844.
 - Trova la causa radice, correggi, poi ripeti la stessa sessione interattiva e confronta prima/dopo.
-- Verifica anche dopo il deploy live su `https://sverz1.github.io/osservatorio-security/`.
+- Verifica anche dopo il deploy live su `https://sverz1.github.io/zerodaynews/`.
 
 ## Vincoli
 - Non nascondere il contenuto della pagina con opacita' basse.
