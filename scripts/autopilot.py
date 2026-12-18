@@ -36,7 +36,7 @@ def pull_rebase():
 def cycle():
     log("start update")
     pull_rebase()
-    r = run(["python3", os.path.join(ROOT, "scripts", "build_data.py")], timeout=240)
+    r = run(["python3", os.path.join(ROOT, "scripts", "build_data.py")], timeout=900)
     if r.returncode != 0:
         log("build failed: " + (r.stderr or r.stdout).strip()[:500])
         return
