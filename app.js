@@ -767,6 +767,9 @@
   let timelineDays = [];
   let timelineData = new Map();
   let tlBaseHeight = 400;
+  const TL_TOP = 96;
+  const TL_BOTTOM = 56;
+  function tlExpandedHeight() { return Math.max(240, innerHeight - TL_TOP - TL_BOTTOM); }
   const SEV_RANK = { critical: 4, high: 3, medium: 2, low: 1, unknown: 0 };
   const sevRank = s => SEV_RANK[s] ?? 0;
   function renderTimeline(listItems) {
@@ -1643,8 +1646,8 @@
     if (tlExpanded) return;
     tlExpanded = true;
     tlExpanding = true;
-    tl.style.top = '0px';
-    tl.style.height = innerHeight + 'px';
+    tl.style.top = TL_TOP + 'px';
+    tl.style.height = tlExpandedHeight() + 'px';
     tlLabels.classList.add('waiting');
     clearTimeout(tlExpandTimer);
     tlExpandTimer = setTimeout(() => {
