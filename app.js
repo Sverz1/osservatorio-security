@@ -127,7 +127,7 @@
 <p>Titoli, URL e date arrivano dai feed pubblici originali; sintesi, note editoriali, classificazioni, severity e PoC sono curate o calcolate. Preferiti, letti, filtri e impostazioni restano solo nel tuo browser: nessun dato lascia la pagina. Le fonti sono linkate articolo per articolo; i contenuti appartengono ai rispettivi autori.</p>`,
       'about.changelogHtml': `<div class="cl"><h3><time datetime="2026-12-17">17 dicembre 2026</time></h3><ul>
 <li><span class="pill nuovo">Nuovo</span><span><b>Prompt fix per vulnerabilità</b>: sulle notizie con CVE compare «Prompt fix» / «Fix prompt», che copia un prompt pronto per LLM e agenti di coding con CVE, severità, CVSS, fonte, PoC e passi di remediation e verifica.</span></li>
-<li><span class="pill nuovo">Nuovo</span><span><b>Timeline per severità CVE</b>: trattini colorati in base alla severità massima del giorno (critica, alta, media, bassa), passando sulla barra questa si estende in verticale per tutta la pagina e le CVE del giorno si distribuiscono lungo di essa, colorate per severità e cliccabili per saltare alla notizia; la pagina resta visibile; legenda accanto alla timeline.</span></li>
+<li><span class="pill nuovo">Nuovo</span><span><b>Timeline per severità CVE</b>: trattini colorati in base alla severità massima del giorno (critica, alta, media, bassa), passando sulla barra questa si estende in verticale per tutta la pagina, le linee vengono attirate dal cursore e la tacca attiva si allunga quanto la CVE più lunga; le CVE del giorno compaiono impilate sopra la tacca, cliccabili, senza nascondere il testo; i giorni vuoti animano le linee senza etichette; legenda accanto alla timeline.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Loghi delle fonti</b> accanto al titolo, presi dalle favicon ufficiali dei siti (dove disponibili) con fallback al monogramma.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Simboli di vendor e prodotto</b> accanto al titolo (Microsoft, Cisco, Fortinet, Oracle, VMware, SAP, PHP, Google, Apple, ecc.) con icone Simple Icons e iniziali colorate per i marchi senza logo.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Sito live</b>: GitHub Actions aggiorna i feed ogni 15 minuti e la pagina controlla gli aggiornamenti ogni 60 secondi, aggiungendo le nuove notizie senza ricaricare.</span></li>
@@ -239,7 +239,7 @@
 <p>Titles, URLs and dates come from the original public feeds; summaries, editorial notes, classifications, severities and PoCs are curated or computed. Favourites, read items, filters and settings stay only in your browser: no data leaves the page. Sources are linked article by article; content belongs to its respective authors.</p>`,
       'about.changelogHtml': `<div class="cl"><h3><time datetime="2026-12-17">17 December 2026</time></h3><ul>
 <li><span class="pill nuovo">New</span><span><b>Vulnerability fix prompt</b>: CVE items now show “Fix prompt”, which copies a ready prompt for LLMs and coding agents with CVE, severity, CVSS, source, PoC and remediation/verification steps.</span></li>
-<li><span class="pill nuovo">New</span><span><b>CVE severity timeline</b>: ticks coloured by the day's highest severity (critical, high, medium, low), hovering extends the bar vertically across the whole page and spreads that day's colour-coded CVEs along it; click any CVE to jump to the news item; legend next to the timeline.</span></li>
+<li><span class="pill nuovo">New</span><span><b>CVE severity timeline</b>: ticks coloured by the day's highest severity (critical, high, medium, low), hovering extends the bar vertically across the whole page, lines are attracted to the cursor and the active tick grows as wide as the longest CVE; that day's CVEs stack above the tick and are clickable; empty days animate without labels; legend next to the timeline.</span></li>
 <li><span class="pill nuovo">New</span><span><b>Source logos</b> next to the title, taken from the official site favicons where available, with monogram fallback.</span></li>
 <li><span class="pill nuovo">New</span><span><b>Vendor and product symbols</b> next to the title (Microsoft, Cisco, Fortinet, Oracle, VMware, SAP, PHP, Google, Apple, etc.) using Simple Icons and coloured initials for brands without an icon.</span></li>
 <li><span class="pill nuovo">New</span><span><b>Live site</b>: GitHub Actions refreshes feeds every 15 minutes and the page checks for updates every 60 seconds, adding new items without a reload.</span></li>
@@ -795,7 +795,6 @@
       allDays.push(d.toISOString().slice(0, 10));
       d.setUTCDate(d.getUTCDate() + 1);
     }
-    allDays.reverse();
     timelineDays = allDays;
     const n = allDays.length;
     timelineData = new Map();
@@ -817,7 +816,7 @@
       if (topSev) cls.push('sev-' + topSev);
       const top = n <= 1 ? 0 : (i / (n - 1)) * 100;
       const yAttr = cls.includes('y') ? ` data-y="${dt.getUTCFullYear()}"` : '';
-      return `<i class="${cls.join(' ')}" style="top:${top}%" data-date="${date}" data-count="${count}"${topSev ? ` data-sev="${topSev}"` : ''}${yAttr}></i>`;
+      return `<i class="${cls.join(' ')}" style="top:${top}%" data-date="${date}" data-count="${count}" data-i="${i}"${topSev ? ` data-sev="${topSev}"` : ''}${yAttr}></i>`;
     }).join('');
     tlBaseHeight = Math.max(240, Math.min(400, window.innerHeight * 0.46));
     tl.style.height = tlBaseHeight + 'px';
@@ -1462,6 +1461,7 @@
   /* ---------- timeline eventi ---------- */
   const tl = $('#tl');
   const tlLabels = $('#tllabels');
+  const tlLift = tl.querySelector('.tl-lift');
   let tlLastDate = null;
   let tlExpanded = false;
   let tlExpanding = false;
@@ -1470,22 +1470,100 @@
   let tlPendingHit = null;
   let tlDateTimer = null;
   let tlCloseTimer = null;
+  let tlPointerY = null;
+  let tlActiveTick = null;
+  let tlActiveDate = null;
 
-  function showTlDate(date, force = false) {
-    if (!force && tlLastDate === date) return;
-    tlLastDate = date;
-    const rec = timelineData.get(date) || { count: 0, cves: new Map() };
-    const cves = [...rec.cves.entries()].sort((a, b) => (sevRank(b[1].severity) - sevRank(a[1].severity)) || ((b[1].score || 0) - (a[1].score || 0)));
-    tlLabels.innerHTML = cves.slice(0, 30).map(([cve, info], idx) => {
-      const sev = info.severity || 'unknown';
-      const sevLabel = t('sev.' + sev);
-      const scoreTxt = info.score != null ? ` (CVSS ${info.score})` : '';
-      const title = `${sevLabel}${scoreTxt} - ${info.title || ''}`;
-      const href = info.itemId ? `#n-${info.itemId}` : '#';
-      return `<a class="tl-label sev-${esc(sev)}" style="--i:${idx}" href="${esc(href)}" data-k="${esc(info.itemId || '')}" title="${esc(title)}">${esc(cve)}</a>`;
-    }).join('') + (cves.length > 30 ? `<span class="tl-label cve-more">+${cves.length - 30}</span>` : '');
-    tlLabels.style.justifyContent = cves.length >= 4 ? 'space-between' : 'center';
-    tlLabels.classList.toggle('on', cves.length > 0);
+  function tlTickBaseY(idx) {
+    const tk = tl.querySelector('.tk');
+    const r = tk.getBoundingClientRect();
+    const n = timelineDays.length;
+    return r.top + (n <= 1 ? 0 : (idx / (n - 1)) * r.height);
+  }
+
+  function applyTlLift(y) {
+    if (y == null) return;
+    const tlRect = tl.getBoundingClientRect();
+    tlLift.style.top = Math.max(0, Math.min(tlRect.height, y - tlRect.top)) + 'px';
+  }
+
+  function applyTlAttraction(y) {
+    const ticks = $$('.tk i', tl);
+    if (!ticks.length || y == null) return null;
+    let active = null;
+    for (let j = 0; j < ticks.length; j++) {
+      const baseY = tlTickBaseY(j);
+      const dy = y - baseY;
+      const prox = Math.exp(-Math.abs(dy) / 85);
+      const pull = Math.sign(dy) * Math.min(11, Math.abs(dy) * 0.35) * prox;
+      const widthScale = 1 + 1.5 * Math.max(0, 1 - Math.abs(dy) / 60);
+      ticks[j].style.setProperty('--s', widthScale.toFixed(2));
+      ticks[j].style.transform = `translateY(${(pull - 0.5).toFixed(2)}px)`;
+      const idx = +ticks[j].dataset.i || j;
+      let isHot = false;
+      if (tlLastHit && idx === tlLastHit.idx) isHot = true;
+      ticks[j].classList.toggle('hot', isHot);
+      if (isHot) active = { el: ticks[j], y: baseY + pull };
+    }
+    applyTlLift(y);
+    return active;
+  }
+
+  function positionTlLabels(tickY) {
+    if (!tlLabels.classList.contains('on')) return;
+    const gap = 10;
+    const above = tickY - gap - 12;
+    const fullH = tlLabels.scrollHeight;
+    if (above >= Math.min(fullH, 120)) {
+      tlLabels.style.maxHeight = Math.max(40, above) + 'px';
+      const h = tlLabels.offsetHeight;
+      tlLabels.style.top = Math.max(12, tickY - gap - h) + 'px';
+      tlLabels.style.transformOrigin = 'right bottom';
+    } else {
+      const below = innerHeight - tickY - gap - 10;
+      tlLabels.style.maxHeight = Math.max(60, below) + 'px';
+      tlLabels.style.top = (tickY + gap) + 'px';
+      tlLabels.style.transformOrigin = 'right top';
+    }
+  }
+
+  function setActiveTick(el, width) {
+    if (tlActiveTick && tlActiveTick !== el) {
+      tlActiveTick.classList.remove('active-tick');
+      tlActiveTick.style.removeProperty('width');
+    }
+    tlActiveTick = el || null;
+    if (el && width) {
+      el.classList.add('active-tick');
+      el.style.width = width + 'px';
+    }
+  }
+
+  function showTlDate(date, tickY) {
+    if (tlLastDate !== date) {
+      tlLastDate = date;
+      tlActiveDate = date;
+      const rec = timelineData.get(date) || { count: 0, cves: new Map() };
+      const cves = [...rec.cves.entries()].sort((a, b) => (sevRank(b[1].severity) - sevRank(a[1].severity)) || ((b[1].score || 0) - (a[1].score || 0)));
+      tlLabels.innerHTML = cves.slice(0, 30).map(([cve, info], idx) => {
+        const sev = info.severity || 'unknown';
+        const sevLabel = t('sev.' + sev);
+        const scoreTxt = info.score != null ? ` (CVSS ${info.score})` : '';
+        const title = `${sevLabel}${scoreTxt} - ${info.title || ''}`;
+        const href = info.itemId ? `#n-${info.itemId}` : '#';
+        return `<a class="tl-label sev-${esc(sev)}" style="--i:${idx}" href="${esc(href)}" data-k="${esc(info.itemId || '')}" title="${esc(title)}">${esc(cve)}</a>`;
+      }).join('') + (cves.length > 30 ? `<span class="tl-label cve-more">+${cves.length - 30}</span>` : '');
+      const hasCves = cves.length > 0;
+      tlLabels.classList.toggle('on', hasCves);
+      if (hasCves) {
+        const maxW = Math.max(...[...tlLabels.children].map(e => e.offsetWidth)) + 4;
+        setActiveTick(tlLastHit ? $(`#tl .tk i[data-date="${date}"]`) : null, maxW);
+      } else {
+        setActiveTick(null);
+      }
+      tlLabels.style.maxHeight = '';
+    }
+    if (tlLabels.classList.contains('on')) positionTlLabels(tickY != null ? tickY : (tlLastTickY || 0));
   }
 
   function closeTimeline() {
@@ -1496,16 +1574,22 @@
     clearTimeout(tlCloseTimer);
     tlCloseTimer = null;
     tlPendingHit = null;
+    tlPointerY = null;
     tl.style.top = '';
     tl.style.height = tlBaseHeight + 'px';
     tlLabels.classList.remove('on', 'waiting');
     tlLabels.innerHTML = '';
+    tlLabels.style.maxHeight = '';
     tlLastDate = null;
     tlLastHit = null;
+    tlActiveDate = null;
+    setActiveTick(null);
     for (const k of $$('.tk i', tl)) {
       k.style.removeProperty('--s');
+      k.style.removeProperty('transform');
       k.classList.remove('hot');
     }
+    tlLift.style.top = '50%';
   }
 
   function jumpToItem(id) {
@@ -1534,26 +1618,26 @@
     });
   }
 
+  var tlLastTickY = 0;
   tl.addEventListener('mousemove', e => {
     const hit = timelineTick(e);
     if (!hit) return;
     tlLastHit = hit;
-    const ticks = $$('.tk i', tl);
-    const tkRect = tl.querySelector('.tk').getBoundingClientRect();
-    const n = timelineDays.length;
-    for (let j = 0; j < ticks.length; j++) {
-      const yj = tkRect.top + (n <= 1 ? 0 : (j / (n - 1)) * tkRect.height);
-      const dy = Math.abs(yj - e.clientY);
-      const scale = 1 + 1.5 * Math.max(0, 1 - dy / 60);
-      ticks[j].style.setProperty('--s', scale.toFixed(2));
-      ticks[j].classList.toggle('hot', j === hit.idx);
-    }
+    tlPointerY = e.clientY;
+    const active = applyTlAttraction(e.clientY);
+    tlLastTickY = active ? active.y : hit.y;
     if (!tlExpanding) {
       tlPendingHit = hit;
       clearTimeout(tlDateTimer);
       tlDateTimer = setTimeout(() => {
-        if (tlPendingHit && tlExpanded) showTlDate(tlPendingHit.date);
+        if (tlPendingHit && tlExpanded) {
+          applyTlAttraction(tlPointerY);
+          showTlDate(tlPendingHit.date, tlLastTickY);
+        }
       }, 90);
+      if (tlLastDate === hit.date && tlLabels.classList.contains('on')) {
+        positionTlLabels(tlLastTickY);
+      }
     }
   });
   function cancelTlClose() { clearTimeout(tlCloseTimer); tlCloseTimer = null; }
@@ -1569,7 +1653,11 @@
     clearTimeout(tlExpandTimer);
     tlExpandTimer = setTimeout(() => {
       tlExpanding = false;
-      if (tlLastHit) showTlDate(tlLastHit.date, true);
+      if (tlLastHit && tlPointerY != null) {
+        const active = applyTlAttraction(tlPointerY);
+        if (active) tlLastTickY = active.y;
+        showTlDate(tlLastHit.date, tlLastTickY);
+      }
     }, 520);
   });
   tl.addEventListener('mouseleave', e => {
