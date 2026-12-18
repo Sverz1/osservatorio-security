@@ -119,10 +119,10 @@
 <p><b>Clonato da Osservatorio AI di Enkk</b> (<a href="https://enkk.me/aio/" target="_blank" rel="noopener">enkk.me/aio</a>) perché era semplice da ricostruire e molto utile per la comunità security. Progetto indipendente, non affiliato a Enkk: codice, contenuti e dati sono originali.</p>
 <p>Le notizie arrivano in automatico da testate, istituzioni (CISA, CERT-AGID), laboratori di ricerca e threat intelligence. Una selezione editoriale tiene quelle utili, scarta quelle a basso segnale («Mostra scartate») e marca con una barretta arancione le poche <b class="piccante">Da non perdere</b>; le <b>Breaking</b> in cima sono i casi più urgenti del momento.</p>
 <p>Ogni scheda indica la <b>fonte</b>, i riferimenti e il <b>logo di vendor o prodotto</b>; per le notizie con CVE controlliamo se esiste una <b>PoC pubblica</b> (via PoC-in-GitHub): il badge <b>PoC</b> porta al repository, «senza PoC» indica che non ne è stata trovata una. Le notizie correlate sono raggruppate in «La vicenda», le <b>note dell'osservatore</b> aggiungono contesto e il tasto pixel-art <b>Commenta su MZ</b> apre Macchina Zero nel canale <b>/cybersecurity</b> copiando titolo e link.</p>
-<p>Usa la ricerca (<kbd>/</kbd>), i filtri per categoria, genere, fonte e periodo, la timeline a destra (i trattini si colorano per severità CVE; passando sopra la barra si allarga e viene in avanti mostrando le CVE del giorno) per muoverti fra i giorni, il cuore per i preferiti e le impostazioni per tema e lingua. Il sito è <b>live</b>: GitHub Actions aggiorna i feed ogni 15 minuti e la pagina controlla <code>data.js</code> ogni 60 secondi, aggiungendo le nuove notizie senza ricaricare.</p>
+<p>Usa la ricerca (<kbd>/</kbd>), i filtri per categoria, genere, fonte e periodo, la timeline a destra (i trattini si colorano per severità CVE; passando sopra la barra viene in avanti e mostra in orizzontale le CVE del giorno) per muoverti fra i giorni, il cuore per i preferiti e le impostazioni per tema e lingua. Il sito è <b>live</b>: GitHub Actions aggiorna i feed ogni 15 minuti e la pagina controlla <code>data.js</code> ogni 60 secondi, aggiungendo le nuove notizie senza ricaricare.</p>
 <p>Preferiti, letti, filtri e impostazioni restano solo nel tuo browser: nessun dato lascia la pagina. Le fonti sono linkate articolo per articolo; i contenuti appartengono ai rispettivi autori.</p>`,
       'about.changelogHtml': `<div class="cl"><h3><time datetime="2026-12-17">17 dicembre 2026</time></h3><ul>
-<li><span class="pill nuovo">Nuovo</span><span><b>Timeline per severità CVE</b>: trattini colorati in base alla severità massima del giorno (critica, alta, media, bassa), passando sulla barra si allarga e viene in avanti con un zoom 3D animato, mostrando data, conteggio e CVE colorate con punteggio CVSS; legenda accanto alla timeline.</span></li>
+<li><span class="pill nuovo">Nuovo</span><span><b>Timeline per severità CVE</b>: trattini colorati in base alla severità massima del giorno (critica, alta, media, bassa), passando sulla barra questa viene in avanti con uno zoom 3D animato e mostra in orizzontale le CVE del giorno colorate per severità; legenda accanto alla timeline.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Loghi delle fonti</b> accanto al titolo, presi dalle favicon ufficiali dei siti (dove disponibili) con fallback al monogramma.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Simboli di vendor e prodotto</b> accanto al titolo (Microsoft, Cisco, Fortinet, Oracle, VMware, SAP, PHP, Google, Apple, ecc.) con icone Simple Icons e iniziali colorate per i marchi senza logo.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Sito live</b>: GitHub Actions aggiorna i feed ogni 15 minuti e la pagina controlla gli aggiornamenti ogni 60 secondi, aggiungendo le nuove notizie senza ricaricare.</span></li>
@@ -228,10 +228,10 @@
 <p><b>Cloned from Enkk's Osservatorio AI</b> (<a href="https://enkk.me/aio/" target="_blank" rel="noopener">enkk.me/aio</a>) because it was simple to rebuild and very useful for the security community. Independent project, not affiliated with Enkk: code, content and data are original.</p>
 <p>News items arrive automatically from media outlets, institutions (CISA, CERT-AGID), research labs and threat intelligence. An editorial selection keeps what is useful, discards low-signal items (“Show discarded”) and marks the few <b class="piccante">Must-read</b> items with an orange bar; <b>Breaking</b> at the top covers the most urgent cases of the moment.</p>
 <p>Every card shows the <b>source</b>, references and the <b>vendor or product logo</b>; for items with a CVE we check whether a <b>public PoC</b> exists (via PoC-in-GitHub): the <b>PoC</b> badge links to the repository, “no PoC” means none was found. Related items are grouped in “The story”, <b>observer notes</b> add context and the pixel-art <b>Discuss on MZ</b> button opens Macchina Zero in the <b>/cybersecurity</b> channel and copies the title and link.</p>
-<p>Use search (<kbd>/</kbd>), filters by category, genre, source and period, the timeline on the right (ticks are coloured by CVE severity; hovering expands the bar and brings it forward with that day's CVEs) to move across days, the heart for favourites and settings for theme and language. The site is <b>live</b>: GitHub Actions refreshes feeds every 15 minutes and the page checks <code>data.js</code> every 60 seconds, adding new items without a reload.</p>
+<p>Use search (<kbd>/</kbd>), filters by category, genre, source and period, the timeline on the right (ticks are coloured by CVE severity; hovering brings the bar forward with that day's CVEs in a horizontal row) to move across days, the heart for favourites and settings for theme and language. The site is <b>live</b>: GitHub Actions refreshes feeds every 15 minutes and the page checks <code>data.js</code> every 60 seconds, adding new items without a reload.</p>
 <p>Favourites, read items, filters and settings stay only in your browser: no data leaves the page. Sources are linked article by article; content belongs to its respective authors.</p>`,
       'about.changelogHtml': `<div class="cl"><h3><time datetime="2026-12-17">17 December 2026</time></h3><ul>
-<li><span class="pill nuovo">New</span><span><b>CVE severity timeline</b>: ticks coloured by the day's highest severity (critical, high, medium, low), hovering expands the bar and brings it forward with an animated 3D zoom, showing the date, count and colour-coded CVEs with CVSS scores; legend next to the timeline.</span></li>
+<li><span class="pill nuovo">New</span><span><b>CVE severity timeline</b>: ticks coloured by the day's highest severity (critical, high, medium, low), hovering brings the bar forward with an animated 3D zoom and shows that day's colour-coded CVEs horizontally; legend next to the timeline.</span></li>
 <li><span class="pill nuovo">New</span><span><b>Source logos</b> next to the title, taken from the official site favicons where available, with monogram fallback.</span></li>
 <li><span class="pill nuovo">New</span><span><b>Vendor and product symbols</b> next to the title (Microsoft, Cisco, Fortinet, Oracle, VMware, SAP, PHP, Google, Apple, etc.) using Simple Icons and coloured initials for brands without an icon.</span></li>
 <li><span class="pill nuovo">New</span><span><b>Live site</b>: GitHub Actions refreshes feeds every 15 minutes and the page checks for updates every 60 seconds, adding new items without a reload.</span></li>
@@ -1380,36 +1380,28 @@
 
   /* ---------- timeline eventi ---------- */
   const tl = $('#tl');
-  const tlDate = tl.querySelector('.tl-date');
-  const tlCount = tl.querySelector('.tl-count');
-  const tlSevs = tl.querySelector('.tl-sevs');
-  const tlCves = tl.querySelector('.tl-cves');
+  const tlLabels = tl.querySelector('.tl-labels');
   let tlLastDate = null;
 
-  function showTlDay(date) {
-    tlLastDate = date;
-    const rec = timelineData.get(date) || { count: 0, cves: new Map() };
-    const dt = dateObj(date);
-    tlDate.textContent = new Intl.DateTimeFormat(locale(), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(dt);
-    tlCount.textContent = t(rec.count === 1 ? 'common.newsOne' : 'common.newsMany', { n: rec.count });
-    const cves = [...rec.cves.entries()].sort((a, b) => (sevRank(b[1].severity) - sevRank(a[1].severity)) || ((b[1].score || 0) - (a[1].score || 0)));
-    if (!cves.length) {
-      tlSevs.innerHTML = '';
-      tlCves.innerHTML = `<span class="tl-no-cve">${esc(t('tl.noCve'))}</span>`;
-      return;
+  function showTlDate(date, yViewport) {
+    const tlRect = tl.getBoundingClientRect();
+    if (tlLastDate !== date) {
+      tlLastDate = date;
+      const rec = timelineData.get(date) || { count: 0, cves: new Map() };
+      const cves = [...rec.cves.entries()].sort((a, b) => (sevRank(b[1].severity) - sevRank(a[1].severity)) || ((b[1].score || 0) - (a[1].score || 0)));
+      tlLabels.innerHTML = cves.slice(0, 30).map(([cve, info], idx) => {
+        const sev = info.severity || 'unknown';
+        const sevLabel = t('sev.' + sev);
+        const title = info.score != null ? `${sevLabel} (CVSS ${info.score})` : sevLabel;
+        return `<span class="tl-label sev-${esc(sev)}" style="--i:${idx}" title="${esc(title)}">${esc(cve)}</span>`;
+      }).join('') + (cves.length > 30 ? `<span class="tl-label cve-more">+${cves.length - 30}</span>` : '');
     }
-    const counts = {};
-    for (const [, info] of cves) { const s = info.severity || 'unknown'; counts[s] = (counts[s] || 0) + 1; }
-    tlSevs.innerHTML = ['critical', 'high', 'medium', 'low', 'unknown'].filter(s => counts[s]).map(s => {
-      const label = t('sev.' + s);
-      return `<span class="tl-sev-count sev-${s}" title="${esc(label)}"><i></i>${esc(t('sev.short.' + s))} ${counts[s]}</span>`;
-    }).join('');
-    tlCves.innerHTML = cves.slice(0, 30).map(([cve, info], idx) => {
-      const sev = info.severity || 'unknown';
-      const sevLabel = t('sev.' + sev);
-      const title = info.score != null ? `${sevLabel} (CVSS ${info.score})` : sevLabel;
-      return `<span class="cve-chip sev-${esc(sev)}" style="--i:${idx}" title="${esc(title)}">${esc(cve)}</span>`;
-    }).join('') + (cves.length > 30 ? `<span class="cve-more">+${cves.length - 30}</span>` : '');
+    if (!tlLabels.innerHTML.trim()) return;
+    const scale = tlRect.height / Math.max(1, tl.offsetHeight);
+    const localY = (yViewport - tlRect.top) / (scale || 1);
+    const h = tlLabels.offsetHeight || 20;
+    const top = Math.max(h / 2 + 8, Math.min(tl.offsetHeight - h / 2 - 8, localY));
+    tlLabels.style.top = top + 'px';
   }
 
   function clearTlHover() {
@@ -1419,6 +1411,7 @@
       k.classList.remove('hot');
     }
     tlLastDate = null;
+    tlLabels.innerHTML = '';
   }
   tl.addEventListener('mousemove', e => {
     const hit = timelineTick(e);
@@ -1436,7 +1429,7 @@
       ticks[j].style.setProperty('--s', scale.toFixed(2));
       ticks[j].classList.toggle('hot', j === hit.idx);
     }
-    showTlDay(hit.date);
+    showTlDate(hit.date, hit.y);
   });
   tl.addEventListener('mouseleave', clearTlHover);
   tl.addEventListener('click', e => {
