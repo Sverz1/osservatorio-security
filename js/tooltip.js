@@ -22,25 +22,38 @@
     const right = document.documentElement.clientWidth - edge;
     const viewport = document.documentElement.clientHeight;
     if (!box.width || box.bottom <= 0 || box.top >= viewport) return hide();
-    const toast = document.querySelector('#toast:not(:empty):not(.above)');
-    const bottom = (toast?.getBoundingClientRect().top || viewport) - edge;
-    // Keep adjacent rows of actions readable. Fall back to the trigger itself
-    // when the group extends past both edges of a short viewport.
-    const group = owner.closest('.actions')?.getBoundingClientRect() || box;
-    const above = group.top - height - gap;
+    const clip = owner.closest('.scroll,.content')?.getBoundingClientRect();
+    if (clip && (box.bottom <= clip.top || box.top >= clip.bottom)) return hide();
+    const toast = document.querySelector('#toast:not(:empty)');
+    const edgeTop = toast?.classList.contains('above') ? toast.getBoundingClientRect().bottom + gap : edge;
+    const bottom = (toast && !toast.classList.contains('above') ? toast.getBoundingClientRect().top : viewport) - edge;
+    // Leave the entire set of related controls accessible while a hint is open.
+    const filters = owner.closest('.quick,[data-group=extra]');
+    const group = (filters || owner.closest('.actions'))?.getBoundingClientRect() || box;
+    const above = group.top - height - (filters ? 3 : gap);
+    const sideFilter = filters && owner.closest('#dock') && (filters.matches('details') || above < edgeTop);
+    // The vertical patch label sits between the sidebar and the expand button.
+    const side = owner.matches('.urgency') ? owner.closest('.it').querySelector('.copy').getBoundingClientRect().left :
+      sideFilter ? box.right + gap : null;
+    if (side != null && side + width <= right) {
+      tip.style.left = Math.round(side) + 'px';
+      tip.style.top = Math.round(Math.max(edgeTop, Math.min(bottom - height, box.top + (box.height - height)/2))) + 'px';
+      return;
+    }
     const below = group.bottom + gap;
     const fitsBelow = below + height <= bottom;
     let top = above;
-    if (fitsBelow && (above < edge || box.top - group.top > group.bottom - box.bottom)) top = below;
-    if (top < edge) top = box.top - height - gap;
-    if (top < edge) top = box.bottom + gap;
+    if (fitsBelow && (above < edgeTop || (!filters && box.top - group.top > group.bottom - box.bottom))) top = below;
+    if (top < edgeTop) top = box.top - height - gap;
+    if (top < edgeTop) top = box.bottom + gap;
     if (top + height > bottom) return hide();
-    tip.style.left = Math.round(Math.max(edge, Math.min(right - width, box.left + (box.width - width)/2))) + 'px';
+    const left = filters ? box.left : box.left + (box.width - width)/2;
+    tip.style.left = Math.round(Math.max(edge, Math.min(right - width, left))) + 'px';
     tip.style.top = Math.round(top) + 'px';
   }
 
   function show(el, keyboard) {
-    if (!el || (el === owner && !tip.hidden)) return;
+    if (!el || (el === owner && (!keyboard || !tip.hidden))) return;
     hide();
     owner = el;
     function reveal() {
