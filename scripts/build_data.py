@@ -7,7 +7,8 @@ Uso:
 """
 from __future__ import annotations
 import argparse, datetime, email.utils, glob, hashlib, html, json, os, re, sys, time
-import urllib.request, urllib.parse, ssl
+import http.client, ipaddress, socket, urllib.error, urllib.request, urllib.parse
+from collections import Counter
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 
@@ -225,6 +226,7 @@ SOURCE_CAPS = {
     "microsoft_security": 2, "cisanews": 2, "rapid7": 2,
 }
 MAX_TOTAL = 165
+ARCHIVE_DAYS = 64
 
 HOT_PATTERNS = [
     r"^Critical Node\.js 26 JSON\.parse",
@@ -250,12 +252,20 @@ HOT_PATTERNS = [
     r"^Hackers Breach U\.S\. Justice Department Emergency Alert",
 ]
 
+# Titoli brevi per la lettura in italiano. Il titolo della fonte resta in title.
+HEADLINES_IT = {
+    r"^Hackers Exploit Critical FortiWeb Flaw to Plant": "FortiWeb, le backdoor resistono alla patch",
+    r"^Cisco Discloses Actively Exploited CVSS 10": "Cisco ASA e FTD, sotto attacco le VPN dei firewall",
+    r"^Critical Node\.js 26 JSON\.parse": "Node.js 26, falla critica in JSON.parse()",
+    r"^Hackers Breach U\.S\. Justice Department Emergency": "USA, violato il sistema di allerta del Dipartimento di Giustizia",
+}
+
 CURATED = {
-    "Critical Node.js 26 JSON.parse Flaw": "Una falla critica in JSON.parse() di Node.js 26 permetterebbe a un attaccante remoto di eseguire codice senza autenticarsi. Chiunque esponga API o servizi Node pubblici deve verificare subito la versione e applicare il fix: è il caso più urgente della giornata.",
+    "Critical Node.js 26 JSON.parse Flaw": "Le applicazioni che elaborano dati esterni rischiano l’esecuzione di codice da remoto. Controlla la versione di Node.js sulle API esposte e applica il fix.",
     "Booking.com warns of third-party breach": "Booking.com avvisa di una violazione presso un fornitore terzo che ha esposto dati di verifica dell'identità (documenti e selfie). È l'ennesimo caso di rischio concentrato sulla filiera dei fornitori: attenzione a phishing mirato nei prossimi giorni.",
     "1Password autofill leaked": "Il meccanismo di autofill di 1Password avrebbe esposto nome, email e numeri parziali di carta ai siti visitati. Il dato è limitato, ma mostra quanto sia delicato il confine tra gestore di password e pagina web.",
     "Oracle24Shell|24-Year-Old Oracle|24-year-old Oracle": "Oracle24Shell è una vulnerabilità rimasta nascosta per 24 anni che consente di eseguire comandi sul server senza credenziali. NHS England segnala sfruttamento attivo: patchare Oracle Database non è più rinviabile.",
-    "Hackers Breach U.S. Justice Department Emergency Alert System": "Il Dipartimento di Giustizia USA conferma l'accesso a un sistema di alert di emergenza, attribuito a strumenti di attacco assistiti da AI. Alcuni report lo collegano alla catena ARTEX/NemesIIS: è il segnale che l'automazione offensiva sta accorciando i tempi di attacco.",
+    "Hackers Breach U.S. Justice Department Emergency Alert System": "Il Dipartimento conferma l’accesso al sistema di emergenza. Alcuni ricercatori collegano l’attacco alla campagna ARTEX/NemesIIS.",
     "Microsoft Flags In-the-Wild Exploitation of IIS2Bleed": "Microsoft conferma lo sfruttamento attivo di IIS2Bleed, la falla in HTTP.sys che può esporre le chiavi ASP.NET e portare a RCE. La priorità è patchare i server IIS esposti e ruotare le machine key.",
     "Vulnerabilità IIS2Bleed sotto attacco": "Microsoft conferma lo sfruttamento di IIS2Bleed, la falla di Windows HTTP.sys che può esporre le chiavi dei server Windows. Insieme a NemesIIS forma una delle campagne più aggressive dell'anno su IIS.",
     "NemesIIS: Critical Unauthenticated": "Unit 42 ricostruisce le vulnerabilità critiche in Microsoft IIS e ASP.NET sfruttate attivamente: CVE-2026-142748 e CVE-2026-145705. L'analisi documenta l'escalation rapida verso il ransomware e l'uso del framework AI ARTEX.",
@@ -264,10 +274,10 @@ CURATED = {
     "PHP Security Updates Resolve Critical": "Aggiornamenti di sicurezza PHP risolvono vulnerabilità critiche di esecuzione di codice in mod_php. Priorità alta per chi espone applicazioni PHP/Apache.",
     "PHP fixes two critical RCE flaws": "PHP rilascia fix per due falle critiche di RCE in Apache mod_php. Le versioni interessate vanno aggiornate con urgenza.",
     "Drupal Warns of Actively Exploited": "Drupal segnala lo sfruttamento attivo di una falla critica nel modulo core JSON:API, capace di esporre dati riservati. Patch disponibile: da applicare senza attendere.",
-    "Cisco Discloses Actively Exploited CVSS 10.0": "Cisco conferma lo sfruttamento in the wild di una RCE CVSS 10.0 su firewall ASA e FTD via VPN web. Nessun workaround: aggiornare il software e controllare i log per accessi anomali.",
+    "Cisco Discloses Actively Exploited CVSS 10.0": "Cisco segnala attacchi contro le VPN web. Aggiorna il software dei firewall e controlla i log per individuare eventuali accessi anomali.",
     "Maximum-severity RCE flaw in Cisco firewalls": "CVE-2026-131524 è una RCE di severità massima nei firewall Cisco sotto attacco attivo. Interessate le interfacce VPN web: patch e verifica delle configurazioni.",
     "Cisco warns of max severity ASA": "Cisco avvisa di una falla di severità massima in ASA/FTD sfruttata in attacchi. Patchare è l'unica mitigazione.",
-    "Hackers Exploit Critical FortiWeb Flaw": "Sfruttamento attivo della critica FortiWeb: gli attaccanti creano account admin persistono anche dopo la patch. Oltre ad aggiornare, va fatta un'analisi forense per rimuovere backdoor.",
+    "Hackers Exploit Critical FortiWeb Flaw": "Gli account amministratore creati durante gli attacchi restano attivi anche dopo l’aggiornamento. Verifica gli accessi e rimuovi gli account sospetti.",
     "Hackers exploit critical FortiWeb flaw": "La falla critica di FortiWeb è sfruttata per creare account amministratore fantasma che sopravvivono al patching. Controllare gli account e ricreare le credenziali.",
     "Critical Fortinet authentication bypass": "Bypass di autenticazione critico in Fortinet sotto attacco a sei giorni dalla divulgazione. Aggiornare e verificare accessi amministrativi.",
     "Fortinet warns of critical FortiManager": "Fortinet segnala lo sfruttamento attivo di una falla critica in FortiManager. Priorità a chi espone l'interfaccia di gestione.",
@@ -494,7 +504,7 @@ def strip_long_dashes(s):
 
 def strip_dashes_deep(obj, key=None):
     if isinstance(obj, str):
-        if key in ("url", "site", "generatedAt", "date", "id", "source", "cat", "genre", "story", "changelogVersion", "generatedLabel"):
+        if key in ("url", "site", "generatedAt", "date", "id", "source", "cat", "genre", "story", "generatedLabel"):
             return obj
         return strip_long_dashes(obj)
     if isinstance(obj, dict):
@@ -556,11 +566,9 @@ def clean_summary(s):
     return s
 
 def fetch(url, timeout=25):
-    ctx = ssl.create_default_context()
-    ctx.check_hostname = False
-    ctx.verify_mode = ssl.CERT_NONE
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, application/json, */*"})
-    return urllib.request.urlopen(req, timeout=timeout, context=ctx).read()
+    with urllib.request.urlopen(req, timeout=timeout) as response:
+        return response.read()
 
 def load_feeds(cache_dir=None):
     raw = {}
@@ -614,10 +622,6 @@ def parse_feed(name, data):
         title = clean_summary(title)
         # ripulisce il suffisso dei feed Google News
         title = re.sub(r" - (BleepingComputer|SecurityWeek)$", "", title)
-        # scarta link di tag e feed non-articolo
-        if not link or "news.google.com/rss/articles" in link:
-            # tiene i link Google News: il redirect funziona nel browser
-            pass
         out.append({
             "source": name, "title": title, "url": link,
             "dt": dt, "desc": desc,
@@ -812,17 +816,126 @@ def extract_cvss(metrics):
                         best_sev = v
     return best_score, (severity_from_score(best_score, best_sev) if best_score is not None or best_sev else "unknown")
 
-def heuristic_severity(text):
-    t = (text or "").lower()
-    if re.search(r"cvss\s*(?:10(?:\.0)?|9\.\d)|max[- ]severity|maximum[- ]severity|\bcritical\b|9\.\d\s*out of 10", t):
-        return "critical"
-    if re.search(r"\bhigh[- ]severity\b|\bhigh\b|remote code|\brce\b|authentication bypass|privilege escalation|actively exploited|zero[- ]day", t):
-        return "high"
-    if re.search(r"\bmedium\b|\bxss\b|\bcsrf\b|denial of service|\bdos\b", t):
-        return "medium"
-    if re.search(r"\blow[- ]severity\b", t):
-        return "low"
-    return "unknown"
+# --- Link pubblici: una verifica per destinazione, inclusi i redirect ---------
+
+SITE_LINKS = {
+    "enkk": "https://enkk.me/aio/",
+    "mz": "https://macchinazero.com/",
+    "comment": "https://macchinazero.com/submit?sub=cybersecurity",
+}
+FIX_LABELS = {"patch": "Patch", "hotfix": "Hotfix", "advisory": "Advisory"}
+NVD = "https://nvd.nist.gov/vuln/detail/"
+
+def public_url(url):
+    """I feed e le destinazioni dei redirect sono dati esterni."""
+    if not isinstance(url, str) or re.search(r"[\s\\\x00-\x1f]", url):
+        return False
+    try:
+        parts = urllib.parse.urlsplit(url)
+        if (parts.scheme not in ("https", "http") or not parts.hostname
+                or parts.username is not None or parts.port not in (None, 80, 443)):
+            return False
+        addresses = socket.getaddrinfo(parts.hostname, parts.port or 443, type=socket.SOCK_STREAM)
+        return bool(addresses) and all(ipaddress.ip_address(a[4][0]).is_global for a in addresses)
+    except (OSError, ValueError, UnicodeError):
+        return False
+
+class PublicRedirect(urllib.request.HTTPRedirectHandler):
+    max_redirections = 5
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not public_url(newurl):
+            raise ValueError("redirect non pubblico")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+def valid_status(code):
+    return 200 <= code < 400 or code in (401, 403, 405, 429)
+
+def link_status(url):
+    if not public_url(url):
+        return 0
+    opener = urllib.request.build_opener(PublicRedirect)
+    # Se HEAD fallisce, riprova con GET senza leggere il corpo della risposta.
+    for method in ("HEAD", "GET"):
+        try:
+            req = urllib.request.Request(url, method=method, headers={"User-Agent": UA})
+            with opener.open(req, timeout=7) as response:
+                return response.status
+        except urllib.error.HTTPError as error:
+            code = error.code
+            error.close()
+            if valid_status(code) or code in (404, 410) or method == "GET":
+                return code
+        except (OSError, ValueError, http.client.HTTPException):
+            if method == "GET":
+                return 0
+    return 0
+
+def check_links(urls):
+    # Alterna i domini per evitare raffiche simultanee sullo stesso servizio.
+    hosts = Counter()
+    def order(url):
+        host = url.partition("://")[2].partition("/")[0].lower()
+        hosts[host] += 1
+        return hosts[host]
+
+    urls = sorted(sorted(set(urls)), key=order)
+    with ThreadPoolExecutor(12) as executor:
+        statuses = dict(zip(urls, executor.map(link_status, urls)))
+    # Ultimo tentativo con concorrenza ridotta solo per errori di trasporto.
+    retry = [u for u, code in statuses.items() if not code]
+    if retry:
+        with ThreadPoolExecutor(2) as executor:
+            statuses.update(zip(retry, executor.map(link_status, retry)))
+    bad = [u for u, code in statuses.items() if not valid_status(code)]
+    print(f"Link: {len(urls)} URL unici, {len(bad)} esclusi, HTTP {dict(Counter(statuses.values()))}")
+    for url in bad:
+        print(f"  ! {statuses[url] or 'errore'} {url}", file=sys.stderr)
+    return {u for u, code in statuses.items() if valid_status(code)}
+
+def classify_fix(ref):
+    url = (ref.get("url") or "").strip()
+    tags = {tag.lower() for tag in (ref.get("tags") or [])}
+    text = urllib.parse.unquote(url + " " + (ref.get("name") or "")).lower()
+    if not url.startswith(("https://", "http://")) or "exploit" in tags or url.startswith(NVD):
+        return None
+    if "hotfix" in tags or re.search(r"hot[-_ ]?fix|emergency[-_ ]patch|out[-_ ]of[-_ ]band", text):
+        kind = "hotfix"
+    elif "patch" in tags or re.search(r"/(?:commits?|releases?|patches|security-updates?)/|\.patch\b|\bpatch\b", text):
+        kind = "patch"
+    elif (tags.intersection({"vendor-advisory", "advisory"}) or
+          re.search(r"advis(?:ory|ories)|update-guide|security[-_/ ](?:bulletin|alert|notice|fix|release)|"
+                    r"/(?:psirt|bulletins?|security/updates?|support/(?:articles?|kb))/|"
+                    r"//(?:support|psirt|security)\.|/kb/|/security\.html", text)):
+        kind = "advisory"
+    else:
+        return None
+    return {"label": FIX_LABELS[kind], "url": url, "kind": kind}
+
+def read_snapshot(path):
+    with open(path, encoding="utf-8") as f:
+        return json.loads(f.read().split("window.OBS_DATA = ", 1)[1].rstrip(";\n"))
+
+def published_urls(data):
+    urls = set(data["links"].values())
+    urls.update(v["url"] for v in data["cves"].values() if v.get("url"))
+    for item in data["items"]:
+        urls.add(item["url"])
+        urls.update(r["url"] for r in item["refs"] + item["fixes"])
+        if item.get("poc", {}).get("available"):
+            urls.add(item["poc"]["url"])
+    return urls
+
+def affected_product(cna):
+    """Etichetta sintetica solo se la CVE identifica un prodotto o vendor univoco."""
+    affected = [row for row in cna.get("affected") or [] if isinstance(row, dict)]
+    for field in ("product", "vendor"):
+        names = {str(row.get(field) or "").strip() for row in affected}
+        if len(names) == 1:
+            name = names.pop()
+            if 0 < len(name) <= 64 and name.lower() not in ("n/a", "unknown", "unspecified", "*"):
+                return name
+    return None
 
 def fetch_cve_severity(cves):
     result = {}
@@ -839,10 +952,14 @@ def fetch_cve_severity(cves):
                 if isinstance(adp, dict):
                     metrics.extend(adp.get("metrics") or [])
             score, sev = extract_cvss(metrics)
-            if score is not None:
-                return cve, {"score": round(score, 1), "severity": sev}
-            if sev != "unknown":
-                return cve, {"score": None, "severity": sev}
+            refs = cna.get("references") or []
+            fixes = [fix for r in refs if isinstance(r, dict) and (fix := classify_fix(r))]
+            info = {"score": round(score, 1) if score is not None else None,
+                    "severity": sev, "fixes": fixes}
+            product = affected_product(cna)
+            if product:
+                info["product"] = product
+            return cve, info
         except Exception:
             pass
         return cve, None
@@ -858,21 +975,19 @@ def enrich_severity(items):
     cve_ids = sorted({c for it in items for c in (it.get("cve") or [])})
     fetched = fetch_cve_severity(cve_ids)
     cve_map = {}
+    fixes = {}
+    for cve in cve_ids:
+        info = fetched.get(cve, {"score": None, "severity": "unknown"})
+        fixes[cve] = info.pop("fixes", [])
+        cve_map[cve] = {**info, "url": NVD + cve}
     for it in items:
-        its = it.get("cve") or []
-        if not its:
+        ids = it.get("cve") or []
+        it["fixes"] = [ref for cve in ids for ref in fixes[cve]]
+        if not ids:
             continue
-        info_by_cve = []
-        fallback = heuristic_severity(it.get("title", "") + " " + it.get("desc", ""))
-        for cve in its:
-            info = fetched.get(cve)
-            if info is None:
-                info = {"score": None, "severity": fallback}
-            cve_map[cve] = info
-            info_by_cve.append(info)
-        best = max(info_by_cve, key=lambda x: SEV_RANK.get(x.get("severity", "unknown"), 0))
-        it["severity"] = best.get("severity", "unknown")
-        if best.get("score") is not None:
+        best = max((cve_map[c] for c in ids), key=lambda x: (SEV_RANK[x["severity"]], x["score"] or 0))
+        it["severity"] = best["severity"]
+        if best["score"] is not None:
             it["cvss"] = best["score"]
     return cve_map
 
@@ -900,9 +1015,7 @@ def fetch_poc_map(cves):
                         "url": url,
                         "name": p.get("full_name") or p.get("name") or url.rsplit("/", 1)[-1],
                         "stars": int(p.get("stargazers_count") or 0),
-                        "desc": (p.get("description") or "")[:160],
                     })
-                cleaned.sort(key=lambda x: (-x["stars"], x["name"]))
                 return cve, cleaned
             except Exception:
                 if attempt == 0:
@@ -914,53 +1027,62 @@ def fetch_poc_map(cves):
                 result[cve] = pocs
     return result
 
-def enrich_poc(items):
-    """Aggiunge a ogni notizia il campo poc: {available, url, count, cve} per le CVE,
-    oppure {available:true, url, kind:'source'/'link'} se la fonte cita esplicitamente una PoC."""
-    cves = sorted({c for it in items for c in (it.get("cve") or [])})
-    poc_map = fetch_poc_map(cves)
-    ok_cves = set(poc_map.keys())
-    explicit_rx = re.compile(r"\bPoC\b|proof[- ]of[- ]concept|proof of concept", re.I)
-    negative_rx = re.compile(r"(no|not|nessuna|senza)\s+(known\s+)?(public\s+)?(poc|proof[- ]of[- ]concept)|(poc|proof[- ]of[- ]concept)\s+(not|non)\s+(available|public|disponibile)", re.I)
+def link_key(url):
+    # Lo stesso articolo è talvolta citato con http, https, slash o frammenti diversi.
+    parts = urllib.parse.urlsplit(url)
+    return parts.netloc.lower(), parts.path.rstrip("/"), parts.query
+
+def verify_items(items, cves, skip_poc):
+    repos = {} if skip_poc else fetch_poc_map(sorted(cves))
+    urls = set(SITE_LINKS.values())
+    urls.update(info["url"] for info in cves.values())
+    urls.update(repo["url"] for group in repos.values() for repo in group)
     for it in items:
-        item_cves = it.get("cve") or []
-        if item_cves:
-            found = []
-            for cve in item_cves:
-                for repo in poc_map.get(cve, []):
-                    found.append((cve, repo))
-            if found:
-                # un repo per CVE, poi deduplica per URL
-                seen = set()
-                uniq = []
-                for cve, repo in found:
-                    if repo["url"] in seen:
-                        continue
-                    seen.add(repo["url"])
-                    uniq.append((cve, repo))
-                uniq.sort(key=lambda x: (-x[1]["stars"], x[1]["name"]))
-                best_cve, best_repo = uniq[0]
-                it["poc"] = {
-                    "available": True,
-                    "url": best_repo["url"],
-                    "repo": best_repo["name"],
-                    "stars": best_repo["stars"],
-                    "count": len(uniq),
-                    "cve": best_cve,
-                }
-            else:
-                it["poc"] = {"available": False}
-            continue
-        # notizie senza CVE: PoC esplicita nella fonte o link a repo di exploit
-        text = it.get("title", "") + " " + " ".join(r.get("label", "") for r in (it.get("refs") or []))
-        url_hits = [r.get("url", "") for r in (it.get("refs") or [])
-                    if re.search(r"github\.com|exploit-db\.com|packetstormsecurity", r.get("url", ""), re.I)
-                    and re.search(r"poc|exploit", r.get("url", ""), re.I)]
-        if url_hits:
-            it["poc"] = {"available": True, "url": url_hits[0], "count": 1, "kind": "link"}
-        elif explicit_rx.search(text) and not negative_rx.search(text):
-            it["poc"] = {"available": True, "url": it.get("url", ""), "count": 0, "kind": "source"}
-    return poc_map
+        urls.add(it["url"])
+        urls.update(r["url"] for r in it["refs"] + it["fixes"])
+    valid = check_links(urls)
+    for info in cves.values():
+        if info["url"] not in valid:
+            del info["url"]
+
+    # Eliminiamo le fonti non raggiungibili prima di calcolare storie e conteggi.
+    items[:] = [it for it in items if it["url"] in valid]
+    if not items:
+        raise RuntimeError("Nessuna fonte verificata, mantengo il data.js precedente")
+    used = {c for it in items for c in it.get("cve", [])}
+    for cve in set(cves) - used:
+        del cves[cve]
+    for it in items:
+        ids = it.get("cve", [])
+        seen = {link_key(it["url"]), *(link_key(NVD + c) for c in ids)}
+        candidates = {}
+        for cve in ids:
+            for repo in repos.get(cve, []):
+                if repo["url"] in valid and link_key(repo["url"]) not in seen:
+                    candidates.setdefault(repo["url"], (cve, repo))
+        if candidates:
+            cve, repo = min(candidates.values(), key=lambda pair: (-pair[1]["stars"], pair[1]["name"]))
+            it["poc"] = {"available": True, "url": repo["url"], "repo": repo["name"],
+                         "stars": repo["stars"], "count": len(candidates), "cve": cve}
+            seen.add(link_key(repo["url"]))
+        elif ids and not skip_poc:
+            it["poc"] = {"available": False}
+        # Un link per tipo, dando precedenza ai riferimenti CNA rispetto alle refs generiche.
+        fixes = {}
+        for fix in it["fixes"]:
+            url, kind = fix["url"], fix["kind"]
+            if url in valid and link_key(url) not in seen and kind not in fixes:
+                fixes[kind] = fix
+                seen.add(link_key(url))
+        it["fixes"] = [fixes[k] for k in FIX_LABELS if k in fixes]
+        refs = []
+        for ref in it["refs"]:
+            if ref["url"] in valid and link_key(ref["url"]) not in seen:
+                refs.append(ref)
+                seen.add(link_key(ref["url"]))
+        it["refs"] = refs
+    return {name: url for name, url in SITE_LINKS.items() if url in valid}
+
 
 # --- Costruzione dataset ----------------------------------------------------
 
@@ -982,8 +1104,7 @@ def build(cache_dir=None, skip_poc=False):
     for it in all_items:
         if not it["dt"]:
             continue
-        if not (datetime.datetime(2026, 10, 15, tzinfo=datetime.timezone.utc)
-                <= it["dt"] <= datetime.datetime(2026, 12, 18, tzinfo=datetime.timezone.utc)):
+        if not NOW - datetime.timedelta(days=ARCHIVE_DAYS) <= it["dt"] <= NOW:
             continue
         title = it["title"].strip()
         if not title or not it["url"]:
@@ -1099,7 +1220,7 @@ def build(cache_dir=None, skip_poc=False):
             caps[src] = min(cap, 0) - 0  # resta a zero
 
     # riserva per l'archivio: qualche notizia più vecchia per allungare la timeline
-    old_cut = datetime.datetime(2026, 12, 8, tzinfo=datetime.timezone.utc)
+    old_cut = NOW - datetime.timedelta(days=10)
     older = [it for it in candidates if it not in selected and id(it) not in selected_ids
              and it["dt"] < old_cut and not it["breaking"]]
     older.sort(key=lambda x: (story_rank.get(x["source"], 99), -x["dt"].timestamp()))
@@ -1146,7 +1267,7 @@ def build(cache_dir=None, skip_poc=False):
         try:
             kde = json.loads(kev_raw)
             vulns = kde.get("vulnerabilities", [])
-            start = "2026-12-01"
+            start = (NOW.date() - datetime.timedelta(days=30)).isoformat()
             recent = [v for v in vulns if v.get("dateAdded", "") >= start]
             recent.sort(key=lambda v: v.get("dateAdded", ""), reverse=True)
             for v in recent[:8]:
@@ -1174,7 +1295,6 @@ def build(cache_dir=None, skip_poc=False):
                     "why_override_en": why_en,
                     "refs": [
                         {"label": "CISA KEV", "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"},
-                        {"label": cve, "url": f"https://nvd.nist.gov/vuln/detail/{cve}"},
                     ],
                     "cve": [cve],
                 })
@@ -1200,6 +1320,10 @@ def build(cache_dir=None, skip_poc=False):
             hot = False
         why = it.get("why_override") or get_override(title + " " + it.get("desc", ""), CURATED)
         why_en = it.get("why_override_en") or get_override(title + " " + it.get("desc", ""), CURATED_EN)
+        if it["source"] == "cisa" and "Known Exploited Vulnerabilit" in title:
+            # Una voce del catalogo può citare più prodotti nella stessa descrizione.
+            why = "CISA ha aggiornato il catalogo KEV. Consulta le schede delle CVE e le indicazioni dei produttori per verificare le versioni interessate."
+            why_en = "CISA has updated the KEV catalog. Check the CVE records and vendor guidance for affected versions."
         if not why:
             if it["source"] == "cisa":
                 cves = re.findall(r"CVE-\d{4}-\d{4,}", it.get("desc", ""))
@@ -1232,11 +1356,6 @@ def build(cache_dir=None, skip_poc=False):
         if cves:
             it["cve"] = cves
         refs = it.get("refs", [])
-        if cves and it["source"] != "kev":
-            refs = refs + [{"label": "NVD", "url": f"https://nvd.nist.gov/vuln/detail/{cves[0]}"}]
-        src_meta = FEEDS.get(it["source"], ("CISA KEV", "CISA KEV", "KEV", "advisory", "cisa.gov"))
-        src_name = src_meta[1]
-        refs = [{"label": src_name, "url": it["url"]}] + [r for r in refs if r["url"] != it["url"]]
         vendor = detect_vendor(title + " " + it.get("desc", ""))
         item = {
             "id": uid,
@@ -1254,6 +1373,9 @@ def build(cache_dir=None, skip_poc=False):
             "story": it.get("story") if not it.get("scartata") else None,
             "refs": refs,
         }
+        headline = get_override(title, HEADLINES_IT)
+        if headline:
+            item["title_it"] = headline
         if note and not item["scartata"]:
             item["note"] = note
             item["note_en"] = re.sub(r"\s+", " ", note_en or note).strip()
@@ -1264,6 +1386,26 @@ def build(cache_dir=None, skip_poc=False):
         if cves:
             item["cve"] = cves
         items_out.append(item)
+
+    # Riporta le notizie con PoC uscite dai feed e rivaluta tutti i link.
+    if not skip_poc and items_out:
+        try:
+            old = read_snapshot(os.path.join(ROOT, "data.js"))
+        except (OSError, ValueError, IndexError):
+            old = {"items": []}
+        ids = {it["id"] for it in items_out}
+        cutoff = (NOW.date() - datetime.timedelta(days=ARCHIVE_DAYS)).isoformat()
+        for it in old["items"]:
+            if (it["id"] in ids or it["date"] < cutoff or it["source"] not in FEEDS
+                    or not it.get("poc", {}).get("available") or not it.get("cve")):
+                continue
+            for key in ("poc", "severity", "cvss", "fixes"):
+                it.pop(key, None)
+            items_out.append(it)
+        items_out.sort(key=lambda it: -it["added"])
+
+    cve_map = enrich_severity(items_out)
+    links = verify_items(items_out, cve_map, skip_poc)
 
     # storie: ricalcola main e membri dopo il dedupe finale
     stories = []
@@ -1296,20 +1438,6 @@ def build(cache_dir=None, skip_poc=False):
             if breaking_pat.search(it["title"]) and not it.get("scartata"):
                 it["breaking"] = True
 
-    # PoC pubbliche (solo per le notizie con CVE o con PoC esplicita nella fonte)
-    if not skip_poc:
-        try:
-            enrich_poc(items_out)
-        except Exception as e:
-            print("  ! PoC:", e, file=sys.stderr)
-
-    # severity CVE per la timeline e i badge
-    cve_map = {}
-    try:
-        cve_map = enrich_severity(items_out)
-    except Exception as e:
-        print("  ! Severity:", e, file=sys.stderr)
-
     # categorie, generi, fonti
     used_cats = {it["cat"] for it in items_out}
     used_genres = {it["genre"] for it in items_out}
@@ -1326,11 +1454,11 @@ def build(cache_dir=None, skip_poc=False):
         "generatedAt": NOW.isoformat().replace("+00:00", "Z"),
         "generatedLabel": f"{NOW.day} {MESI_BREVE[NOW.month - 1]}, {NOW:%H:%M}",
         "newest": max(it["added"] for it in items_out),
-        "changelogVersion": "2026-12-17/8",
         "categories": [{"id": c[0], "label": c[1], "icon": c[2]} for c in CATS if c[0] in used_cats],
         "genres": [{"id": g[0], "label": g[1], "icon": g[2]} for g in GENRES if g[0] in used_genres],
         "sources": sources_meta,
         "stories": stories,
+        "links": links,
         "cves": cve_map,
         "items": items_out,
     }
@@ -1345,16 +1473,29 @@ def main():
     ap.add_argument("--cache", default=None, help="cartella con feed_*.xml già scaricati")
     ap.add_argument("--out", default=os.path.join(ROOT, "data.js"))
     ap.add_argument("--skip-poc", action="store_true", help="non interrogare PoC-in-GitHub")
+    ap.add_argument("--check-links", action="store_true", help="controlla solo gli URL pubblicati in data.js")
     args = ap.parse_args()
+    if args.check_links:
+        urls = published_urls(read_snapshot(args.out))
+        if check_links(urls) != urls:
+            raise SystemExit(1)
+        return
     data = build(args.cache, skip_poc=args.skip_poc)
     js = "// Generato da scripts/build_data.py - non modificare a mano.\nwindow.OBS_DATA = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n"
-    with open(args.out, "w", encoding="utf-8") as f:
-        f.write(js)
+    # Il polling deve leggere uno snapshot intero anche durante l'aggiornamento.
+    tmp = f"{args.out}.{os.getpid()}.tmp"
+    try:
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write(js)
+        os.replace(tmp, args.out)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+    print(f"{len(published_urls(data))} URL pubblicati")
     items = data["items"]
     print(f"data.js: {len(items)} notizie, {sum(1 for i in items if i['hot'])} da non perdere, "
           f"{sum(1 for i in items if i['scartata'])} scartate, {len(data['stories'])} storie, "
           f"{len(data['sources'])} fonti, {len(data['categories'])} categorie")
-    from collections import Counter
     print("categorie:", dict(Counter(i["cat"] for i in items)))
     print("fonti:", dict(Counter(i["source"] for i in items)))
     print("scartate:", sum(1 for i in items if i["scartata"]), "| hot:", sum(1 for i in items if i["hot"]),
