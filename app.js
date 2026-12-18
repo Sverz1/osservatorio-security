@@ -117,14 +117,14 @@
 <p>Per le notizie principali la scheda ha una sintesi in italiano; per le altre trovi l'estratto della fonte, nella lingua originale. Ogni scheda indica la <b>fonte</b> principale e i riferimenti; per le notizie con CVE controlliamo se esiste una <b>PoC pubblica</b> (tramite PoC-in-GitHub): il badge <b>PoC</b> porta al repository, «senza PoC» significa che non ne è stata trovata una al momento dell'aggiornamento. Puoi filtrare le sole notizie con PoC con «Solo con PoC».</p>
 <p>Le notizie sulla stessa vicenda sono raggruppate: sotto ogni scheda trovi le correlate e il pulsante «La vicenda» apre il quadro completo. Le <b>note dell'osservatore</b> aggiungono un commento breve dove serve contesto. Puoi usare la ricerca (basta premere <kbd>/</kbd>), i filtri per categoria, genere, fonte e periodo, la timeline sulla destra per muoverti fra i giorni, il cuore per salvare i preferiti e le impostazioni per cambiare tema e lingua.</p>
 <p>Per i vendor e i prodotti più noti (Microsoft, Cisco, Fortinet, Oracle, VMware, SAP, PHP, Google, Apple, ecc.) accanto al titolo compare il <b>logo del vendor o del prodotto</b>; per gli altri restano le iniziali colorate. Il sito è <b>live</b>: GitHub Actions aggiorna i feed ogni 15 minuti e la pagina controlla <code>data.js</code> ogni 60 secondi, aggiungendo le nuove notizie senza ricaricare.</p>
-<p>Vuoi discuterne? Ogni scheda ha il tasto pixel-art <b>Commenta su MZ</b>: apre <a href="https://macchinazero.com/submit?sub=cybersecurity" target="_blank" rel="noopener">Macchina Zero</a> nel canale <b>/cybersecurity</b> con titolo e link della notizia nel URL e negli appunti, così devi solo scrivere il commento.</p>
+<p>Vuoi discuterne? Ogni scheda ha il tasto pixel-art <b>Commenta su MZ</b>: apre <a href="https://macchinazero.com/submit?sub=cybersecurity" target="_blank" rel="noopener">Macchina Zero</a> nel canale <b>/cybersecurity</b> e copia titolo e link della notizia negli appunti per il tuo post.</p>
 <p>Preferiti, letti, filtri e impostazioni restano solo nel tuo browser: nessun dato lascia la pagina. Le fonti sono linkate articolo per articolo; i contenuti appartengono ai rispettivi autori.</p>`,
       'about.changelogHtml': `<div class="cl"><h3><time datetime="2026-12-17">17 dicembre 2026</time></h3><ul>
 <li><span class="pill nuovo">Nuovo</span><span><b>Simboli di vendor e prodotto</b> accanto al titolo (Microsoft, Cisco, Fortinet, Oracle, VMware, SAP, PHP, Google, Apple, ecc.) con icone Simple Icons e iniziali colorate per i marchi senza logo.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Sito live</b>: GitHub Actions aggiorna i feed ogni 15 minuti e la pagina controlla gli aggiornamenti ogni 60 secondi, aggiungendo le nuove notizie senza ricaricare.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Versione inglese completa</b>: interfaccia, filtri, dialoghi, sintesi curate e documentazione sono ora bilingui (IT/EN). Cambia lingua dal pulsante in alto o dalle impostazioni.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Clonato da Osservatorio AI di Enkk</b> (enkk.me/aio) perché era semplice da ricostruire e molto utile per la comunità security. Progetto indipendente, non affiliato a Enkk.</span></li>
-<li><span class="pill nuovo">Nuovo</span><span><b>Commenta su Macchina Zero</b>: tasto pixel-art «Commenta su MZ» che apre il submit di macchinazero.com nel canale <b>/cybersecurity</b> con titolo e URL della notizia già passati nell'URL e copiati negli appunti.</span></li>
+<li><span class="pill nuovo">Nuovo</span><span><b>Commenta su Macchina Zero</b>: tasto pixel-art «Commenta su MZ» che apre il submit di macchinazero.com nel canale <b>/cybersecurity</b> e copia titolo e URL della notizia negli appunti.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Fonti ampliate</b>: 14 nuovi feed di sicurezza, internazionali e italiani (Security Affairs, Hackread, Wired Security, Infosecurity Magazine, The Cyber Express, ESET WeLiveSecurity, Securelist, Malwarebytes Labs, Agenda Digitale Sicurezza, Cisco Talos, Google Online Security, Microsoft Security, CISA News, Rapid7). L'osservatorio raccoglie ora {items} notizie da {sources} fonti.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span>Ogni scheda dichiara la <b>Fonte</b>, i riferimenti e se c'è una <b>PoC pubblica</b> (via PoC-in-GitHub): badge arancione «PoC» con link al repository, oppure «senza PoC». Aggiunto l'interruttore «Solo con PoC».</span></li>
 <li><span class="pill nuovo">Nuovo</span><span>Nasce Osservatorio Security: notizie, advisory, CVE e ricerche da fonti pubbliche, con selezione editoriale, {hot} «Da non perdere», {stories} vicende, Breaking e catalogo CISA KEV.</span></li>
@@ -230,7 +230,7 @@
 <li><span class="pill nuovo">New</span><span><b>Live site</b>: GitHub Actions refreshes feeds every 15 minutes and the page checks for updates every 60 seconds, adding new items without a reload.</span></li>
 <li><span class="pill nuovo">New</span><span><b>Full English version</b>: interface, filters, dialogs, curated summaries and documentation are now bilingual (IT/EN). Switch language from the top button or settings.</span></li>
 <li><span class="pill nuovo">New</span><span><b>Cloned from Enkk's Osservatorio AI</b> (enkk.me/aio) because it was simple to rebuild and very useful for the security community. Independent project, not affiliated with Enkk.</span></li>
-<li><span class="pill nuovo">New</span><span><b>Discuss on Macchina Zero</b>: pixel-art “Discuss on MZ” button that opens the macchinazero.com submit page in the <b>/cybersecurity</b> channel with the news title and URL passed in the URL and copied to the clipboard.</span></li>
+<li><span class="pill nuovo">New</span><span><b>Discuss on Macchina Zero</b>: pixel-art “Discuss on MZ” button that opens the macchinazero.com submit page in the <b>/cybersecurity</b> channel and copies the news title and URL to the clipboard.</span></li>
 <li><span class="pill nuovo">New</span><span><b>Expanded sources</b>: 14 new security feeds, international and Italian (Security Affairs, Hackread, Wired Security, Infosecurity Magazine, The Cyber Express, ESET WeLiveSecurity, Securelist, Malwarebytes Labs, Agenda Digitale Sicurezza, Cisco Talos, Google Online Security, Microsoft Security, CISA News, Rapid7). The observatory now collects {items} news items from {sources} sources.</span></li>
 <li><span class="pill nuovo">New</span><span>Every card states its <b>Source</b>, references and whether a <b>public PoC</b> exists (via PoC-in-GitHub): orange “PoC” badge linking to the repository, or “no PoC”. Added the “PoC only” switch.</span></li>
 <li><span class="pill nuovo">New</span><span>Security Observatory is born: news, advisories, CVEs and research from public sources, with editorial selection, {hot} must-read items, {stories} stories, Breaking and the CISA KEV catalog.</span></li>
@@ -611,11 +611,7 @@
     return `<span class="poc no" title="${esc(t('poc.noneTitle'))}">${esc(t('poc.noneLabel'))}</span>`;
   }
   function mzUrl(it) {
-    const p = new URLSearchParams();
-    p.set('sub', 'cybersecurity');
-    p.set('title', String(it.title || '').slice(0, 140));
-    p.set('url', it.url || '');
-    return 'https://macchinazero.com/submit?' + p.toString();
+    return 'https://macchinazero.com/submit?sub=cybersecurity';
   }
   function refsHtml(it, opts = {}) {
     const refs = (it.refs || []).slice(0, 4);

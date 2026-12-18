@@ -64,15 +64,11 @@ Su HTTP/GitHub Pages l'app controlla `data.js` ogni 60 secondi. / You can also o
   rebuilds `data.js` every 15 minutes and the page polls `data.js` every 60 seconds, adding new items
   without a page reload.
 - **Commenta su Macchina Zero**: tasto pixel-art «Commenta su MZ» / «Discuss on MZ» (icona pixel da
-  antirez/macchinazero, licenza MIT) che apre `https://macchinazero.com/submit?sub=cybersecurity` passando anche
-  `title` e `url` della notizia e li copia negli appunti. Il canale `/cybersecurity` è prefillato nativamente;
-  il prefill di titolo/URL lato forum è proposto in [antirez/macchinazero#27](https://github.com/antirez/macchinazero/pull/27),
-  nel frattempo titolo e link restano negli appunti. /
+  antirez/macchinazero, licenza MIT) che apre `https://macchinazero.com/submit?sub=cybersecurity` nel canale
+  `/cybersecurity` e copia titolo e URL della notizia negli appunti. /
   **Discuss on Macchina Zero**: pixel-art “Discuss on MZ” button (pixel icon from antirez/macchinazero, MIT)
-  that opens `https://macchinazero.com/submit?sub=cybersecurity` passing `title` and `url` too and copies them to
-  the clipboard. The `/cybersecurity` channel is prefilled natively; server-side title/URL prefill is proposed in
-  [antirez/macchinazero#27](https://github.com/antirez/macchinazero/pull/27); until then title and link stay
-  in the clipboard.
+  that opens `https://macchinazero.com/submit?sub=cybersecurity` in the
+  `/cybersecurity` channel and copies the news title and URL to the clipboard.
 - **Note dell'osservatore** espandibili, **preferiti** con cuore, **timeline** laterale cliccabile,
   **novità dall'ultima visita**, **segna tutte come viste**, filtri condivisibili via URL.
 - **Tema chiaro/scuro**, nuova scheda esterna on/off, filtri ricordati, «I miei filtri», PWA minima, icona
