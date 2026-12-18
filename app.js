@@ -795,19 +795,17 @@
     if (!dates.length) { tl.hidden = true; timelineDays = []; timelineData = new Map(); return; }
     const allDays = [];
     const d = dateObj(dates[0]);
-    const todayKey = new Date().toISOString().slice(0, 10);
-    const lastKey = dates[dates.length - 1] > todayKey ? dates[dates.length - 1] : todayKey;
-    const end = dateObj(lastKey);
+    const end = dateObj(dates[dates.length - 1]);
     while (d <= end) {
       allDays.push(d.toISOString().slice(0, 10));
       d.setUTCDate(d.getUTCDate() + 1);
     }
-    timelineDays = allDays;
-    const n = allDays.length;
+    timelineDays = allDays.slice().reverse();
+    const n = timelineDays.length;
     timelineData = new Map();
     const monthFmt = new Intl.DateTimeFormat(locale(), { month: 'short', timeZone: 'UTC' });
     const fullFmt = new Intl.DateTimeFormat(locale(), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-    tk.innerHTML = allDays.map((date, i) => {
+    tk.innerHTML = timelineDays.map((date, i) => {
       const dt = dateObj(date);
       const count = counts.get(date) || 0;
       const cves = dayCves.get(date) || new Map();
@@ -818,7 +816,7 @@
       timelineData.set(date, { count, cves });
       const dow = dt.getUTCDay(), day = dt.getUTCDate(), month = dt.getUTCMonth() + 1;
       const cls = [];
-      if (i === 0 || (month === 1 && day === 1)) cls.push('y');
+      if (month === 1 && day === 1) cls.push('y');
       else if (day === 1) cls.push('m');
       else if (dow === 1) cls.push('w');
       if (count === 0) cls.push('zero');
@@ -826,8 +824,8 @@
       const top = n <= 1 ? 0 : (i / (n - 1)) * 100;
       const yAttr = cls.includes('y') ? ` data-y="${dt.getUTCFullYear()}"` : '';
       const mshort = monthFmt.format(dt).replace('.', '');
-      let dayLabel = String(day);
-      if (i === 0) dayLabel = `${day} ${mshort} ${dt.getUTCFullYear()}`;
+      let dayLabel = '';
+      if (i === 0 || i === n - 1) dayLabel = `${day} ${mshort} ${dt.getUTCFullYear()}`;
       else if (month === 1 && day === 1) dayLabel = `1 ${mshort} ${dt.getUTCFullYear()}`;
       else if (day === 1) dayLabel = `1 ${mshort}`;
       return `<i class="${cls.join(' ')}" style="top:${top}%" data-date="${date}" data-day="${esc(dayLabel)}" data-count="${count}" data-i="${i}" title="${esc(fullFmt.format(dt))}" aria-label="${esc(fullFmt.format(dt))}"${topSev ? ` data-sev="${topSev}"` : ''}${yAttr}></i>`;
@@ -1579,12 +1577,12 @@
       const baseW = tlBaseTickWidth(el);
       let width;
       if (hot) {
-        width = tlActiveMaxW > 0 ? tlActiveMaxW : 94;
+        width = tlActiveMaxW > 0 ? tlActiveMaxW : 84;
       } else {
-        const cap = tlActiveMaxW > 0 ? Math.max(42, tlActiveMaxW - 8) : 88;
-        width = Math.min(cap, baseW * (1 + 13.5 * gw));
+        const cap = tlActiveMaxW > 0 ? Math.max(40, tlActiveMaxW - 18) : 78;
+        width = Math.min(cap, baseW * (1 + 11 * gw));
       }
-      const thick = Math.min(6.2, Math.max(1, 1 + 4.8 * gh + (hot ? 1 : 0)));
+      const thick = Math.min(4.6, Math.max(1, 1 + 3.2 * gh + (hot ? 0.7 : 0)));
       el.style.width = width.toFixed(1) + 'px';
       el.style.height = thick.toFixed(2) + 'px';
       el.style.transform = `translateY(calc(-50% + ${delta.toFixed(2)}px))`;
@@ -1652,14 +1650,15 @@
       const countTxt = t(rec.count === 1 ? 'common.newsOne' : 'common.newsMany', { n: rec.count });
       const cveTxt = cves.length ? ` · ${cves.length} CVE` : '';
       const head = `<div class="tl-dayhead"><b>${esc(dateFmt)}</b><span>${esc(countTxt + cveTxt)}</span></div>`;
-      const cveHtml = cves.slice(0, 40).map(([cve, info], idx) => {
+      const tlCveLimit = 12;
+      const cveHtml = cves.slice(0, tlCveLimit).map(([cve, info], idx) => {
         const sev = info.severity || 'unknown';
         const sevLabel = t('sev.' + sev);
         const scoreTxt = info.score != null ? ` (CVSS ${info.score})` : '';
         const title = `${sevLabel}${scoreTxt} - ${info.title || ''}`;
         const href = info.itemId ? `#n-${info.itemId}` : '#';
         return `<a class="tl-label sev-${esc(sev)}" style="--i:${idx}" href="${esc(href)}" data-k="${esc(info.itemId || '')}" title="${esc(title)}">${esc(cve)}</a>`;
-      }).join('') + (cves.length > 40 ? `<span class="tl-label cve-more">+${cves.length - 40}</span>` : '');
+      }).join('') + (cves.length > tlCveLimit ? `<span class="tl-label cve-more">+${cves.length - tlCveLimit} CVE</span>` : '');
       tlLabels.innerHTML = head + cveHtml;
       tlLabels.classList.remove('on', 'waiting');
       tlLastLabelTop = NaN;
@@ -1667,7 +1666,7 @@
       tlLabels.style.maxHeight = '';
       const labelEls = [...tlLabels.querySelectorAll('.tl-label[data-k]')];
       const maxCveW = labelEls.length ? Math.ceil(Math.max(...labelEls.map(e => e.offsetWidth))) + 2 : 0;
-      const activeW = maxCveW > 0 ? maxCveW : 94;
+      const activeW = maxCveW > 0 ? maxCveW : 84;
       tlActiveMaxW = activeW;
       document.documentElement.style.setProperty('--tl-lane', activeW + 'px');
       tlLabelFullH = tlLabels.scrollHeight;
