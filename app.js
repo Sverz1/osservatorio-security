@@ -109,7 +109,8 @@
   }
   const external = (url, html, cls='',attr='') => safeUrl(url) ?
     `<a class="ext ${cls}" href="${esc(safeUrl(url))}" ${setting('schede') || cls==='mz-link' ? 'target="_blank"':''} rel="noopener noreferrer" ${attr}>${html}</a>` : html;
-  const label = s => `aria-label="${esc(s)}" title="${esc(s)}"`;
+  const tip = s => `data-tip="${esc(s)}"`;
+  const label = (s,hint='') => `aria-label="${esc(s)}" ${tip(hint)}`;
   const on = flag => `aria-pressed="${!!flag}"`;
   const button = (action,html,attrs='') => `<button type="button" data-do="${action}" ${attrs}>${html}</button>`;
   const getJSON = async path => {
@@ -344,7 +345,7 @@
     const hint=k==='poc'?text('Solo notizie con una PoC pubblica','Only stories with a public PoC'):
       k==='exploit'?text('Exploit pubblico segnalato dalla fonte','Public exploit reported by the source'):
       k==='scartate'?text('Includi le notizie scartate','Include discarded stories'):t(k);
-    return button('toggle',t(k)+(enabled(k)?icon('check'):''),`data-key="${k}" ${on(enabled(k))} title="${hint}"`);
+    return button('toggle',t(k),`data-key="${k}" ${on(enabled(k))} ${tip(hint)}`);
   }
   function sidebar() {
     const a=$('#aside'), sc=$('.scroll',a);
@@ -396,17 +397,18 @@
   function codeRow(code,extra=false) {
     const {url,severity='unknown',score:n,product}=DATA.cves[code]||{};
     const name=esc(code);
-    const link=external(url,name,'cve-code','title="NVD"');
+    const link=external(url,name,'cve-code',tip(text('Apri su NVD','Open on NVD')));
     return `<span class="risk sev-${severity}">${link===name?'<span class="cve-code">'+name+'</span>':link}
       <span class="${extra?'':'sr'}">${t(severity)}</span>${n==null?'':`<span>CVSS ${score(n)}</span>`}
       ${extra?esc(product):''}</span>`;
   }
+  const repositories = n => `${n} ${text('repository',n===1?'repository':'repositories')}`;
   function pocBadge(it) {
     const p=it.poc;
     if (!p?.available) return '';
     const n=p.count || (it.pocs?.length || 1);
-    const hint=text(`PoC pubblica: ${n} repository`, `Public PoC: ${n} repositories`);
-    return external(p.url,`PoC ×${n}`,'poc-badge',` title="${esc(hint)}" aria-label="${esc(hint)}"`);
+    const hint=text('PoC pubblica','Public PoC')+' · '+repositories(n);
+    return external(p.url,`PoC ×${n}`,'poc-badge',label(hint));
   }
   function urgent(it,horizontal) {
     const {urgent:u,target:f}=it.review;
@@ -431,11 +433,11 @@
     const sentence=why(it);
     return `<article id="n-${id}" data-k="${id}" tabindex="-1" class="it ${expanded?'expanded':''} ${read.has(id)?'read':''}">
       ${geo?'':urgent(it,false)}
-      <div class="when"><time datetime="${new Date(stamp*1000).toISOString()}" title="${full(stamp)}">${time(stamp)}${date}</time>
-      ${button('expand',icon('down'),controls+' class="toggle" '+label(text('Dettagli','Details')+' · '+title(it)))}
+      <div class="when"><time datetime="${new Date(stamp*1000).toISOString()}" ${tip(full(stamp))}>${time(stamp)}${date}</time>
+      ${button('expand',icon('down'),controls+' class="toggle" '+label(text('Dettagli','Details')+' · '+title(it),expandHint(expanded)))}
       ${marked?'<small class="tag">'+marked+'</small>':''}</div>
       <div class="copy">
-        <div class="headline"><h2 class="ttl" dir="auto">${external(target,esc(title(it)),'original',`title="${esc(geo?a.title:it.title)}"`)}</h2>
+        <div class="headline"><h2 class="ttl" dir="auto">${external(target,esc(title(it)),'original',title(it)!==it.title?tip(it.title):'')}</h2>
           <span class="category">${icon(it.cat)}${t(it.cat)}</span></div>
         ${sentence?`<p class="why" dir="auto">${esc(sentence)}</p>`:''}
         ${geo?'':urgent(it,true)}
@@ -479,10 +481,15 @@
       <div class="coverage">${cards}</div>
       <p><b>${text('Perché è qui','Why it’s here')}</b> · ${esc(whyHere.join(' · '))}</p>`;
   }
+  function pocRepo(r) {
+    return `<li>${external(r.url,esc(r.repo||r.url),'poc-link',tip(text('Apri repository','Open repository')))}
+      <small>${esc(r.cve)}</small><small>${r.stars!=null?'★ '+r.stars:''}</small></li>`;
+  }
   function technical(it) {
     const {urgent:u,target:f,reported,observed}=it.review;
     const fixes=it.fixes||[];
     const p=it.poc;
+    const repos=it.pocs?.length?it.pocs:[p];
     const refs=(it.refs||[]).map(r=>external(r.url,esc(r.label)+' '+icon('link')));
     const links=fixes.filter(x=>x!==f).map(x=>{
       const product=x.product || x.cve || (it.cve?.length===1 && DATA.cves[it.cve[0]]?.product);
@@ -499,9 +506,9 @@
       ${it.cve?.length?`<div class="technical">${it.cve.map(c=>codeRow(c,true)).join('')}
         <small>${text('Punteggi da CVE Services · CNA e ADP','Scores from CVE Services · CNA and ADP')}</small></div>`:''}
       ${p?.available?`<div class="poc-section">
-        <div class="poc-head"><b>${text('PoC pubbliche','Public PoCs')}</b><span>${(it.pocs?.length||p.count||1)} ${text('repository','repositories')}</span></div>
-        <ul class="poc-repos">${(it.pocs?.length?it.pocs:[{url:p.url,repo:p.repo,stars:p.stars,cve:p.cve}]).slice(0,6).map(r=>`<li>${external(r.url,esc(r.repo||r.url),'poc-link')}${r.cve?` <small>${esc(r.cve)}</small>`:''}${r.stars!=null?` <small>★ ${r.stars}</small>`:''}</li>`).join('')}</ul>
-        ${(it.pocs?.length||0)>6?`<details><summary>${text(`Mostra tutte le ${it.pocs.length} PoC`,`Show all ${it.pocs.length} PoCs`)}</summary><ul class="poc-repos">${it.pocs.slice(6).map(r=>`<li>${external(r.url,esc(r.repo||r.url),'poc-link')}${r.cve?` <small>${esc(r.cve)}</small>`:''}${r.stars!=null?` <small>★ ${r.stars}</small>`:''}</li>`).join('')}</ul></details>`:''}
+        <div class="poc-head"><b>${text('PoC pubbliche','Public PoCs')}</b><span>${repositories(it.pocs?.length||p.count||1)}</span></div>
+        <ul class="poc-repos">${repos.slice(0,6).map(pocRepo).join('')}</ul>
+        ${repos.length>6?`<details><summary>${text(`Mostra tutte le ${repos.length} PoC`,`Show all ${repos.length} PoCs`)} ${icon('down')}</summary><ul class="poc-repos">${repos.slice(6).map(pocRepo).join('')}</ul></details>`:''}
       </div>`:''}
       <div class="resources">
         ${reported?external(it.url,text('Exploit pubblico segnalato dalla fonte','Public exploit reported by the source')):''}
@@ -512,18 +519,34 @@
       ${note(it)?`<details><summary>${t('note')} ${icon('down')}</summary><p>${esc(note(it))}</p></details>`:''}`;
   }
   function saveLabel(it) { return icon('save')+t(saved(it)?'saved':'save'); }
+  function saveHint(it) {
+    return saved(it)?text('Rimuovi dai preferiti','Remove from favourites'):text('Aggiungi ai preferiti','Add to favourites');
+  }
+  function readLabel(isRead) {
+    return isRead?text('Segna da leggere','Mark unread'):text('Segna letta','Mark read');
+  }
+  function readHint(isRead) {
+    return isRead?text('Segna la notizia come non letta','Mark this story as unread'):text('Segna la notizia come letta','Mark this story as read');
+  }
+  function expandHint(open) {
+    return open?text('Chiudi dettagli','Hide details'):text('Mostra dettagli','Show details');
+  }
   function details(it) {
     const st=stories.get(it.story);
+    const showPrompts=it.cve?.length||it.poc?.available;
+    const isRead=read.has(it.id);
     return `<div class="inside">${geo?coverage(it):technical(it)}
       <div class="actions">
-        ${st?button('story',icon('story')+t('story')+' · '+summary(st.items.length)):''}
-        ${it.cve?.length?button('fix',text('Prompt fix','Fix prompt')):''}
-        ${it.cve?.length||it.poc?.available?button('defense',text('Prompt difesa','Defense prompt')):''}
-        ${it.cve?.length||it.poc?.available?button('red',text('Prompt red','Red prompt')):''}
-        ${button('fav',saveLabel(it),'class="fav" '+on(saved(it)))}
-        ${button('share',t('share'))}
-        ${button('read',read.has(it.id)?text('Segna da leggere','Mark unread'):text('Segna letta','Mark read'))}
-        ${external(geo?lead(it).url:it.url,t('source')+icon('link'))}
+        ${st||showPrompts?`<div class="related">
+          ${st?button('story',icon('story')+t('story')+' · '+summary(st.items.length),tip(text('Vedi le notizie correlate','View related stories'))):''}
+          ${it.cve?.length?button('fix',text('Prompt fix','Fix prompt'),tip(text('Copia prompt fix','Copy fix prompt'))):''}
+          ${showPrompts?button('defense',t('defense'),tip(text('Copia prompt difesa','Copy defense prompt'))):''}
+          ${showPrompts?button('red',t('red'),tip(text('Copia prompt red','Copy red prompt'))):''}
+        </div>`:''}
+        ${button('fav',saveLabel(it),'class="fav" '+on(saved(it))+' '+tip(saveHint(it)))}
+        ${button('share',t('share'),tip(text('Copia link alla notizia','Copy story link')))}
+        ${button('read',readLabel(isRead),tip(readHint(isRead)))}
+        ${external(geo?lead(it).url:it.url,t('source')+icon('link'),'',tip(text('Apri la fonte originale','Open original source')))}
       </div></div>`;
   }
   function append(start) {
@@ -586,7 +609,10 @@
     if (open && !detail.firstElementChild.childElementCount) detail.firstElementChild.innerHTML=details(byId.get(id));
     if (open) syncSummary(el);
     detail.inert=!open;
-    for (const b of $$('[data-do=expand]',el)) b.setAttribute('aria-expanded',open);
+    for (const b of $$('[data-do=expand]',el)) {
+      b.setAttribute('aria-expanded',open);
+      b.dataset.tip=expandHint(open);
+    }
     el.classList.toggle('expanded',open);
     if (open) params.set('item',id);
     else if (byId.get(wanted('item'))?.id===id) params.delete('item');
@@ -718,7 +744,7 @@
       `<section class="story">${paper(a)} · ${day(a.date,true)}
         <h3>${external(a.url,esc(title(a)))}</h3><p>${esc(why(a))}</p>
         ${note(a)?`<p>${t('note')} · ${esc(note(a))}</p>`:''}
-        ${button('fav',saveLabel(a),`data-key="${a.id}" class="fav" ${on(saved(a))}`)}</section>`).join(''));
+        ${button('fav',saveLabel(a),`data-key="${a.id}" class="fav" ${on(saved(a))} ${tip(saveHint(a))}`)}</section>`).join(''));
   }
   function settings() {
     const check=(id,msg,v)=>`<label><input type="checkbox" data-setting="${id}" ${v?'checked':''}>${msg}</label>`;
@@ -775,8 +801,11 @@
   let toastTimer;
   function toast(msg) {
     clearTimeout(toastTimer);
-    $('#toast').textContent=msg;
-    toastTimer=setTimeout(()=>$('#toast').textContent='',2500);
+    const box=$('#toast');
+    const actions=document.activeElement.closest('.actions');
+    box.textContent=msg;
+    box.classList.toggle('above',actions && actions.getBoundingClientRect().bottom > innerHeight-box.offsetHeight-28);
+    toastTimer=setTimeout(()=>box.textContent='',2500);
   }
   async function copy(value,success=t('copy')) {
     try {
@@ -792,13 +821,18 @@
     store.set('lette',JSON.stringify([...read]));
     const row=document.getElementById('n-'+it.id);
     row?.classList.toggle('read',on);
-    if (row && $('[data-do=read]',row)) $('[data-do=read]',row).textContent=on?text('Segna da leggere','Mark unread'):text('Segna letta','Mark read');
+    const btn=row && $('[data-do=read]',row);
+    if (btn) {
+      btn.textContent=readLabel(on);
+      btn.dataset.tip=readHint(on);
+    }
   }
   function favorite(it,btn) {
     if (saved(it)) keyOf(it).forEach(id=>prefs.delete(id)); else prefs.add(it.id);
     store.set('pref',JSON.stringify([...prefs]));
     for (const b of [btn,document.querySelector('#n-'+it.id+' .fav')].filter(Boolean)) {
       b.setAttribute('aria-pressed',saved(it));
+      b.dataset.tip=saveHint(it);
       b.innerHTML=saveLabel(it);
     }
     if (enabled('pref') && !saved(it)) {
@@ -829,7 +863,7 @@
     const stale=Date.now()/1000-epoch>8*3600;
     const live=$('#live');
     live.textContent=(stale?text('Archivio','Archive'):text('Agg.','Updated'))+'  '+time(epoch);
-    live.title=full(epoch);
+    live.dataset.tip=full(epoch);
     $('#updates').hidden=!pending;
     if (pending) {
       const n=pending.items.filter(it=>!byId.has(it.id)).length;
