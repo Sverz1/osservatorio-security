@@ -128,7 +128,7 @@
 <p>Titoli, URL e date arrivano dai feed pubblici originali; sintesi, note editoriali, classificazioni, severity e PoC sono curate o calcolate. Preferiti, letti, filtri e impostazioni restano solo nel tuo browser: nessun dato lascia la pagina. Le fonti sono linkate articolo per articolo; i contenuti appartengono ai rispettivi autori.</p>`,
       'about.changelogHtml': `<div class="cl"><h3><time datetime="2026-12-17">17 dicembre 2026</time></h3><ul>
 <li><span class="pill nuovo">Nuovo</span><span><b>Prompt fix per vulnerabilità</b>: sulle notizie con CVE compare «Prompt fix» / «Fix prompt», che copia un prompt pronto per LLM e agenti di coding con CVE, severità, CVSS, fonte, PoC e passi di remediation e verifica.</span></li>
-<li><span class="pill nuovo">Nuovo</span><span><b>Timeline per severità CVE</b>: trattini colorati in base alla severità massima del giorno (critica, alta, media, bassa), passando sulla barra questa si estende in verticale per tutta la pagina, le linee vengono attirate dal cursore con una curva verticale e si ingrandiscono; la tacca attiva si allunga quanto la CVE più lunga e le CVE compaiono impilate sopra di essa, cliccabili, senza nascondere il testo; i giorni vuoti animano le linee senza etichette; legenda accanto alla timeline.</span></li>
+<li><span class="pill nuovo">Nuovo</span><span><b>Timeline reale per giorni e severità CVE</b>: una tacca per ogni giorno di calendario fino a oggi, con numero del giorno e data completa; passando sulla barra si apre una lente verticale che allunga le linee verso l'alto e le ingrandisce, la tacca attiva resta sotto il cursore e si allunga quanto la CVE più lunga; le CVE compaiono in una colonna separata dalle tacche, con data, conteggio notizie e link cliccabili senza nascondere il testo; i giorni vuoti mostrano solo la data e non hanno link CVE; legenda accanto alla timeline.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Loghi delle fonti</b> accanto al titolo, presi dalle favicon ufficiali dei siti (dove disponibili) con fallback al monogramma.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Simboli di vendor e prodotto</b> accanto al titolo (Microsoft, Cisco, Fortinet, Oracle, VMware, SAP, PHP, Google, Apple, ecc.) con icone Simple Icons e iniziali colorate per i marchi senza logo.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Sito live</b>: GitHub Actions aggiorna i feed ogni 15 minuti e la pagina controlla gli aggiornamenti ogni 60 secondi, aggiungendo le nuove notizie senza ricaricare.</span></li>
@@ -241,7 +241,7 @@
 <p>Titles, URLs and dates come from the original public feeds; summaries, editorial notes, classifications, severities and PoCs are curated or computed. Favourites, read items, filters and settings stay only in your browser: no data leaves the page. Sources are linked article by article; content belongs to its respective authors.</p>`,
       'about.changelogHtml': `<div class="cl"><h3><time datetime="2026-12-17">17 December 2026</time></h3><ul>
 <li><span class="pill nuovo">New</span><span><b>Vulnerability fix prompt</b>: CVE items now show “Fix prompt”, which copies a ready prompt for LLMs and coding agents with CVE, severity, CVSS, source, PoC and remediation/verification steps.</span></li>
-<li><span class="pill nuovo">New</span><span><b>CVE severity timeline</b>: ticks coloured by the day's highest severity (critical, high, medium, low), hovering extends the bar vertically across the whole page; lines are pulled toward the cursor along a sharp vertical curve and grow; the active tick reaches the longest CVE width and that day's CVEs stack above it, clickable; empty days animate without labels; legend next to the timeline.</span></li>
+<li><span class="pill nuovo">New</span><span><b>Real day-by-day CVE severity timeline</b>: one tick per calendar day through today, with day number and full date; hovering opens a vertical magnifying lens that stretches lines upward and enlarges them, the active tick stays under the cursor and reaches the longest CVE width; CVEs appear in a separate column away from ticks, with date, news count and clickable links without hiding page text; empty days show only the date and no CVE links; legend next to the timeline.</span></li>
 <li><span class="pill nuovo">New</span><span><b>Source logos</b> next to the title, taken from the official site favicons where available, with monogram fallback.</span></li>
 <li><span class="pill nuovo">New</span><span><b>Vendor and product symbols</b> next to the title (Microsoft, Cisco, Fortinet, Oracle, VMware, SAP, PHP, Google, Apple, etc.) using Simple Icons and coloured initials for brands without an icon.</span></li>
 <li><span class="pill nuovo">New</span><span><b>Live site</b>: GitHub Actions refreshes feeds every 15 minutes and the page checks for updates every 60 seconds, adding new items without a reload.</span></li>
@@ -792,10 +792,12 @@
       }
     }
     const dates = [...counts.keys()].sort();
-    if (dates.length < 2) { tl.hidden = true; timelineDays = []; timelineData = new Map(); return; }
+    if (!dates.length) { tl.hidden = true; timelineDays = []; timelineData = new Map(); return; }
     const allDays = [];
     const d = dateObj(dates[0]);
-    const end = dateObj(dates[dates.length - 1]);
+    const todayKey = new Date().toISOString().slice(0, 10);
+    const lastKey = dates[dates.length - 1] > todayKey ? dates[dates.length - 1] : todayKey;
+    const end = dateObj(lastKey);
     while (d <= end) {
       allDays.push(d.toISOString().slice(0, 10));
       d.setUTCDate(d.getUTCDate() + 1);
@@ -803,6 +805,8 @@
     timelineDays = allDays;
     const n = allDays.length;
     timelineData = new Map();
+    const monthFmt = new Intl.DateTimeFormat(locale(), { month: 'short', timeZone: 'UTC' });
+    const fullFmt = new Intl.DateTimeFormat(locale(), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
     tk.innerHTML = allDays.map((date, i) => {
       const dt = dateObj(date);
       const count = counts.get(date) || 0;
@@ -821,7 +825,12 @@
       if (topSev) cls.push('sev-' + topSev);
       const top = n <= 1 ? 0 : (i / (n - 1)) * 100;
       const yAttr = cls.includes('y') ? ` data-y="${dt.getUTCFullYear()}"` : '';
-      return `<i class="${cls.join(' ')}" style="top:${top}%" data-date="${date}" data-count="${count}" data-i="${i}"${topSev ? ` data-sev="${topSev}"` : ''}${yAttr}></i>`;
+      const mshort = monthFmt.format(dt).replace('.', '');
+      let dayLabel = String(day);
+      if (i === 0) dayLabel = `${day} ${mshort} ${dt.getUTCFullYear()}`;
+      else if (month === 1 && day === 1) dayLabel = `1 ${mshort} ${dt.getUTCFullYear()}`;
+      else if (day === 1) dayLabel = `1 ${mshort}`;
+      return `<i class="${cls.join(' ')}" style="top:${top}%" data-date="${date}" data-day="${esc(dayLabel)}" data-count="${count}" data-i="${i}" title="${esc(fullFmt.format(dt))}" aria-label="${esc(fullFmt.format(dt))}"${topSev ? ` data-sev="${topSev}"` : ''}${yAttr}></i>`;
     }).join('');
     tlBaseHeight = Math.max(240, Math.min(400, window.innerHeight * 0.46));
     tl.style.height = tlBaseHeight + 'px';
@@ -1499,12 +1508,20 @@
   let tlExpanding = false;
   let tlLastHit = null;
   let tlExpandTimer = null;
-  let tlPendingHit = null;
   let tlDateTimer = null;
+  let tlPendingDate = null;
   let tlCloseTimer = null;
   let tlPointerY = null;
-  let tlActiveTick = null;
-  let tlActiveDate = null;
+  let tlTargetY = null;
+  let tlLensY = null;
+  let tlLensRaf = 0;
+  let tlActiveMaxW = 0;
+  let tlLabelFullH = 0;
+  let tlLastLabelTop = NaN;
+  let tlLastLabelMaxH = NaN;
+  var tlLastTickY = 0;
+  const TL_LENS_M = 4.0;
+  const tlReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function tlTickBaseY(idx) {
     const tk = tl.querySelector('.tk');
@@ -1513,85 +1530,157 @@
     return r.top + (n <= 1 ? 0 : (idx / (n - 1)) * r.height);
   }
 
-  function applyTlAttraction(y) {
-    const ticks = $$('.tk i', tl);
-    if (!ticks.length || y == null) return null;
-    let active = null;
-    for (let j = 0; j < ticks.length; j++) {
-      const baseY = tlTickBaseY(j);
-      const d = baseY - y;
-      const ad = Math.abs(d);
-      const pull = -d * 0.42 * Math.exp(-Math.pow(ad / 95, 2));
-      const scale = 1 + 4.4 * Math.exp(-Math.pow(ad / 52, 2));
-      const thick = Math.max(1, 1 + 1.6 * Math.exp(-Math.pow(ad / 55, 2)));
-      const idx = +ticks[j].dataset.i || j;
-      const isHot = !!(tlLastHit && idx === tlLastHit.idx);
-      ticks[j].style.setProperty('--s', scale.toFixed(2));
-      ticks[j].style.height = (isHot ? Math.max(2.4, thick) : thick).toFixed(2) + 'px';
-      ticks[j].style.transform = `translateY(calc(-50% + ${pull.toFixed(2)}px))`;
-      ticks[j].classList.toggle('hot', isHot);
-      if (isHot) active = { el: ticks[j], y: baseY + pull };
+  function tlBaseTickWidth(el) {
+    if (el.classList.contains('y')) return 23;
+    if (el.classList.contains('m')) return 16;
+    if (el.classList.contains('w')) return 11;
+    return 6;
+  }
+
+  function applyTlLens() {
+    const ticks = $$('#tl .tk i');
+    if (!ticks.length || tlLensY == null) return null;
+    const tk = tl.querySelector('.tk');
+    const r = tk.getBoundingClientRect();
+    const H = Math.max(1, r.height);
+    const top = r.top;
+    const n = ticks.length;
+    const R = Math.min(188, Math.max(120, H * 0.26));
+    const bottom = top + H;
+    const center = Math.max(top, Math.min(bottom, tlLensY));
+    const spanUp = Math.max(1, center - top);
+    const spanDown = Math.max(1, bottom - center);
+    const base = new Array(n);
+    const moved = new Array(n);
+    for (let j = 0; j < n; j++) {
+      const by = top + (n <= 1 ? 0 : (j / (n - 1)) * H);
+      base[j] = by;
+      const d = by - center;
+      if (d === 0) { moved[j] = center; continue; }
+      const span = d < 0 ? spanUp : spanDown;
+      const u = Math.max(-1, Math.min(1, d / span));
+      const au = Math.abs(u);
+      // lente monotona: centro fisso, bordi fissi, pendenza massima al centro
+      moved[j] = center + span * Math.sign(u) * (TL_LENS_M * au / (1 + (TL_LENS_M - 1) * au));
     }
-    return active;
+    const activeIdx = tlLastHit ? tlLastHit.idx : -1;
+    const sigmaW = Math.max(60, R * 0.55);
+    const sigmaH = Math.max(40, R * 0.32);
+    let activeY = null;
+    for (let j = 0; j < n; j++) {
+      const el = ticks[j];
+      const baseY = base[j];
+      const d = baseY - center;
+      const gw = Math.exp(-(d * d) / (sigmaW * sigmaW));
+      const gh = Math.exp(-(d * d) / (sigmaH * sigmaH));
+      const y = moved[j];
+      const delta = y - baseY;
+      const hot = j === activeIdx;
+      const baseW = tlBaseTickWidth(el);
+      let width;
+      if (hot) {
+        width = tlActiveMaxW > 0 ? tlActiveMaxW : 94;
+      } else {
+        const cap = tlActiveMaxW > 0 ? Math.max(42, tlActiveMaxW - 8) : 88;
+        width = Math.min(cap, baseW * (1 + 13.5 * gw));
+      }
+      const thick = Math.min(6.2, Math.max(1, 1 + 4.8 * gh + (hot ? 1 : 0)));
+      el.style.width = width.toFixed(1) + 'px';
+      el.style.height = thick.toFixed(2) + 'px';
+      el.style.transform = `translateY(calc(-50% + ${delta.toFixed(2)}px))`;
+      el.style.zIndex = hot ? '3' : (gw > 0.45 ? '2' : '1');
+      el.classList.toggle('hot', hot);
+      if (hot) activeY = y;
+    }
+    return activeY != null ? activeY : center;
+  }
+
+  function tlLensStep() {
+    if (!tlExpanded) { tlLensRaf = 0; return; }
+    if (tlTargetY != null) {
+      if (tlLensY == null) tlLensY = tlTargetY;
+      const diff = tlTargetY - tlLensY;
+      if (tlReducedMotion.matches || Math.abs(diff) < 0.25) tlLensY = tlTargetY;
+      else tlLensY += diff * 0.25;
+    }
+    const activeY = applyTlLens();
+    if (activeY != null) {
+      tlLastTickY = activeY;
+      if (tlLabels.classList.contains('on')) positionTlLabels(activeY);
+    }
+    tlLensRaf = requestAnimationFrame(tlLensStep);
+  }
+  function startTlLens() {
+    if (!tlLensRaf) tlLensRaf = requestAnimationFrame(tlLensStep);
   }
 
   function positionTlLabels(tickY) {
-    if (!tlLabels.classList.contains('on')) return;
-    const gap = 10;
-    const above = tickY - gap - 12;
-    const fullH = tlLabels.scrollHeight;
-    if (above >= Math.min(fullH, 120)) {
-      tlLabels.style.maxHeight = Math.max(40, above) + 'px';
-      const h = tlLabels.offsetHeight;
-      tlLabels.style.top = Math.max(12, tickY - gap - h) + 'px';
-      tlLabels.style.transformOrigin = 'right bottom';
+    if (!tlLabels.classList.contains('on') || tickY == null) return;
+    const gap = 12;
+    const fullH = tlLabelFullH || tlLabels.scrollHeight;
+    const above = tickY - gap - 10;
+    const below = innerHeight - tickY - gap - 10;
+    let maxH, top, origin;
+    if (above >= Math.min(fullH, 140) || above >= below) {
+      maxH = Math.max(40, Math.min(fullH, above));
+      const h = Math.min(fullH, maxH);
+      top = Math.max(10, tickY - gap - h);
+      origin = 'right bottom';
     } else {
-      const below = innerHeight - tickY - gap - 10;
-      tlLabels.style.maxHeight = Math.max(60, below) + 'px';
-      tlLabels.style.top = (tickY + gap) + 'px';
-      tlLabels.style.transformOrigin = 'right top';
+      maxH = Math.max(60, Math.min(fullH, below));
+      top = tickY + gap;
+      origin = 'right top';
     }
-  }
-
-  function setActiveTick(el, width) {
-    if (tlActiveTick && tlActiveTick !== el) {
-      tlActiveTick.classList.remove('active-tick');
-      tlActiveTick.style.removeProperty('width');
+    if (!(Math.abs(top - tlLastLabelTop) <= 0.4)) {
+      tlLabels.style.top = top.toFixed(2) + 'px';
+      tlLastLabelTop = top;
     }
-    tlActiveTick = el || null;
-    if (el && width) {
-      el.classList.add('active-tick');
-      el.style.width = width + 'px';
+    if (!(Math.abs(maxH - tlLastLabelMaxH) <= 0.4)) {
+      tlLabels.style.maxHeight = maxH.toFixed(2) + 'px';
+      tlLastLabelMaxH = maxH;
     }
+    tlLabels.style.transformOrigin = origin;
   }
 
   function showTlDate(date, tickY) {
     if (tlLastDate !== date) {
       tlLastDate = date;
-      tlActiveDate = date;
       const rec = timelineData.get(date) || { count: 0, cves: new Map() };
       const cves = [...rec.cves.entries()].sort((a, b) => (sevRank(b[1].severity) - sevRank(a[1].severity)) || ((b[1].score || 0) - (a[1].score || 0)));
-      tlLabels.innerHTML = cves.slice(0, 30).map(([cve, info], idx) => {
+      const dt = dateObj(date);
+      const dateFmt = new Intl.DateTimeFormat(locale(), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(dt);
+      const countTxt = t(rec.count === 1 ? 'common.newsOne' : 'common.newsMany', { n: rec.count });
+      const cveTxt = cves.length ? ` · ${cves.length} CVE` : '';
+      const head = `<div class="tl-dayhead"><b>${esc(dateFmt)}</b><span>${esc(countTxt + cveTxt)}</span></div>`;
+      const cveHtml = cves.slice(0, 40).map(([cve, info], idx) => {
         const sev = info.severity || 'unknown';
         const sevLabel = t('sev.' + sev);
         const scoreTxt = info.score != null ? ` (CVSS ${info.score})` : '';
         const title = `${sevLabel}${scoreTxt} - ${info.title || ''}`;
         const href = info.itemId ? `#n-${info.itemId}` : '#';
         return `<a class="tl-label sev-${esc(sev)}" style="--i:${idx}" href="${esc(href)}" data-k="${esc(info.itemId || '')}" title="${esc(title)}">${esc(cve)}</a>`;
-      }).join('') + (cves.length > 30 ? `<span class="tl-label cve-more">+${cves.length - 30}</span>` : '');
-      const hasCves = cves.length > 0;
-      tlLabels.classList.toggle('on', hasCves);
-      if (hasCves) {
-        const maxW = Math.max(...[...tlLabels.children].map(e => e.offsetWidth)) + 4;
-        tl.style.setProperty('--zoom-max', maxW + 'px');
-        setActiveTick($(`#tl .tk i[data-date="${date}"]`), maxW);
-      } else {
-        tl.style.removeProperty('--zoom-max');
-        setActiveTick(null);
-      }
+      }).join('') + (cves.length > 40 ? `<span class="tl-label cve-more">+${cves.length - 40}</span>` : '');
+      tlLabels.innerHTML = head + cveHtml;
+      tlLabels.classList.remove('on', 'waiting');
+      tlLastLabelTop = NaN;
+      tlLastLabelMaxH = NaN;
       tlLabels.style.maxHeight = '';
+      const labelEls = [...tlLabels.querySelectorAll('.tl-label[data-k]')];
+      const maxCveW = labelEls.length ? Math.ceil(Math.max(...labelEls.map(e => e.offsetWidth))) + 2 : 0;
+      const activeW = maxCveW > 0 ? maxCveW : 94;
+      tlActiveMaxW = activeW;
+      document.documentElement.style.setProperty('--tl-lane', activeW + 'px');
+      tlLabelFullH = tlLabels.scrollHeight;
+      startTlLens();
+      const onDate = date;
+      requestAnimationFrame(() => {
+        if (tlLastDate === onDate && tlLabels.innerHTML) {
+          tlLabels.classList.add('on');
+          if (tlLastTickY != null) positionTlLabels(tlLastTickY);
+        }
+      });
     }
-    if (tlLabels.classList.contains('on')) positionTlLabels(tickY != null ? tickY : (tlLastTickY || 0));
+    if (tlLabels.classList.contains('on') && tickY != null) positionTlLabels(tickY);
   }
 
   function closeTimeline() {
@@ -1601,23 +1690,31 @@
     clearTimeout(tlDateTimer);
     clearTimeout(tlCloseTimer);
     tlCloseTimer = null;
-    tlPendingHit = null;
     tlPointerY = null;
+    tlPendingDate = null;
+    tlTargetY = null;
+    tlLensY = null;
+    if (tlLensRaf) { cancelAnimationFrame(tlLensRaf); tlLensRaf = 0; }
     tl.style.top = '';
     tl.style.height = tlBaseHeight + 'px';
     tlLabels.classList.remove('on', 'waiting');
     tlLabels.innerHTML = '';
     tlLabels.style.maxHeight = '';
+    tlLabels.style.top = '';
     tlLastDate = null;
     tlLastHit = null;
-    tlActiveDate = null;
-    tl.style.removeProperty('--zoom-max');
-    setActiveTick(null);
+    tlLastTickY = 0;
+    tlActiveMaxW = 0;
+    tlLabelFullH = 0;
+    tlLastLabelTop = NaN;
+    tlLastLabelMaxH = NaN;
+    document.documentElement.style.removeProperty('--tl-lane');
     for (const k of $$('.tk i', tl)) {
-      k.style.removeProperty('--s');
+      k.style.removeProperty('width');
       k.style.removeProperty('height');
       k.style.removeProperty('transform');
-      k.classList.remove('hot');
+      k.style.removeProperty('zIndex');
+      k.classList.remove('hot', 'active-tick');
     }
   }
 
@@ -1647,31 +1744,44 @@
     });
   }
 
-  var tlLastTickY = 0;
+  function tlHitAtY(y) {
+    const tk = tl.querySelector('.tk');
+    const r = tk.getBoundingClientRect();
+    const n = timelineDays.length;
+    if (!n) return null;
+    let ratio = (y - r.top) / Math.max(1, r.height);
+    ratio = Math.max(0, Math.min(1, ratio));
+    const idx = Math.round(ratio * (n - 1));
+    return { date: timelineDays[idx], idx, y: r.top + (n <= 1 ? 0 : (idx / (n - 1)) * r.height) };
+  }
+
   tl.addEventListener('mousemove', e => {
     const hit = timelineTick(e);
     if (!hit) return;
     tlLastHit = hit;
     tlPointerY = e.clientY;
-    const active = applyTlAttraction(e.clientY);
-    tlLastTickY = active ? active.y : hit.y;
+    tlTargetY = hit.y;
+    if (!tlExpanded) return;
+    startTlLens();
     if (!tlExpanding) {
-      tlPendingHit = hit;
-      clearTimeout(tlDateTimer);
-      tlDateTimer = setTimeout(() => {
-        if (tlPendingHit && tlExpanded) {
-          applyTlAttraction(tlPointerY);
-          showTlDate(tlPendingHit.date, tlLastTickY);
-        }
-      }, 90);
-      if (tlLastDate === hit.date && tlLabels.classList.contains('on')) {
-        positionTlLabels(tlLastTickY);
+      if (hit.date !== tlLastDate) {
+        clearTimeout(tlDateTimer);
+        tlDateTimer = setTimeout(() => {
+          if (tlExpanded && !tlExpanding && tlPendingDate) {
+            showTlDate(tlPendingDate, tlLastTickY || hit.y);
+          }
+        }, 45);
+        tlPendingDate = hit.date;
+      } else {
+        clearTimeout(tlDateTimer);
+        tlPendingDate = null;
+        if (tlLabels.classList.contains('on')) positionTlLabels(tlLastTickY || hit.y);
       }
     }
   });
   function cancelTlClose() { clearTimeout(tlCloseTimer); tlCloseTimer = null; }
-  function scheduleTlClose() { clearTimeout(tlCloseTimer); tlCloseTimer = setTimeout(closeTimeline, 70); }
-  tl.addEventListener('mouseenter', () => {
+  function scheduleTlClose() { clearTimeout(tlCloseTimer); tlCloseTimer = setTimeout(closeTimeline, 160); }
+  tl.addEventListener('mouseenter', e => {
     cancelTlClose();
     if (tlExpanded) return;
     tlExpanded = true;
@@ -1679,15 +1789,26 @@
     tl.style.top = TL_TOP + 'px';
     tl.style.height = tlExpandedHeight() + 'px';
     tlLabels.classList.add('waiting');
+    const hit = timelineTick(e);
+    tlPointerY = e.clientY;
+    if (hit) {
+      tlLastHit = hit;
+      tlTargetY = hit.y;
+      tlLensY = hit.y;
+    }
+    startTlLens();
     clearTimeout(tlExpandTimer);
     tlExpandTimer = setTimeout(() => {
       tlExpanding = false;
-      if (tlLastHit && tlPointerY != null) {
-        const active = applyTlAttraction(tlPointerY);
-        if (active) tlLastTickY = active.y;
-        showTlDate(tlLastHit.date, tlLastTickY);
+      if (tlPointerY == null) return;
+      const hitNow = tlHitAtY(tlPointerY);
+      if (hitNow) {
+        tlLastHit = hitNow;
+        tlTargetY = hitNow.y;
+        tlPendingDate = null;
+        showTlDate(hitNow.date, tlLastTickY || hitNow.y);
       }
-    }, 520);
+    }, 460);
   });
   tl.addEventListener('mouseleave', e => {
     clearTimeout(tlDateTimer);
@@ -1719,8 +1840,14 @@
     requestAnimationFrame(() => { scrollTick = false; updateTimelineCur(); });
   }, { passive: true });
   window.addEventListener('resize', () => {
-    if (tl && !tl.hidden) tlBaseHeight = Math.max(240, Math.min(400, window.innerHeight * 0.46));
-    tl.style.height = tlBaseHeight + 'px';
+    if (!tl || tl.hidden) return;
+    tlBaseHeight = Math.max(240, Math.min(400, window.innerHeight * 0.46));
+    if (tlExpanded) {
+      tl.style.top = TL_TOP + 'px';
+      tl.style.height = tlExpandedHeight() + 'px';
+    } else {
+      tl.style.height = tlBaseHeight + 'px';
+    }
   });
 
   /* ---------- dialoghi: about, impostazioni, chiusura fuori ---------- */
