@@ -931,6 +931,8 @@ def published_urls(data):
         urls.update(r["url"] for r in item["refs"] + item["fixes"])
         if item.get("poc", {}).get("available"):
             urls.add(item["poc"]["url"])
+        for repo in item.get("pocs", []):
+            urls.add(repo["url"])
     return urls
 
 def affected_product(cna):
@@ -1073,12 +1075,17 @@ def verify_items(items, cves, skip_poc):
                 if repo["url"] in valid and link_key(repo["url"]) not in seen:
                     candidates.setdefault(repo["url"], (cve, repo))
         if candidates:
-            cve, repo = min(candidates.values(), key=lambda pair: (-pair[1]["stars"], pair[1]["name"]))
+            ordered = sorted(candidates.values(), key=lambda pair: (-pair[1]["stars"], pair[1]["name"]))
+            cve, repo = ordered[0]
+            it["pocs"] = [{"url": r["url"], "repo": r["name"], "stars": r["stars"], "cve": c}
+                          for c, r in ordered]
             it["poc"] = {"available": True, "url": repo["url"], "repo": repo["name"],
-                         "stars": repo["stars"], "count": len(candidates), "cve": cve}
-            seen.add(link_key(repo["url"]))
+                         "stars": repo["stars"], "count": len(ordered), "cve": cve}
+            for _, r in ordered:
+                seen.add(link_key(r["url"]))
         elif ids and not skip_poc:
             it["poc"] = {"available": False}
+            it["pocs"] = []
         # Un link per CVE e tipo, dando precedenza ai riferimenti CNA rispetto alle refs generiche.
         fixes = {}
         for fix in it["fixes"]:

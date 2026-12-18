@@ -1,4 +1,4 @@
-name: Update 0dayNews and GeoNews data
+name: Update 0dayNews data
 
 on:
   schedule:
@@ -27,27 +27,19 @@ jobs:
           python3 -B -m unittest discover -s scripts -p 'test_*.py'
           node scripts/test_editorial.cjs
 
-      - name: Refresh GeoNews
-        id: geo
-        continue-on-error: true
-        run: python3 -B scripts/build_geo.py
-
       - name: Refresh 0dayNews
         id: cyber
-        continue-on-error: true
         run: python3 -B scripts/build_data.py
 
-      - name: Commit only successfully generated editions together
-        env:
-          GEO: ${{ steps.geo.outcome }}
-          CYBER: ${{ steps.cyber.outcome }}
+      - name: Commit data.js when changed
+        shell: bash
         run: |
-          if [ "$GEO" = success ]; then git add geo/index.json geo/news.json; fi
-          if [ "$CYBER" = success ]; then git add data.js; fi
-          if ! git diff --cached --quiet; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "Refresh news snapshots"
-            git push
+          if git diff --quiet -- data.js; then
+            echo "No changes"
+            exit 0
           fi
-          test "$GEO" = success && test "$CYBER" = success
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.js
+          git commit -m "Refresh news snapshot"
+          git push

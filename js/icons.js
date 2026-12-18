@@ -1,4 +1,4 @@
-// Locally drawn sprite shared by both editions.
+// Locally drawn sprite for 0dayNews.
 document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" aria-hidden="true" style="position:absolute">
   <symbol id="i-cerca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
   <symbol id="i-chiudi" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
