@@ -63,10 +63,16 @@ Su HTTP/GitHub Pages l'app controlla `data.js` ogni 60 secondi. / You can also o
   pagina controlla `data.js` ogni 60 secondi, aggiungendo le nuove notizie senza ricaricare. / GitHub Actions
   rebuilds `data.js` every 15 minutes and the page polls `data.js` every 60 seconds, adding new items
   without a page reload.
-- **Commenta su Macchina Zero**: ogni scheda ha il link «Commenta su MZ» / «Discuss on MZ» che apre
-  `https://macchinazero.com/submit` e copia titolo + URL della notizia negli appunti per il post sul forum
-  italiano. / **Discuss on Macchina Zero**: every card has a “Discuss on MZ” link that opens
-  `https://macchinazero.com/submit` and copies the news title + URL for a forum post.
+- **Commenta su Macchina Zero**: tasto pixel-art «Commenta su MZ» / «Discuss on MZ» (icona pixel da
+  antirez/macchinazero, licenza MIT) che apre `https://macchinazero.com/submit?sub=security` passando anche
+  `title` e `url` della notizia e li copia negli appunti. Il canale `/security` è prefillato nativamente;
+  il prefill di titolo/URL lato forum è proposto in [antirez/macchinazero#27](https://github.com/antirez/macchinazero/pull/27),
+  nel frattempo titolo e link restano negli appunti. /
+  **Discuss on Macchina Zero**: pixel-art “Discuss on MZ” button (pixel icon from antirez/macchinazero, MIT)
+  that opens `https://macchinazero.com/submit?sub=security` passing `title` and `url` too and copies them to
+  the clipboard. The `/security` channel is prefilled natively; server-side title/URL prefill is proposed in
+  [antirez/macchinazero#27](https://github.com/antirez/macchinazero/pull/27); until then title and link stay
+  in the clipboard.
 - **Note dell'osservatore** espandibili, **preferiti** con cuore, **timeline** laterale cliccabile,
   **novità dall'ultima visita**, **segna tutte come viste**, filtri condivisibili via URL.
 - **Tema chiaro/scuro**, nuova scheda esterna on/off, filtri ricordati, «I miei filtri», PWA minima, icona

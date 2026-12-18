@@ -522,11 +522,21 @@ body.sheet { overflow: hidden; }
 #lingua:hover { border-color: var(--border-hi); }
 @media (max-width: 860px) { .langbtn { min-width: 44px; width: 44px; padding: 0; } }
 
-/* Macchina Zero */
-.mz-link { display: inline-flex; align-items: center; margin-left: 8px; color: var(--link); font-size: 12.5px; white-space: nowrap; }
-.mz-link .ic { width: 11px; height: 11px; margin: 0 3px 0 0; stroke-width: 1.9; vertical-align: -1px; }
-.mz-link:hover { text-decoration: underline; text-underline-offset: 2px; }
+/* Macchina Zero: pixel-art button */
+.mz-link { display: inline-flex; align-items: center; gap: 5px; margin-left: 10px; padding: 3px 8px 3px 4px;
+           color: var(--title); background: color-mix(in srgb, var(--nota) 14%, var(--input));
+           border: 1px solid var(--nota); border-radius: 0;
+           box-shadow: 2px 2px 0 0 color-mix(in srgb, var(--nota) 55%, transparent);
+           font: 600 11px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+           letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; text-decoration: none;
+           image-rendering: pixelated; transition: transform .08s, box-shadow .08s, background .12s; }
+.mz-link .mz-pixel { width: 16px; height: 16px; display: block; flex: none; image-rendering: pixelated; }
+.mz-link:hover { text-decoration: none; background: color-mix(in srgb, var(--nota) 24%, var(--input));
+                 transform: translate(-1px, -1px); box-shadow: 3px 3px 0 0 color-mix(in srgb, var(--nota) 55%, transparent); }
+.mz-link:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 0 color-mix(in srgb, var(--nota) 55%, transparent); }
+:root[data-theme=light] .mz-link { color: var(--title); background: color-mix(in srgb, var(--nota) 12%, var(--input)); }
 @media (max-width: 860px) { .mz-link { margin-left: 6px; } }
+@media (prefers-reduced-motion: reduce) { .mz-link { transition: none; } }
 
 /* Vendor marks, live indicator */
 .it h3 .src, .filo .fi h4 .src { margin-right: 6px; }
