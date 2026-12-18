@@ -127,7 +127,7 @@
 <p>Titoli, URL e date arrivano dai feed pubblici originali; sintesi, note editoriali, classificazioni, severity e PoC sono curate o calcolate. Preferiti, letti, filtri e impostazioni restano solo nel tuo browser: nessun dato lascia la pagina. Le fonti sono linkate articolo per articolo; i contenuti appartengono ai rispettivi autori.</p>`,
       'about.changelogHtml': `<div class="cl"><h3><time datetime="2026-12-17">17 dicembre 2026</time></h3><ul>
 <li><span class="pill nuovo">Nuovo</span><span><b>Prompt fix per vulnerabilità</b>: sulle notizie con CVE compare «Prompt fix» / «Fix prompt», che copia un prompt pronto per LLM e agenti di coding con CVE, severità, CVSS, fonte, PoC e passi di remediation e verifica.</span></li>
-<li><span class="pill nuovo">Nuovo</span><span><b>Timeline per severità CVE</b>: trattini colorati in base alla severità massima del giorno (critica, alta, media, bassa), passando sulla barra questa si estende in verticale per tutta la pagina, le linee vengono attirate dal cursore e la tacca attiva si allunga quanto la CVE più lunga; le CVE del giorno compaiono impilate sopra la tacca, cliccabili, senza nascondere il testo; i giorni vuoti animano le linee senza etichette; legenda accanto alla timeline.</span></li>
+<li><span class="pill nuovo">Nuovo</span><span><b>Timeline per severità CVE</b>: trattini colorati in base alla severità massima del giorno (critica, alta, media, bassa), passando sulla barra questa si estende in verticale per tutta la pagina, le linee vengono attirate dal cursore con una curva verticale e si ingrandiscono; la tacca attiva si allunga quanto la CVE più lunga e le CVE compaiono impilate sopra di essa, cliccabili, senza nascondere il testo; i giorni vuoti animano le linee senza etichette; legenda accanto alla timeline.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Loghi delle fonti</b> accanto al titolo, presi dalle favicon ufficiali dei siti (dove disponibili) con fallback al monogramma.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Simboli di vendor e prodotto</b> accanto al titolo (Microsoft, Cisco, Fortinet, Oracle, VMware, SAP, PHP, Google, Apple, ecc.) con icone Simple Icons e iniziali colorate per i marchi senza logo.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Sito live</b>: GitHub Actions aggiorna i feed ogni 15 minuti e la pagina controlla gli aggiornamenti ogni 60 secondi, aggiungendo le nuove notizie senza ricaricare.</span></li>
@@ -239,7 +239,7 @@
 <p>Titles, URLs and dates come from the original public feeds; summaries, editorial notes, classifications, severities and PoCs are curated or computed. Favourites, read items, filters and settings stay only in your browser: no data leaves the page. Sources are linked article by article; content belongs to its respective authors.</p>`,
       'about.changelogHtml': `<div class="cl"><h3><time datetime="2026-12-17">17 December 2026</time></h3><ul>
 <li><span class="pill nuovo">New</span><span><b>Vulnerability fix prompt</b>: CVE items now show “Fix prompt”, which copies a ready prompt for LLMs and coding agents with CVE, severity, CVSS, source, PoC and remediation/verification steps.</span></li>
-<li><span class="pill nuovo">New</span><span><b>CVE severity timeline</b>: ticks coloured by the day's highest severity (critical, high, medium, low), hovering extends the bar vertically across the whole page, lines are attracted to the cursor and the active tick grows as wide as the longest CVE; that day's CVEs stack above the tick and are clickable; empty days animate without labels; legend next to the timeline.</span></li>
+<li><span class="pill nuovo">New</span><span><b>CVE severity timeline</b>: ticks coloured by the day's highest severity (critical, high, medium, low), hovering extends the bar vertically across the whole page; lines are pulled toward the cursor along a sharp vertical curve and grow; the active tick reaches the longest CVE width and that day's CVEs stack above it, clickable; empty days animate without labels; legend next to the timeline.</span></li>
 <li><span class="pill nuovo">New</span><span><b>Source logos</b> next to the title, taken from the official site favicons where available, with monogram fallback.</span></li>
 <li><span class="pill nuovo">New</span><span><b>Vendor and product symbols</b> next to the title (Microsoft, Cisco, Fortinet, Oracle, VMware, SAP, PHP, Google, Apple, etc.) using Simple Icons and coloured initials for brands without an icon.</span></li>
 <li><span class="pill nuovo">New</span><span><b>Live site</b>: GitHub Actions refreshes feeds every 15 minutes and the page checks for updates every 60 seconds, adding new items without a reload.</span></li>
@@ -1461,7 +1461,6 @@
   /* ---------- timeline eventi ---------- */
   const tl = $('#tl');
   const tlLabels = $('#tllabels');
-  const tlLift = tl.querySelector('.tl-lift');
   let tlLastDate = null;
   let tlExpanded = false;
   let tlExpanding = false;
@@ -1481,31 +1480,25 @@
     return r.top + (n <= 1 ? 0 : (idx / (n - 1)) * r.height);
   }
 
-  function applyTlLift(y) {
-    if (y == null) return;
-    const tlRect = tl.getBoundingClientRect();
-    tlLift.style.top = Math.max(0, Math.min(tlRect.height, y - tlRect.top)) + 'px';
-  }
-
   function applyTlAttraction(y) {
     const ticks = $$('.tk i', tl);
     if (!ticks.length || y == null) return null;
     let active = null;
     for (let j = 0; j < ticks.length; j++) {
       const baseY = tlTickBaseY(j);
-      const dy = y - baseY;
-      const prox = Math.exp(-Math.abs(dy) / 85);
-      const pull = Math.sign(dy) * Math.min(11, Math.abs(dy) * 0.35) * prox;
-      const widthScale = 1 + 1.5 * Math.max(0, 1 - Math.abs(dy) / 60);
-      ticks[j].style.setProperty('--s', widthScale.toFixed(2));
-      ticks[j].style.transform = `translateY(${(pull - 0.5).toFixed(2)}px)`;
+      const d = baseY - y;
+      const ad = Math.abs(d);
+      const pull = -d * 0.42 * Math.exp(-Math.pow(ad / 95, 2));
+      const scale = 1 + 4.4 * Math.exp(-Math.pow(ad / 52, 2));
+      const thick = Math.max(1, 1 + 1.6 * Math.exp(-Math.pow(ad / 55, 2)));
       const idx = +ticks[j].dataset.i || j;
-      let isHot = false;
-      if (tlLastHit && idx === tlLastHit.idx) isHot = true;
+      const isHot = !!(tlLastHit && idx === tlLastHit.idx);
+      ticks[j].style.setProperty('--s', scale.toFixed(2));
+      ticks[j].style.height = (isHot ? Math.max(2.4, thick) : thick).toFixed(2) + 'px';
+      ticks[j].style.transform = `translateY(calc(-50% + ${pull.toFixed(2)}px))`;
       ticks[j].classList.toggle('hot', isHot);
       if (isHot) active = { el: ticks[j], y: baseY + pull };
     }
-    applyTlLift(y);
     return active;
   }
 
@@ -1557,8 +1550,10 @@
       tlLabels.classList.toggle('on', hasCves);
       if (hasCves) {
         const maxW = Math.max(...[...tlLabels.children].map(e => e.offsetWidth)) + 4;
-        setActiveTick(tlLastHit ? $(`#tl .tk i[data-date="${date}"]`) : null, maxW);
+        tl.style.setProperty('--zoom-max', maxW + 'px');
+        setActiveTick($(`#tl .tk i[data-date="${date}"]`), maxW);
       } else {
+        tl.style.removeProperty('--zoom-max');
         setActiveTick(null);
       }
       tlLabels.style.maxHeight = '';
@@ -1583,13 +1578,14 @@
     tlLastDate = null;
     tlLastHit = null;
     tlActiveDate = null;
+    tl.style.removeProperty('--zoom-max');
     setActiveTick(null);
     for (const k of $$('.tk i', tl)) {
       k.style.removeProperty('--s');
+      k.style.removeProperty('height');
       k.style.removeProperty('transform');
       k.classList.remove('hot');
     }
-    tlLift.style.top = '50%';
   }
 
   function jumpToItem(id) {
