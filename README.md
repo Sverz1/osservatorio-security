@@ -55,6 +55,7 @@ Su HTTP/GitHub Pages l'app controlla `data.js` ogni 60 secondi. / You can also o
   PoC-in-GitHub; `senza PoC` indica che non ne è stata trovata una. Filtro «Solo con PoC» (18 nello snapshot). /
   **Public PoC**: for CVE items the `PoC ×N` badge links to a repository found on PoC-in-GitHub; `no PoC`
   means none was found. “PoC only” filter (18 in the snapshot).
+- **Loghi delle fonti**: favicon ufficiali dei siti delle fonti (dove disponibili) accanto al titolo, con fallback al monogramma per CERT-AGID e Securelist. / **Source logos**: official site favicons where available, monogram fallback for CERT-AGID and Securelist.
 - **Simboli vendor/prodotto**: accanto al titolo compaiono logo o iniziali colorate di Microsoft, Cisco,
   Fortinet, Oracle, VMware, SAP, PHP, Google, Apple, Booking.com e altri (icone Simple Icons CC0 + fallback). /
   **Vendor/product symbols**: logos or coloured initials next to the title for major vendors and products
@@ -83,7 +84,7 @@ styles.css            dark/cream theme + responsive layout
 app.js                filtering, search, timeline, favourites, i18n IT/EN, URL, localStorage, dialogs
 data.js               generated snapshot: 209 news, 34 sources, 16 stories, 30 discarded, 22 hot, 18 PoC
 manifest.webmanifest  PWA
-assets/               SVG and PNG icons
+assets/               SVG and PNG icons + assets/sources/ (source favicons, trademarks of their owners)
 scripts/build_data.py RSS/Atom feeds + CISA KEV + PoC-in-GitHub + vendor detection -> data.js
 scripts/serve.py      local static server
 .github/workflows/update-data.yml   cron ogni 15 minuti: rigenera e committa data.js

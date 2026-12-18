@@ -564,3 +564,8 @@ body.sheet { overflow: hidden; }
 /* rifiniture dialoghi */
 .impo .opt select { margin-left: 4px; }
 .about-close-space { height: 2px; }
+
+/* Loghi delle fonti */
+.src .src-logo { width: 16px; height: 16px; display: block; object-fit: contain; margin: 0; border-radius: 3px; flex: none; }
+.prev .src .src-logo { width: 14px; height: 14px; }
+.filo .fi .src .src-logo { width: 16px; height: 16px; }

@@ -39,6 +39,7 @@
     };
   }
   rebuildIndices(DATA);
+  const SOURCE_ICONS = new Set(["agendadigitale", "bleeping_gnews", "cisa", "cisanews", "cloudflareblog", "cyberscoop", "darkreading", "githubsecurity", "hackernews", "hackread", "helpnet", "infosecuritymag", "kev", "krebsonsecurity", "malwarebytes", "microsoft_security", "portswiggerresearch", "projectzero", "rapid7", "record", "sansisc", "securityaffairs", "securityweek_gnews", "sentinellabs", "talos", "thecyberexpress", "theregister", "thn", "trailofbits", "unit42", "welivesecurity", "wired"]);
   const VENDOR_ICONS = new Set(["cisco", "fortinet", "vmware", "sap", "php", "drupal", "nodejs", "redis", "google", "apple", "1password", "booking", "citrix", "f5", "wordpress", "linux", "gitlab", "github", "cloudflare", "trendmicro", "vercel", "mozilla", "apache", "onlyoffice", "juniper", "paloalto"]);
   const PAGE = 24;
 
@@ -118,6 +119,7 @@
 <p>Usa la ricerca (<kbd>/</kbd>), i filtri per categoria, genere, fonte e periodo, la timeline a destra (i trattini si allargano avvicinando il mouse) per muoverti fra i giorni, il cuore per i preferiti e le impostazioni per tema e lingua. Il sito è <b>live</b>: GitHub Actions aggiorna i feed ogni 15 minuti e la pagina controlla <code>data.js</code> ogni 60 secondi, aggiungendo le nuove notizie senza ricaricare.</p>
 <p>Preferiti, letti, filtri e impostazioni restano solo nel tuo browser: nessun dato lascia la pagina. Le fonti sono linkate articolo per articolo; i contenuti appartengono ai rispettivi autori.</p>`,
       'about.changelogHtml': `<div class="cl"><h3><time datetime="2026-12-17">17 dicembre 2026</time></h3><ul>
+<li><span class="pill nuovo">Nuovo</span><span><b>Loghi delle fonti</b> accanto al titolo, presi dalle favicon ufficiali dei siti (dove disponibili) con fallback al monogramma.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Simboli di vendor e prodotto</b> accanto al titolo (Microsoft, Cisco, Fortinet, Oracle, VMware, SAP, PHP, Google, Apple, ecc.) con icone Simple Icons e iniziali colorate per i marchi senza logo.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Sito live</b>: GitHub Actions aggiorna i feed ogni 15 minuti e la pagina controlla gli aggiornamenti ogni 60 secondi, aggiungendo le nuove notizie senza ricaricare.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Versione inglese completa</b>: interfaccia, filtri, dialoghi, sintesi curate e documentazione sono ora bilingui (IT/EN). Cambia lingua dal pulsante in alto o dalle impostazioni.</span></li>
@@ -222,6 +224,7 @@
 <p>Use search (<kbd>/</kbd>), filters by category, genre, source and period, the timeline on the right (ticks expand as the mouse approaches) to move across days, the heart for favourites and settings for theme and language. The site is <b>live</b>: GitHub Actions refreshes feeds every 15 minutes and the page checks <code>data.js</code> every 60 seconds, adding new items without a reload.</p>
 <p>Favourites, read items, filters and settings stay only in your browser: no data leaves the page. Sources are linked article by article; content belongs to its respective authors.</p>`,
       'about.changelogHtml': `<div class="cl"><h3><time datetime="2026-12-17">17 December 2026</time></h3><ul>
+<li><span class="pill nuovo">New</span><span><b>Source logos</b> next to the title, taken from the official site favicons where available, with monogram fallback.</span></li>
 <li><span class="pill nuovo">New</span><span><b>Vendor and product symbols</b> next to the title (Microsoft, Cisco, Fortinet, Oracle, VMware, SAP, PHP, Google, Apple, etc.) using Simple Icons and coloured initials for brands without an icon.</span></li>
 <li><span class="pill nuovo">New</span><span><b>Live site</b>: GitHub Actions refreshes feeds every 15 minutes and the page checks for updates every 60 seconds, adding new items without a reload.</span></li>
 <li><span class="pill nuovo">New</span><span><b>Full English version</b>: interface, filters, dialogs, curated summaries and documentation are now bilingual (IT/EN). Switch language from the top button or settings.</span></li>
@@ -563,6 +566,9 @@
   function srcSpan(sourceId, genreId) {
     const s = SOURCES.get(sourceId);
     const title = `${genreId ? genreLabel(genreId) + ' · ' : ''}${s ? s.name : sourceId}`;
+    if (SOURCE_ICONS.has(sourceId)) {
+      return `<span class="src" title="${esc(title)}"><img class="src-logo" src="assets/sources/${esc(sourceId)}.png" alt="" width="16" height="16"></span>`;
+    }
     return `<span class="src" title="${esc(title)}"><span class="logo-mono">${esc(s ? s.badge : '?')}</span></span>`;
   }
   function vendorSpan(it) {
