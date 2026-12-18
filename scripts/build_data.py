@@ -757,6 +757,125 @@ def fmt_it_date(dt):
     mesi = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"]
     return f"{dt.day} {mesi[dt.month-1]}"
 
+# --- Severity CVE (CVE Services API + fallback euristico) -------------------
+
+SEV_RANK = {"critical": 4, "high": 3, "medium": 2, "low": 1, "unknown": 0}
+
+def severity_from_score(score, label=""):
+    label = (label or "").lower()
+    if "critical" in label:
+        return "critical"
+    if "high" in label or "important" in label:
+        return "high"
+    if "medium" in label or "moderate" in label:
+        return "medium"
+    if "low" in label:
+        return "low"
+    try:
+        score = float(score)
+    except Exception:
+        return "unknown"
+    if score >= 9.0:
+        return "critical"
+    if score >= 7.0:
+        return "high"
+    if score >= 4.0:
+        return "medium"
+    if score > 0:
+        return "low"
+    return "unknown"
+
+def extract_cvss(metrics):
+    best_score, best_sev = None, ""
+    for m in metrics or []:
+        if not isinstance(m, dict):
+            continue
+        for key in ("cvssV4_0", "cvssV3_1", "cvssV3_0", "cvssV2_0"):
+            cv = m.get(key)
+            if isinstance(cv, dict):
+                score = cv.get("baseScore")
+                sev = cv.get("baseSeverity") or ""
+                if score is not None:
+                    try:
+                        sf = float(score)
+                    except Exception:
+                        continue
+                    if best_score is None or sf > best_score:
+                        best_score, best_sev = sf, sev
+        other = m.get("other")
+        if isinstance(other, dict):
+            c = other.get("content")
+            if isinstance(c, dict):
+                v = str(c.get("value") or "")
+                if v.lower() in ("critical", "high", "important", "medium", "moderate", "low"):
+                    if best_sev == "":
+                        best_sev = v
+    return best_score, (severity_from_score(best_score, best_sev) if best_score is not None or best_sev else "unknown")
+
+def heuristic_severity(text):
+    t = (text or "").lower()
+    if re.search(r"cvss\s*(?:10(?:\.0)?|9\.\d)|max[- ]severity|maximum[- ]severity|\bcritical\b|9\.\d\s*out of 10", t):
+        return "critical"
+    if re.search(r"\bhigh[- ]severity\b|\bhigh\b|remote code|\brce\b|authentication bypass|privilege escalation|actively exploited|zero[- ]day", t):
+        return "high"
+    if re.search(r"\bmedium\b|\bxss\b|\bcsrf\b|denial of service|\bdos\b", t):
+        return "medium"
+    if re.search(r"\blow[- ]severity\b", t):
+        return "low"
+    return "unknown"
+
+def fetch_cve_severity(cves):
+    result = {}
+    def one(cve):
+        url = "https://cveawg.mitre.org/api/cve/" + urllib.parse.quote(cve)
+        try:
+            raw = fetch(url, timeout=10)
+            d = json.loads(raw)
+            cont = d.get("containers") or {}
+            metrics = []
+            cna = cont.get("cna") or {}
+            metrics.extend(cna.get("metrics") or [])
+            for adp in cont.get("adp") or []:
+                if isinstance(adp, dict):
+                    metrics.extend(adp.get("metrics") or [])
+            score, sev = extract_cvss(metrics)
+            if score is not None:
+                return cve, {"score": round(score, 1), "severity": sev}
+            if sev != "unknown":
+                return cve, {"score": None, "severity": sev}
+        except Exception:
+            pass
+        return cve, None
+    if not cves:
+        return result
+    with ThreadPoolExecutor(8) as ex:
+        for cve, info in ex.map(one, cves):
+            if info is not None:
+                result[cve] = info
+    return result
+
+def enrich_severity(items):
+    cve_ids = sorted({c for it in items for c in (it.get("cve") or [])})
+    fetched = fetch_cve_severity(cve_ids)
+    cve_map = {}
+    for it in items:
+        its = it.get("cve") or []
+        if not its:
+            continue
+        info_by_cve = []
+        fallback = heuristic_severity(it.get("title", "") + " " + it.get("desc", ""))
+        for cve in its:
+            info = fetched.get(cve)
+            if info is None:
+                info = {"score": None, "severity": fallback}
+            cve_map[cve] = info
+            info_by_cve.append(info)
+        best = max(info_by_cve, key=lambda x: SEV_RANK.get(x.get("severity", "unknown"), 0))
+        it["severity"] = best.get("severity", "unknown")
+        if best.get("score") is not None:
+            it["cvss"] = best["score"]
+    return cve_map
+
 # --- PoC pubbliche (PoC-in-GitHub) -----------------------------------------
 
 POC_API = "https://poc-in-github.motikan2010.net/api/v1/?cve_id="
@@ -1184,6 +1303,13 @@ def build(cache_dir=None, skip_poc=False):
         except Exception as e:
             print("  ! PoC:", e, file=sys.stderr)
 
+    # severity CVE per la timeline e i badge
+    cve_map = {}
+    try:
+        cve_map = enrich_severity(items_out)
+    except Exception as e:
+        print("  ! Severity:", e, file=sys.stderr)
+
     # categorie, generi, fonti
     used_cats = {it["cat"] for it in items_out}
     used_genres = {it["genre"] for it in items_out}
@@ -1200,11 +1326,12 @@ def build(cache_dir=None, skip_poc=False):
         "generatedAt": NOW.isoformat().replace("+00:00", "Z"),
         "generatedLabel": f"{NOW.day} {MESI_BREVE[NOW.month - 1]}, {NOW:%H:%M}",
         "newest": max(it["added"] for it in items_out),
-        "changelogVersion": "2026-12-17/6",
+        "changelogVersion": "2026-12-17/7",
         "categories": [{"id": c[0], "label": c[1], "icon": c[2]} for c in CATS if c[0] in used_cats],
         "genres": [{"id": g[0], "label": g[1], "icon": g[2]} for g in GENRES if g[0] in used_genres],
         "sources": sources_meta,
         "stories": stories,
+        "cves": cve_map,
         "items": items_out,
     }
     data = strip_dashes_deep(data)
@@ -1233,7 +1360,8 @@ def main():
     print("scartate:", sum(1 for i in items if i["scartata"]), "| hot:", sum(1 for i in items if i["hot"]),
           "| breaking:", sum(1 for i in items if i.get("breaking")),
           "| poc:", sum(1 for i in items if (i.get("poc") or {}).get("available")),
-          "| cve con poc:", sum(1 for i in items if i.get("poc") and "cve" in (i.get("poc") or {})))
+          "| cve con poc:", sum(1 for i in items if i.get("poc") and "cve" in (i.get("poc") or {})),
+          "| severity:", {k: sum(1 for i in items if i.get("severity") == k) for k in ("critical", "high", "medium", "low", "unknown") if any(i.get("severity") == k for i in items)})
 
 if __name__ == "__main__":
     main()

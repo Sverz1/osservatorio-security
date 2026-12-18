@@ -76,6 +76,8 @@
       'live.label': 'Live', 'live.title': 'Aggiornamento automatico attivo (controlla ogni 60 secondi)',
       'live.updatedOne': 'Aggiornato: 1 nuova notizia', 'live.updatedMany': 'Aggiornato: {n} nuove notizie',
       'poc.noneLabel': 'senza PoC',
+      'sev.critical': 'Critica', 'sev.high': 'Alta', 'sev.medium': 'Media', 'sev.low': 'Bassa', 'sev.unknown': 'Non nota',
+      'sev.short.critical': 'Crit', 'sev.short.high': 'Alta', 'sev.short.medium': 'Media', 'sev.short.low': 'Bassa',
       'common.newsOne': '1 notizia', 'common.newsMany': '{n} notizie',
       'count.searchOne': '1 notizia per “{q}”', 'count.searchMany': '{n} notizie per “{q}”',
       'legend.news': 'notizie, di cui', 'legend.selected': 'selezionate e', 'legend.mustread': 'da non perdere',
@@ -116,9 +118,10 @@
 <p><b>Clonato da Osservatorio AI di Enkk</b> (<a href="https://enkk.me/aio/" target="_blank" rel="noopener">enkk.me/aio</a>) perché era semplice da ricostruire e molto utile per la comunità security. Progetto indipendente, non affiliato a Enkk: codice, contenuti e dati sono originali.</p>
 <p>Le notizie arrivano in automatico da testate, istituzioni (CISA, CERT-AGID), laboratori di ricerca e threat intelligence. Una selezione editoriale tiene quelle utili, scarta quelle a basso segnale («Mostra scartate») e marca con una barretta arancione le poche <b class="piccante">Da non perdere</b>; le <b>Breaking</b> in cima sono i casi più urgenti del momento.</p>
 <p>Ogni scheda indica la <b>fonte</b>, i riferimenti e il <b>logo di vendor o prodotto</b>; per le notizie con CVE controlliamo se esiste una <b>PoC pubblica</b> (via PoC-in-GitHub): il badge <b>PoC</b> porta al repository, «senza PoC» indica che non ne è stata trovata una. Le notizie correlate sono raggruppate in «La vicenda», le <b>note dell'osservatore</b> aggiungono contesto e il tasto pixel-art <b>Commenta su MZ</b> apre Macchina Zero nel canale <b>/cybersecurity</b> copiando titolo e link.</p>
-<p>Usa la ricerca (<kbd>/</kbd>), i filtri per categoria, genere, fonte e periodo, la timeline a destra (i trattini si allargano avvicinando il mouse) per muoverti fra i giorni, il cuore per i preferiti e le impostazioni per tema e lingua. Il sito è <b>live</b>: GitHub Actions aggiorna i feed ogni 15 minuti e la pagina controlla <code>data.js</code> ogni 60 secondi, aggiungendo le nuove notizie senza ricaricare.</p>
+<p>Usa la ricerca (<kbd>/</kbd>), i filtri per categoria, genere, fonte e periodo, la timeline a destra (i trattini si colorano per severità CVE e si allargano avvicinando il mouse) per muoverti fra i giorni, il cuore per i preferiti e le impostazioni per tema e lingua. Il sito è <b>live</b>: GitHub Actions aggiorna i feed ogni 15 minuti e la pagina controlla <code>data.js</code> ogni 60 secondi, aggiungendo le nuove notizie senza ricaricare.</p>
 <p>Preferiti, letti, filtri e impostazioni restano solo nel tuo browser: nessun dato lascia la pagina. Le fonti sono linkate articolo per articolo; i contenuti appartengono ai rispettivi autori.</p>`,
       'about.changelogHtml': `<div class="cl"><h3><time datetime="2026-12-17">17 dicembre 2026</time></h3><ul>
+<li><span class="pill nuovo">Nuovo</span><span><b>Timeline per severità CVE</b>: trattini colorati in base alla severità massima del giorno (critica, alta, media, bassa), tooltip con le CVE colorate e relativo punteggio CVSS; legenda accanto alla timeline.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Loghi delle fonti</b> accanto al titolo, presi dalle favicon ufficiali dei siti (dove disponibili) con fallback al monogramma.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Simboli di vendor e prodotto</b> accanto al titolo (Microsoft, Cisco, Fortinet, Oracle, VMware, SAP, PHP, Google, Apple, ecc.) con icone Simple Icons e iniziali colorate per i marchi senza logo.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Sito live</b>: GitHub Actions aggiorna i feed ogni 15 minuti e la pagina controlla gli aggiornamenti ogni 60 secondi, aggiungendo le nuove notizie senza ricaricare.</span></li>
@@ -181,6 +184,8 @@
       'live.label': 'Live', 'live.title': 'Auto-update on (checks every 60 seconds)',
       'live.updatedOne': 'Updated: 1 new news item', 'live.updatedMany': 'Updated: {n} new news items',
       'poc.noneLabel': 'no PoC',
+      'sev.critical': 'Critical', 'sev.high': 'High', 'sev.medium': 'Medium', 'sev.low': 'Low', 'sev.unknown': 'Unknown',
+      'sev.short.critical': 'Crit', 'sev.short.high': 'High', 'sev.short.medium': 'Med', 'sev.short.low': 'Low',
       'common.newsOne': '1 news item', 'common.newsMany': '{n} news items',
       'count.searchOne': '1 news item for “{q}”', 'count.searchMany': '{n} news items for “{q}”',
       'legend.news': 'news items, of which', 'legend.selected': 'selected and', 'legend.mustread': 'must-read',
@@ -221,9 +226,10 @@
 <p><b>Cloned from Enkk's Osservatorio AI</b> (<a href="https://enkk.me/aio/" target="_blank" rel="noopener">enkk.me/aio</a>) because it was simple to rebuild and very useful for the security community. Independent project, not affiliated with Enkk: code, content and data are original.</p>
 <p>News items arrive automatically from media outlets, institutions (CISA, CERT-AGID), research labs and threat intelligence. An editorial selection keeps what is useful, discards low-signal items (“Show discarded”) and marks the few <b class="piccante">Must-read</b> items with an orange bar; <b>Breaking</b> at the top covers the most urgent cases of the moment.</p>
 <p>Every card shows the <b>source</b>, references and the <b>vendor or product logo</b>; for items with a CVE we check whether a <b>public PoC</b> exists (via PoC-in-GitHub): the <b>PoC</b> badge links to the repository, “no PoC” means none was found. Related items are grouped in “The story”, <b>observer notes</b> add context and the pixel-art <b>Discuss on MZ</b> button opens Macchina Zero in the <b>/cybersecurity</b> channel and copies the title and link.</p>
-<p>Use search (<kbd>/</kbd>), filters by category, genre, source and period, the timeline on the right (ticks expand as the mouse approaches) to move across days, the heart for favourites and settings for theme and language. The site is <b>live</b>: GitHub Actions refreshes feeds every 15 minutes and the page checks <code>data.js</code> every 60 seconds, adding new items without a reload.</p>
+<p>Use search (<kbd>/</kbd>), filters by category, genre, source and period, the timeline on the right (ticks are coloured by CVE severity and expand as the mouse approaches) to move across days, the heart for favourites and settings for theme and language. The site is <b>live</b>: GitHub Actions refreshes feeds every 15 minutes and the page checks <code>data.js</code> every 60 seconds, adding new items without a reload.</p>
 <p>Favourites, read items, filters and settings stay only in your browser: no data leaves the page. Sources are linked article by article; content belongs to its respective authors.</p>`,
       'about.changelogHtml': `<div class="cl"><h3><time datetime="2026-12-17">17 December 2026</time></h3><ul>
+<li><span class="pill nuovo">New</span><span><b>CVE severity timeline</b>: ticks coloured by the day's highest severity (critical, high, medium, low), tooltip with colour-coded CVEs and CVSS scores; legend next to the timeline.</span></li>
 <li><span class="pill nuovo">New</span><span><b>Source logos</b> next to the title, taken from the official site favicons where available, with monogram fallback.</span></li>
 <li><span class="pill nuovo">New</span><span><b>Vendor and product symbols</b> next to the title (Microsoft, Cisco, Fortinet, Oracle, VMware, SAP, PHP, Google, Apple, etc.) using Simple Icons and coloured initials for brands without an icon.</span></li>
 <li><span class="pill nuovo">New</span><span><b>Live site</b>: GitHub Actions refreshes feeds every 15 minutes and the page checks for updates every 60 seconds, adding new items without a reload.</span></li>
@@ -741,17 +747,25 @@
 
   /* ---------- timeline ---------- */
   let timelineDays = [];
+  let timelineData = new Map();
+  const SEV_RANK = { critical: 4, high: 3, medium: 2, low: 1, unknown: 0 };
+  const sevRank = s => SEV_RANK[s] ?? 0;
   function renderTimeline(listItems) {
     const tl = $('#tl');
     const tk = tl.querySelector('.tk');
     const counts = new Map();
-    const hots = new Set();
+    const dayCves = new Map();
     for (const it of listItems) {
       counts.set(it.date, (counts.get(it.date) || 0) + 1);
-      if (it.hot) hots.add(it.date);
+      for (const cve of (it.cve || [])) {
+        const info = (DATA.cves && DATA.cves[cve]) || {};
+        const sev = info.severity || it.severity || 'unknown';
+        if (!dayCves.has(it.date)) dayCves.set(it.date, new Map());
+        dayCves.get(it.date).set(cve, { severity: sev, score: info.score != null ? info.score : null });
+      }
     }
     const dates = [...counts.keys()].sort();
-    if (dates.length < 2) { tl.hidden = true; timelineDays = []; return; }
+    if (dates.length < 2) { tl.hidden = true; timelineDays = []; timelineData = new Map(); return; }
     const allDays = [];
     const d = dateObj(dates[0]);
     const end = dateObj(dates[dates.length - 1]);
@@ -762,19 +776,26 @@
     allDays.reverse();
     timelineDays = allDays;
     const n = allDays.length;
+    timelineData = new Map();
     tk.innerHTML = allDays.map((date, i) => {
       const dt = dateObj(date);
       const count = counts.get(date) || 0;
+      const cves = dayCves.get(date) || new Map();
+      let topSev = '';
+      for (const info of cves.values()) {
+        if (!topSev || sevRank(info.severity) > sevRank(topSev)) topSev = info.severity;
+      }
+      timelineData.set(date, { count, cves });
       const dow = dt.getUTCDay(), day = dt.getUTCDate(), month = dt.getUTCMonth() + 1;
       const cls = [];
       if (i === 0 || (month === 1 && day === 1)) cls.push('y');
       else if (day === 1) cls.push('m');
       else if (dow === 1) cls.push('w');
       if (count === 0) cls.push('zero');
-      if (hots.has(date)) cls.push('has-hot');
+      if (topSev) cls.push('sev-' + topSev);
       const top = n <= 1 ? 0 : (i / (n - 1)) * 100;
       const yAttr = cls.includes('y') ? ` data-y="${dt.getUTCFullYear()}"` : '';
-      return `<i class="${cls.join(' ')}" style="top:${top}%" data-date="${date}" data-count="${count}"${yAttr}></i>`;
+      return `<i class="${cls.join(' ')}" style="top:${top}%" data-date="${date}" data-count="${count}"${topSev ? ` data-sev="${topSev}"` : ''}${yAttr}></i>`;
     }).join('');
     tl.style.height = Math.max(240, Math.min(520, window.innerHeight * 0.52)) + 'px';
     tl.hidden = false;
@@ -1377,9 +1398,20 @@
       ticks[j].style.setProperty('--s', scale.toFixed(2));
       ticks[j].classList.toggle('hot', j === hit.idx);
     }
-    const count = (window.__listItems || []).filter(it => it.date === hit.date).length;
+    const rec = timelineData.get(hit.date) || { count: 0, cves: new Map() };
     const label = new Intl.DateTimeFormat(locale(), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(dateObj(hit.date));
-    tlTip.innerHTML = `${esc(label)}<small>${esc(t(count === 1 ? 'common.newsOne' : 'common.newsMany', { n: count }))}</small>`;
+    let html = `<span class="tt-top"><span>${esc(label)}</span><small>${esc(t(rec.count === 1 ? 'common.newsOne' : 'common.newsMany', { n: rec.count }))}</small></span>`;
+    if (rec.cves && rec.cves.size) {
+      const cves = [...rec.cves.entries()].sort((a, b) => sevRank(b[1].severity) - sevRank(a[1].severity));
+      const chips = cves.slice(0, 8).map(([cve, info]) => {
+        const sevLabel = t('sev.' + (info.severity || 'unknown'));
+        const title = info.score != null ? `${sevLabel} (CVSS ${info.score})` : sevLabel;
+        return `<span class="cve-chip sev-${esc(info.severity || 'unknown')}" title="${esc(title)}">${esc(cve)}</span>`;
+      }).join('');
+      const more = cves.length > 8 ? `<span class="cve-more">+${cves.length - 8}</span>` : '';
+      html += `<span class="tt-cves">${chips}${more}</span>`;
+    }
+    tlTip.innerHTML = html;
     tlTip.hidden = false;
     tlTip.style.top = `${hit.y}px`;
   });
