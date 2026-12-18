@@ -25,6 +25,8 @@ Bastano un browser e un server HTTP statico. Non servono account, geolocalizzazi
 
 ## 0dayNews
 
+Tutti gli elementi validi dei feed vengono conservati: nessun tetto globale o per fonte e nessun taglio degli annunci. Advisory, CISA, CERT-AGID, CISA News, KEV e titoli con CVE/patch non vengono trattati come rumore; gli elementi a basso segnale restano comunque disponibili con «Scartate».
+
 `data.js` espone `window.OBS_DATA`. Conserva gli ID, le notizie, le vicende e le note disponibili. La build usa feed RSS/Atom, CISA KEV e CVE Services. Le traduzioni curate hanno precedenza. Dove mancano rimane il testo originale. In evidenza mette in apertura un aggiornamento urgente documentato, le Breaking e le notizie recenti da non perdere. Più recenti ordina per data.
 
 La scheda NVD è collegata al codice quando disponibile. Gravità, prodotto e punteggio sono in dettaglio. `null` è assenza del punteggio. Il valore zero viene mostrato. `items[].fixes[]` mantiene `label`, `kind` e `url`. Le nuove build possono aggiungere `cve` e `product` alle voci con più CVE. Un riferimento generico non viene promosso ad avviso urgente.

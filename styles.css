@@ -22,7 +22,7 @@
   --critical:#d7a5ff; --high:#ff916f; --medium:#89edb7; --low:#9cd5ff; --heart:#ff6374;
   --mono:"IBM Plex Mono",monospace;
   --edge:clamp(32px,calc(11vw - 100px),74px);
-  --left:clamp(200px,14vw,224px); --right:clamp(255px,18.3vw,290px);
+  --left:clamp(200px,14vw,224px); --right:clamp(275px,19.5vw,320px);
   --space:clamp(54px,calc(14vw - 126px),96px); --air:clamp(28px,calc(10vw - 100px),56px);
   --top:96px;
   color-scheme:dark; color:var(--ink); background:var(--bg);
@@ -243,12 +243,19 @@ footer a { color:var(--ink); font-weight:550 }
 
 /* Only the last few pixels of the right margin listen for pointer movement. */
 #timeline { grid-column:5; color:var(--body); font-size:.92rem; overflow:clip; overflow-anchor:none }
-.scale { position:absolute; inset:0 0 0 auto; width:72px }
-.tick { position:absolute; right:0; top:0; width:70px; border-radius:0; justify-content:flex-end; transition:none }
+.scale { position:absolute; inset:0; width:100%; z-index:1; cursor:pointer; touch-action:manipulation }
+.tick { position:absolute; right:0; top:0; width:100%; border-radius:0; justify-content:flex-end; transition:none; color:var(--sev,var(--meta)) }
 .tick:hover,.pinned:hover,.day-entry:hover,.tl-more:hover { background:none }
+.tick:hover,.tick[aria-expanded=true] { color:var(--sev,var(--meta)); filter:brightness(1.25) }
 .tick:focus-visible { outline-offset:-2px }
 .tick i,.day-entry i { pointer-events:none; height:1px; border-radius:2px; display:block; background:currentColor; width:60px; transform-origin:right center }
-.tick[aria-expanded=true] { color:var(--ink) }
+.tick.sev-critical { --sev:var(--critical) }
+.tick.sev-high { --sev:var(--high) }
+.tick.sev-medium { --sev:var(--medium) }
+.tick.sev-low { --sev:var(--low) }
+.tick.sev-unknown { --sev:var(--meta) }
+.day-lines { position:absolute; inset:0; z-index:2; pointer-events:none }
+.day-lines > * { pointer-events:auto }
 .peek,.pinned,.day-entry,.tl-more { position:absolute; left:0; transform:translateY(-50%); display:flex; justify-content:space-between; align-items:center; outline-offset:-2px }
 .peek,.pinned { right:74px; color:var(--meta); font-size:.84rem; min-height:30px }
 .peek { pointer-events:none }

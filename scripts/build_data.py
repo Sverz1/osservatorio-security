@@ -125,7 +125,8 @@ RELEVANCE_RX = re.compile(
     r"iot|ics|scada|plc|infosec|soc\b|penetration|red team|blue team|forensic|"
     r"data breach|customer data|personal data|stolen|adversar|evasion|hardening|"
     r"session hijack|keylog|smishing|vishing|deepfake|disinformation|sanction|regulation|"
-    r"vulnerabilit|exposure|cyberattack|cyberattack|incident response",
+    r"vulnerabilit|exposure|cyberattack|cyberattack|incident response|"
+    r"announce|announcement|disclosure|security update|release|zero-day|0day|0-day",
     re.I,
 )
 
@@ -735,6 +736,10 @@ def genre_for(it, cat):
     return src_genre
 
 def era_scartata(it, cat):
+    if it["source"] in ADVISORY_SOURCES:
+        return False
+    if it.get("genre") == "advisory" or ANNOUNCEMENT_RX.search(it["title"]):
+        return False
     if SCARTATA_RX.search(it["title"]):
         return True
     # avvisi ICS molto generici o vecchi: utili ma non in prima pagina
@@ -864,7 +869,9 @@ def link_status(url):
         except urllib.error.HTTPError as error:
             code = error.code
             error.close()
-            if valid_status(code) or code in (404, 410) or method == "GET":
+            # HEAD può rispondere 404/410/405 su siti che servono il GET:
+            # riprova sempre col GET, non solo per errori di trasporto.
+            if valid_status(code) or method == "GET":
                 return code
         except (OSError, ValueError, http.client.HTTPException):
             if method == "GET":
@@ -882,10 +889,10 @@ def check_links(urls):
     urls = sorted(sorted(set(urls)), key=order)
     with ThreadPoolExecutor(12) as executor:
         statuses = dict(zip(urls, executor.map(link_status, urls)))
-    # Ultimo tentativo con concorrenza ridotta solo per errori di trasporto.
-    retry = [u for u, code in statuses.items() if not code]
+    # Riprova con concorrenza ridotta errori di trasporto e risposte transitorie.
+    retry = [u for u, code in statuses.items() if not valid_status(code)]
     if retry:
-        with ThreadPoolExecutor(2) as executor:
+        with ThreadPoolExecutor(3) as executor:
             statuses.update(zip(retry, executor.map(link_status, retry)))
     bad = [u for u, code in statuses.items() if not valid_status(code)]
     print(f"Link: {len(urls)} URL unici, {len(bad)} esclusi, HTTP {dict(Counter(statuses.values()))}")
@@ -1050,8 +1057,8 @@ def verify_items(items, cves, skip_poc):
         if info["url"] not in valid:
             del info["url"]
 
-    # Eliminiamo le fonti non raggiungibili prima di calcolare storie e conteggi.
-    items[:] = [it for it in items if it["url"] in valid]
+    # Non eliminiamo mai una notizia o un annuncio perché il controllo link
+    # è temporaneamente fallito o bloccato: si perderebbe informazione utile.
     if not items:
         raise RuntimeError("Nessuna fonte verificata, mantengo il data.js precedente")
     used = {c for it in items for c in it.get("cve", [])}
@@ -1093,6 +1100,9 @@ def verify_items(items, cves, skip_poc):
 # --- Costruzione dataset ----------------------------------------------------
 
 GENERIC_SOURCES = {"hackernews", "githubsecurity", "cloudflareblog"}
+# Annunci e avvisi istituzionali non vanno mai persi o filtrati come rumore.
+ADVISORY_SOURCES = {"cisa", "certagid", "cisanews", "kev"}
+ANNOUNCEMENT_RX = re.compile(r"cve-\d{4}-\d{4,}|advisory|avviso|annuncio|announce|kev|hotfix|patch|security update|vulnerab", re.I)
 
 def build(cache_dir=None, skip_poc=False):
     raw = load_feeds(cache_dir)
@@ -1115,7 +1125,7 @@ def build(cache_dir=None, skip_poc=False):
         title = it["title"].strip()
         if not title or not it["url"]:
             continue
-        if JUNK_RX.search(title):
+        if it["source"] not in ADVISORY_SOURCES and not ANNOUNCEMENT_RX.search(title) and JUNK_RX.search(title):
             continue
         if it["source"] in GENERIC_SOURCES and not RELEVANCE_RX.search(title + " " + it.get("desc", "")):
             continue
@@ -1205,25 +1215,10 @@ def build(cache_dir=None, skip_poc=False):
         )
     candidates.sort(key=rank_item)
 
-    caps = dict(SOURCE_CAPS)
-    selected = []
-    selected_ids = set()
-    for it in candidates:
-        if len(selected) >= MAX_TOTAL:
-            break
-        src = it["source"]
-        cap = caps.get(src, 1)
-        bypass = it["breaking"] or it["hot"] or id(it) in forced or it.get("forced") or is_important(it)
-        if cap <= 0 and not bypass:
-            continue
-        if id(it) in selected_ids:
-            continue
-        selected.append(it)
-        selected_ids.add(id(it))
-        if cap > 0:
-            caps[src] = cap - 1
-        elif bypass:
-            caps[src] = min(cap, 0) - 0  # resta a zero
+    # Conserva TUTTI i candidati validi: nessun tetto globale o per fonte,
+    # così annunci, advisory, CVE e aggiornamenti non vengono mai persi.
+    selected = sorted(candidates, key=rank_item)
+    selected_ids = {id(it) for it in selected}
 
     # riserva per l'archivio: qualche notizia più vecchia per allungare la timeline
     old_cut = NOW - datetime.timedelta(days=10)
@@ -1242,20 +1237,14 @@ def build(cache_dir=None, skip_poc=False):
         old_counts[src] = old_counts.get(src, 0) + 1
 
     # scartate: solo notizie a basso segnale (gli avanzi si scartano silenziosamente)
-    sc_pool = [it for it in uniq if it["low"]]
+    sc_pool = [it for it in uniq if it["low"] and id(it) not in selected_ids]
     sc_pool.sort(key=lambda x: (-x["dt"].timestamp()))
     scartate = []
-    sc_counts = {}
     for it in sc_pool:
-        src = it["source"]
-        if sc_counts.get(src, 0) >= (5 if src in ("cisa", "darkreading", "bleeping_gnews", "securityweek_gnews", "cloudflareblog", "sentinellabs", "sansisc", "githubsecurity") else 3):
-            continue
-        if len(scartate) >= 30:
-            break
+        # Anche gli scartati restano nel dataset e visibili con «Scartate».
         it["scartata"] = True
         it["story"] = None
         scartate.append(it)
-        sc_counts[src] = sc_counts.get(src, 0) + 1
 
     # KEV recenti (dati reali)
     kev_raw = b""

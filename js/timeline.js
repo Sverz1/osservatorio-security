@@ -4,7 +4,8 @@ function createTimeline(nav, { geo, text, summary, category, shortDate, escape, 
   const label = nav.querySelector('.peek');
   const detail = nav.querySelector('.day-lines');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  let ticks = [], dates = [], days = new Map(), active = -1, pointer = null;
+  const SEV_RANK = { unknown: 0, low: 1, medium: 2, high: 3, critical: 4 };
+  let ticks = [], dates = [], days = new Map(), active = -1, pointer = null, previewIndex = -1;
   let height, step, origin, gap, up, frame, hoverTimer, selectedY;
   const count = day => geo ? summary(day.items.length) : `${day.rows.length} CVE`;
   const nearest = y => ticks.reduce((best, t, i) =>
@@ -29,7 +30,7 @@ function createTimeline(nav, { geo, text, summary, category, shortDate, escape, 
       moving ||= Math.abs(y-t.y) + Math.abs(width-t.width) > .12;
       t.el.style.transform = `translateY(${t.y-step/2}px)`;
       t.el.firstChild.style.transform = `scale(${t.width/60},${1+weight*1.25})`;
-      t.el.style.opacity = .54 + .46*weight;
+      t.el.style.opacity = .68 + .32*weight;
     });
     if (moving) schedule();
   }
@@ -44,6 +45,7 @@ function createTimeline(nav, { geo, text, summary, category, shortDate, escape, 
     if (active >= 0) ticks[active]?.el.setAttribute('aria-expanded', 'false');
     active = -1;
     pointer = null;
+    previewIndex = -1;
     schedule();
   }
   function preview(i) {
@@ -52,6 +54,7 @@ function createTimeline(nav, { geo, text, summary, category, shortDate, escape, 
     label.innerHTML = `<strong>${shortDate(dates[i])}</strong>${count(day)}`;
     label.style.top = px(Math.min(height-18, Math.max(18, ticks[i].y)));
     label.hidden = false;
+    previewIndex = i;
   }
   function open(i) {
     const y = ticks[i].y;
@@ -113,11 +116,14 @@ function createTimeline(nav, { geo, text, summary, category, shortDate, escape, 
     scale.replaceChildren();
     ticks = dates.map((date,i) => {
       const el = document.createElement('button');
-      el.className = 'tick';
+      const day = days.get(date);
+      const sev = geo ? null : (day?.severity || 'unknown');
+      el.className = 'tick' + (sev ? ' sev-' + sev : '');
       el.style.height = px(step+.5);
       el.dataset.date = date;
+      if (sev) el.dataset.severity = sev;
       el.tabIndex = i ? -1 : 0;
-      el.setAttribute('aria-label', shortDate(date)+' · '+count(days.get(date)));
+      el.setAttribute('aria-label', shortDate(date)+' · '+count(day) + (sev && sev !== 'unknown' ? ' · ' + sev : ''));
       el.setAttribute('aria-expanded','false');
       el.setAttribute('aria-controls','day-lines');
       el.append(document.createElement('i'));
@@ -129,18 +135,23 @@ function createTimeline(nav, { geo, text, summary, category, shortDate, escape, 
   }
   scale.addEventListener('pointermove', e => {
     if (active >= 0 || e.pointerType !== 'mouse') return;
-    pointer = e.clientY-nav.getBoundingClientRect().top;
-    label.hidden = true;
-    clearTimeout(hoverTimer);
-    hoverTimer = setTimeout(()=>preview(nearest(pointer)),105);
+    const rect = nav.getBoundingClientRect();
+    pointer = Math.min(height, Math.max(0, e.clientY - rect.top));
+    const i = nearest(pointer);
+    if (i !== previewIndex) {
+      clearTimeout(hoverTimer);
+      hoverTimer = setTimeout(() => preview(i), 55);
+    }
     schedule();
   });
   scale.addEventListener('pointerleave', () => { if (active < 0) clear(); });
   scale.addEventListener('click', e => {
-    if (e.target.closest('.tick')) {
-      const i = ticks.findIndex(t=>t.el === e.target.closest('.tick'));
-      open(i);
-    }
+    if (e.target.closest('.day-lines')) return;
+    const rect = nav.getBoundingClientRect();
+    const y = Math.min(height, Math.max(0, e.clientY - rect.top));
+    let i = ticks.findIndex(t => t.el === e.target.closest('.tick'));
+    if (i < 0) i = nearest(y);
+    open(i);
   });
   nav.addEventListener('keydown', e => {
     const i = ticks.findIndex(t=>t.el === e.target);
@@ -189,7 +200,14 @@ function createTimeline(nav, { geo, text, summary, category, shortDate, escape, 
           }
         }
         const rows = Array.from(entries.values()).sort((a,b)=>geo ? b.total-a.total : (b.score??-1)-(a.score??-1));
-        days.set(date,{date,items:stories,rows});
+        let severity = 'unknown';
+        if (!geo) {
+          for (const story of stories) for (const code of story.cve || []) {
+            const sev = window.OBS_DATA.cves?.[code]?.severity || 'unknown';
+            if ((SEV_RANK[sev] ?? 0) > (SEV_RANK[severity] ?? 0)) severity = sev;
+          }
+        }
+        days.set(date,{date,items:stories,rows,severity});
       }
       layout();
       return Array.from(days.values()).filter(d=>d.items.length);
