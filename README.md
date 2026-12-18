@@ -64,13 +64,13 @@ Su HTTP/GitHub Pages l'app controlla `data.js` ogni 60 secondi. / You can also o
   rebuilds `data.js` every 15 minutes and the page polls `data.js` every 60 seconds, adding new items
   without a page reload.
 - **Commenta su Macchina Zero**: tasto pixel-art «Commenta su MZ» / «Discuss on MZ» (icona pixel da
-  antirez/macchinazero, licenza MIT) che apre `https://macchinazero.com/submit?sub=security` passando anche
-  `title` e `url` della notizia e li copia negli appunti. Il canale `/security` è prefillato nativamente;
+  antirez/macchinazero, licenza MIT) che apre `https://macchinazero.com/submit?sub=cybersecurity` passando anche
+  `title` e `url` della notizia e li copia negli appunti. Il canale `/cybersecurity` è prefillato nativamente;
   il prefill di titolo/URL lato forum è proposto in [antirez/macchinazero#27](https://github.com/antirez/macchinazero/pull/27),
   nel frattempo titolo e link restano negli appunti. /
   **Discuss on Macchina Zero**: pixel-art “Discuss on MZ” button (pixel icon from antirez/macchinazero, MIT)
-  that opens `https://macchinazero.com/submit?sub=security` passing `title` and `url` too and copies them to
-  the clipboard. The `/security` channel is prefilled natively; server-side title/URL prefill is proposed in
+  that opens `https://macchinazero.com/submit?sub=cybersecurity` passing `title` and `url` too and copies them to
+  the clipboard. The `/cybersecurity` channel is prefilled natively; server-side title/URL prefill is proposed in
   [antirez/macchinazero#27](https://github.com/antirez/macchinazero/pull/27); until then title and link stay
   in the clipboard.
 - **Note dell'osservatore** espandibili, **preferiti** con cuore, **timeline** laterale cliccabile,
