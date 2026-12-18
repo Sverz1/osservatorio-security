@@ -16,18 +16,6 @@ document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" aria-h
   <symbol id="i-policy" viewBox="0 0 24 24"><path d="M12 3v18M7 21h10"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1z"/><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1z"/></symbol>
   <symbol id="i-feed" viewBox="0 0 24 24"><path d="M1 5h4m2 0h16M1 12h4m2 0h16M1 19h4m2 0h16"/></symbol>
   <symbol id="i-filtri" viewBox="0 0 24 24"><path d="M1 6h12m6 0h4M1 18h6m6 0h10"/><circle cx="16" cy="6" r="3"/><circle cx="10" cy="18" r="3"/></symbol>
-  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M2 4h20l-8 9v6l-4 2v-8z"/></symbol>
-  <symbol id="i-poc" viewBox="0 0 24 24"><circle cx="11" cy="11.5" r="9.5"/><path d="M11 21h11M11 11.5h.01"/><circle cx="11" cy="6.5" r="1.7"/><circle cx="16" cy="11.5" r="1.7"/><circle cx="11" cy="16.5" r="1.7"/><circle cx="6" cy="11.5" r="1.7"/></symbol>
-  <symbol id="i-exploit" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m6 9 3 3-3 3m6 0h5"/></symbol>
-  <symbol id="i-scartate" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="4.5" rx="1"/><path d="M4 8.5V19q0 1 1 1h14q1 0 1-1V8.5M10 12.5h4"/></symbol>
-  <symbol id="i-hot" viewBox="0 0 24 24"><path d="m12 2 3.1 6.4 7 1-5.1 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5.1-5 7-1z"/></symbol>
-  <symbol id="i-breaking" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-12h-7z"/></symbol>
-  <symbol id="i-unread" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></symbol>
-  <symbol id="i-read" viewBox="0 0 24 24"><path d="m2 9 10-7 10 7v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM2 9l10 6 10-6"/></symbol>
-  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3.3 10a9 9 0 1 1 1.4 7"/></symbol>
-  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m7.7 10.6 7.6-4.2m-7.6 7 7.6 4.2"/></symbol>
-  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/></symbol>
-  <symbol id="i-repo" viewBox="0 0 24 24"><path d="M5 19V5a2 2 0 0 1 2-2h12v18H7a2 2 0 0 1 0-4h12M9 3v9l3-2 3 2V3"/></symbol>
   <symbol id="i-vulnerabilita" viewBox="0 0 24 24"><ellipse cx="12" cy="13" rx="7" ry="8"/><path d="M9 5 7 2m8 3 2-3M5 10 2 7V6m3 8H1m5 3-3 3v1m16-11 3-3V6m-3 8h4m-5 3 3 3v1"/></symbol>
   <symbol id="i-malware" viewBox="0 0 24 24"><path d="M2.5 21V11a9.5 9.5 0 0 1 19 0v10q0 2-2 1l-2.7-2-2.4 2-2.4-2-2.4 2-2.4-2-2.7 2q-2 1-2-1Z"/><circle cx="8.5" cy="11" r="1.25"/><circle cx="15.5" cy="11" r="1.25"/></symbol>
   <symbol id="i-breach" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 4 18 4 18 0V5M3 12q4 4 13 2m5-5-5 5 3-.5-3 4"/></symbol>
