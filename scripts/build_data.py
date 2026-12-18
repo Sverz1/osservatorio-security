@@ -1390,13 +1390,21 @@ def build(cache_dir=None, skip_poc=False):
             old = {"items": []}
         ids = {it["id"] for it in items_out}
         cutoff = (NOW.date() - datetime.timedelta(days=ARCHIVE_DAYS)).isoformat()
+        # Conserva lo snapshot precedente: se un feed fallisce o risponde
+        # parzialmente non perdiamo notizie, advisory o annunci già raccolti.
+        archived = 0
         for it in old["items"]:
-            if (it["id"] in ids or it["date"] < cutoff or it["source"] not in FEEDS
-                    or not it.get("poc", {}).get("available") or not it.get("cve")):
+            if it["id"] in ids or it["date"] < cutoff:
                 continue
+            if it["source"] not in FEEDS and it["source"] != "kev":
+                continue
+            kept = dict(it)
             for key in ("poc", "severity", "cvss", "fixes"):
-                it.pop(key, None)
-            items_out.append(it)
+                kept.pop(key, None)
+            items_out.append(kept)
+            archived += 1
+        if archived:
+            print(f"  archivio: {archived} notizie conservate dallo snapshot precedente", file=sys.stderr)
         items_out.sort(key=lambda it: -it["added"])
 
     cve_map = enrich_severity(items_out)
