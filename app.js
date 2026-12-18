@@ -49,6 +49,8 @@
   let MIEI = store.get(LS.miei);           // stringa query salvata, oppure null
   let newThreshold = 0;                    // epoch (secondi) della visita precedente
   let moreLock = false;
+  let activeFlashId = null;
+  let activeFlashTimer = null;
 
   /* ---------- lingua e dizionario ---------- */
   let lang = (() => {
@@ -125,7 +127,7 @@
 <p>Titoli, URL e date arrivano dai feed pubblici originali; sintesi, note editoriali, classificazioni, severity e PoC sono curate o calcolate. Preferiti, letti, filtri e impostazioni restano solo nel tuo browser: nessun dato lascia la pagina. Le fonti sono linkate articolo per articolo; i contenuti appartengono ai rispettivi autori.</p>`,
       'about.changelogHtml': `<div class="cl"><h3><time datetime="2026-12-17">17 dicembre 2026</time></h3><ul>
 <li><span class="pill nuovo">Nuovo</span><span><b>Prompt fix per vulnerabilità</b>: sulle notizie con CVE compare «Prompt fix» / «Fix prompt», che copia un prompt pronto per LLM e agenti di coding con CVE, severità, CVSS, fonte, PoC e passi di remediation e verifica.</span></li>
-<li><span class="pill nuovo">Nuovo</span><span><b>Timeline per severità CVE</b>: trattini colorati in base alla severità massima del giorno (critica, alta, media, bassa), passando sulla barra questa si estende in verticale per tutta la pagina e le CVE del giorno si distribuiscono lungo di essa, colorate per severità e cliccabili per saltare alla notizia; legenda accanto alla timeline.</span></li>
+<li><span class="pill nuovo">Nuovo</span><span><b>Timeline per severità CVE</b>: trattini colorati in base alla severità massima del giorno (critica, alta, media, bassa), passando sulla barra questa si estende in verticale per tutta la pagina e le CVE del giorno si distribuiscono lungo di essa, colorate per severità e cliccabili per saltare alla notizia; la pagina resta visibile; legenda accanto alla timeline.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Loghi delle fonti</b> accanto al titolo, presi dalle favicon ufficiali dei siti (dove disponibili) con fallback al monogramma.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Simboli di vendor e prodotto</b> accanto al titolo (Microsoft, Cisco, Fortinet, Oracle, VMware, SAP, PHP, Google, Apple, ecc.) con icone Simple Icons e iniziali colorate per i marchi senza logo.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Sito live</b>: GitHub Actions aggiorna i feed ogni 15 minuti e la pagina controlla gli aggiornamenti ogni 60 secondi, aggiungendo le nuove notizie senza ricaricare.</span></li>
@@ -739,6 +741,10 @@
     }
     const list = $('#list');
     list.innerHTML = html;
+    if (activeFlashId) {
+      const f = document.getElementById('n-' + activeFlashId);
+      if (f) f.classList.add('flash');
+    }
     requestAnimationFrame(measureNotes);
 
     const remaining = listItems.length - visible.length;
@@ -1461,6 +1467,9 @@
   let tlExpanding = false;
   let tlLastHit = null;
   let tlExpandTimer = null;
+  let tlPendingHit = null;
+  let tlDateTimer = null;
+  let tlCloseTimer = null;
 
   function showTlDate(date, force = false) {
     if (!force && tlLastDate === date) return;
@@ -1483,9 +1492,13 @@
     tlExpanded = false;
     tlExpanding = false;
     clearTimeout(tlExpandTimer);
+    clearTimeout(tlDateTimer);
+    clearTimeout(tlCloseTimer);
+    tlCloseTimer = null;
+    tlPendingHit = null;
     tl.style.top = '';
     tl.style.height = tlBaseHeight + 'px';
-    tlLabels.classList.remove('on');
+    tlLabels.classList.remove('on', 'waiting');
     tlLabels.innerHTML = '';
     tlLastDate = null;
     tlLastHit = null;
@@ -1511,8 +1524,13 @@
       const targetY = Math.max(0, Math.round(scrollY + r.top - (innerHeight - r.height) / 2));
       const dist = Math.abs(targetY - scrollY);
       window.scrollTo({ top: targetY, behavior: dist > 2500 ? 'auto' : 'smooth' });
+      activeFlashId = id;
+      clearTimeout(activeFlashTimer);
       el.classList.add('flash');
-      setTimeout(() => el.classList.remove('flash'), 1900);
+      activeFlashTimer = setTimeout(() => {
+        activeFlashId = null;
+        document.querySelectorAll('.it.flash').forEach(x => x.classList.remove('flash'));
+      }, 1900);
     });
   }
 
@@ -1530,14 +1548,24 @@
       ticks[j].style.setProperty('--s', scale.toFixed(2));
       ticks[j].classList.toggle('hot', j === hit.idx);
     }
-    if (!tlExpanding) showTlDate(hit.date);
+    if (!tlExpanding) {
+      tlPendingHit = hit;
+      clearTimeout(tlDateTimer);
+      tlDateTimer = setTimeout(() => {
+        if (tlPendingHit && tlExpanded) showTlDate(tlPendingHit.date);
+      }, 90);
+    }
   });
+  function cancelTlClose() { clearTimeout(tlCloseTimer); tlCloseTimer = null; }
+  function scheduleTlClose() { clearTimeout(tlCloseTimer); tlCloseTimer = setTimeout(closeTimeline, 70); }
   tl.addEventListener('mouseenter', () => {
+    cancelTlClose();
     if (tlExpanded) return;
     tlExpanded = true;
     tlExpanding = true;
     tl.style.top = '0px';
     tl.style.height = innerHeight + 'px';
+    tlLabels.classList.add('waiting');
     clearTimeout(tlExpandTimer);
     tlExpandTimer = setTimeout(() => {
       tlExpanding = false;
@@ -1545,12 +1573,14 @@
     }, 520);
   });
   tl.addEventListener('mouseleave', e => {
+    clearTimeout(tlDateTimer);
     if (e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('#tllabels')) return;
-    closeTimeline();
+    scheduleTlClose();
   });
+  tlLabels.addEventListener('mouseenter', () => { cancelTlClose(); clearTimeout(tlDateTimer); });
   tlLabels.addEventListener('mouseleave', e => {
     if (e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('#tl')) return;
-    closeTimeline();
+    scheduleTlClose();
   });
   tlLabels.addEventListener('click', e => {
     const a = e.target.closest('.tl-label[data-k]');
