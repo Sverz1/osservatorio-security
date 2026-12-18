@@ -1402,13 +1402,13 @@
     const label = new Intl.DateTimeFormat(locale(), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(dateObj(hit.date));
     let html = `<span class="tt-top"><span>${esc(label)}</span><small>${esc(t(rec.count === 1 ? 'common.newsOne' : 'common.newsMany', { n: rec.count }))}</small></span>`;
     if (rec.cves && rec.cves.size) {
-      const cves = [...rec.cves.entries()].sort((a, b) => sevRank(b[1].severity) - sevRank(a[1].severity));
-      const chips = cves.slice(0, 8).map(([cve, info]) => {
+      const cves = [...rec.cves.entries()].sort((a, b) => (sevRank(b[1].severity) - sevRank(a[1].severity)) || ((b[1].score || 0) - (a[1].score || 0)));
+      const chips = cves.slice(0, 30).map(([cve, info]) => {
         const sevLabel = t('sev.' + (info.severity || 'unknown'));
         const title = info.score != null ? `${sevLabel} (CVSS ${info.score})` : sevLabel;
         return `<span class="cve-chip sev-${esc(info.severity || 'unknown')}" title="${esc(title)}">${esc(cve)}</span>`;
       }).join('');
-      const more = cves.length > 8 ? `<span class="cve-more">+${cves.length - 8}</span>` : '';
+      const more = cves.length > 30 ? `<span class="cve-more">+${cves.length - 30}</span>` : '';
       html += `<span class="tt-cves">${chips}${more}</span>`;
     }
     tlTip.innerHTML = html;
