@@ -38,9 +38,7 @@ button { color: inherit; font: inherit; }
 html.restoring #list, html.restoring .count, html.restoring #more, html.restoring #breaking { visibility: hidden; }
 
 /* --- Layout --- */
-.layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 48px;
-          transition: opacity .3s ease; }
-body.tl-focus .layout { opacity: .48; }
+.layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 48px; }
 aside { position: sticky; top: 0; align-self: start; height: 100vh; height: 100dvh;
         display: flex; flex-direction: column; padding-top: 28px; }
 aside .scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-right: 16px;
@@ -161,8 +159,13 @@ html:not(.nojs) .apply { display: none; }
 /* Timeline */
 .tl { position: fixed; z-index: 12; top: 140px; right: max(6px, (100vw - 1190px) / 2 - 40px);
       width: 40px; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none;
-      background: transparent; border: 0; }
+      background: transparent; border: 0;
+      transition: top .46s cubic-bezier(.16,1,.3,1), height .46s cubic-bezier(.16,1,.3,1); }
 .tl:hover, .tl:focus-within { z-index: 45; }
+.tl-rail { position: absolute; top: 0; bottom: 0; right: 7px; width: 1px; background: var(--line);
+           opacity: 0; transform: scaleY(.15); transform-origin: 50% 0;
+           transition: opacity .24s ease, transform .5s cubic-bezier(.16,1,.3,1); pointer-events: none; }
+.tl:hover .tl-rail, .tl:focus-within .tl-rail { opacity: 1; transform: scaleY(1); }
 .tl .tk { position: absolute; top: 14px; bottom: 14px; right: 0; width: 40px; }
 .tl .tk i { position: absolute; right: 7px; height: 1px; width: calc(var(--w) * var(--s, 1));
             background: var(--dot); transform: translateY(-.5px); transition: width .12s ease-out, background .12s; --w: 6px; }
@@ -184,7 +187,7 @@ html:not(.nojs) .apply { display: none; }
 
 .tl .tl-key { position: absolute; top: calc(100% + 8px); right: 7px; display: flex; flex-direction: column; gap: 3px;
               font: 600 8.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .03em;
-              text-transform: uppercase; color: var(--muted); pointer-events: none; }
+              text-transform: uppercase; color: var(--muted); pointer-events: none; z-index: 2; }
 .tl .tl-key span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .tl .tl-key i { width: 8px; height: 2px; display: inline-block; flex: none; }
 .tl .tl-key i.sev-critical { background: var(--sev-critical); }
@@ -192,34 +195,22 @@ html:not(.nojs) .apply { display: none; }
 .tl .tl-key i.sev-medium { background: var(--sev-medium); }
 .tl .tl-key i.sev-low { background: var(--sev-low); }
 
-.tl-scan { position: fixed; left: 0; right: 0; top: 50%; height: 1px; z-index: 39; pointer-events: none;
-           background: var(--muted); opacity: 0; transform: scaleX(0); transform-origin: right center;
-           transition: opacity .16s ease, transform .48s cubic-bezier(.16,1,.3,1), top .16s ease-out, background .2s ease; }
-.tl-scan.on { opacity: .9; transform: scaleX(1); }
-.tl-scan.sev-critical { background: var(--sev-critical); }
-.tl-scan.sev-high { background: var(--sev-high); }
-.tl-scan.sev-medium { background: var(--sev-medium); }
-.tl-scan.sev-low { background: var(--sev-low); }
-.tl-scan.sev-unknown { background: var(--sev-unknown); }
-
-.tl-labels { --gut: max(24px, (100vw - 1190px) / 2 + 24px);
-             position: fixed; left: calc(var(--gut) + 298px); right: 56px; top: 40%;
-             display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); align-items: center; justify-items: center;
-             gap: 3px 14px; opacity: 0; pointer-events: none; z-index: 40;
-             transform: translateY(8px) scale(.97); transform-origin: center;
-             transition: opacity .16s ease, transform .34s cubic-bezier(.55,.055,.675,.19); }
-.tl-labels.on { opacity: 1; transform: none; transition: opacity .2s ease .04s, transform .42s cubic-bezier(.16,1,.3,1) .04s; }
+.tl-labels { position: fixed; top: 0; bottom: 0; right: 46px; width: 200px; z-index: 40;
+             display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between;
+             padding: 74px 0 56px; gap: 4px; opacity: 0; pointer-events: none;
+             transform: translateX(18px); transition: opacity .16s ease, transform .34s cubic-bezier(.55,.055,.675,.19); }
+.tl-labels.on { opacity: 1; transform: none; transition: opacity .2s ease .03s, transform .42s cubic-bezier(.16,1,.3,1) .03s; }
 .tl-label { font: 600 11px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap;
             color: var(--muted); background: transparent; padding: 0 2px;
             text-shadow: 0 1px 3px rgba(0, 0, 0, .85), 0 0 6px rgba(0, 0, 0, .55);
             animation: cveIn .32s cubic-bezier(.16,1,.3,1) both;
-            animation-delay: calc(min(var(--i, 0), 12) * 16ms); }
+            animation-delay: calc(min(var(--i, 0), 16) * 14ms); }
 .tl-label.sev-critical { color: var(--sev-critical); }
 .tl-label.sev-high { color: var(--sev-high); }
 .tl-label.sev-medium { color: var(--sev-medium); }
 .tl-label.sev-low { color: var(--sev-low); }
 .tl-label.sev-unknown { color: var(--muted); }
-@keyframes cveIn { from { opacity: 0; transform: translateY(5px) scale(.92); } to { opacity: 1; transform: none; } }
+@keyframes cveIn { from { opacity: 0; transform: translateX(8px) scale(.92); } to { opacity: 1; transform: none; } }
 .cve-chip { font: 600 9.5px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 1px 4px; border: 1px solid currentColor;
             border-radius: 3px; background: color-mix(in srgb, currentColor 12%, transparent); white-space: nowrap; }
 .cve-chip.sev-critical { color: var(--sev-critical); }
@@ -241,9 +232,8 @@ html:not(.nojs) .apply { display: none; }
 @media (max-width: 1290px) { main { padding-right: 62px; } .tl { right: 8px; } }
 @media (max-width: 860px), (hover: none) { .tl { display: none; } main { padding-right: 24px; } }
 @media (prefers-reduced-motion: reduce) {
-  .tl-scan, .tl-labels, .tl-label, .layout { transition: none; animation: none; }
-  .tl-scan { transform: scaleX(1); }
-  body.tl-focus .layout { opacity: .48; }
+  .tl, .tl-rail, .tl-labels, .tl-label { transition: none; animation: none; }
+  .tl:hover .tl-rail { transform: scaleY(1); }
 }
 
 /* Lista */
