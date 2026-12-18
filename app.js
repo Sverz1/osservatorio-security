@@ -39,8 +39,7 @@
     };
   }
   rebuildIndices(DATA);
-  const SOURCE_SVG = { thn: 'assets/sources/thn.svg' };
-  const SOURCE_ICONS = new Set(["agendadigitale", "bleeping_gnews", "cisa", "cisanews", "cloudflareblog", "cyberscoop", "darkreading", "githubsecurity", "hackernews", "hackread", "helpnet", "infosecuritymag", "kev", "krebsonsecurity", "malwarebytes", "microsoft_security", "portswiggerresearch", "projectzero", "rapid7", "record", "sansisc", "securityaffairs", "securityweek_gnews", "sentinellabs", "talos", "thecyberexpress", "theregister", "thn", "trailofbits", "unit42", "welivesecurity", "wired"]);
+  const SOURCE_ICONS = new Set(["agendadigitale", "bleeping_gnews", "certagid", "cisa", "cisanews", "cloudflareblog", "cyberscoop", "darkreading", "githubsecurity", "hackernews", "hackread", "helpnet", "infosecuritymag", "kev", "krebsonsecurity", "malwarebytes", "microsoft_security", "portswiggerresearch", "projectzero", "rapid7", "record", "sansisc", "securelist", "securityaffairs", "securityweek_gnews", "sentinellabs", "talos", "thecyberexpress", "theregister", "thn", "trailofbits", "unit42", "welivesecurity", "wired"]);
   const VENDOR_ICONS = new Set(["cisco", "fortinet", "vmware", "sap", "php", "drupal", "nodejs", "redis", "google", "apple", "1password", "booking", "citrix", "f5", "wordpress", "linux", "gitlab", "github", "cloudflare", "trendmicro", "vercel", "mozilla", "apache", "onlyoffice", "juniper", "paloalto"]);
   const PAGE = 24;
 
@@ -567,9 +566,6 @@
   function srcSpan(sourceId, genreId) {
     const s = SOURCES.get(sourceId);
     const title = `${genreId ? genreLabel(genreId) + ' · ' : ''}${s ? s.name : sourceId}`;
-    if (SOURCE_SVG[sourceId]) {
-      return `<span class="src" title="${esc(title)}"><img class="src-logo" src="${esc(SOURCE_SVG[sourceId])}" alt="" width="16" height="16"></span>`;
-    }
     if (SOURCE_ICONS.has(sourceId)) {
       return `<span class="src" title="${esc(title)}"><img class="src-logo" src="assets/sources/${esc(sourceId)}.png" alt="" width="16" height="16"></span>`;
     }
