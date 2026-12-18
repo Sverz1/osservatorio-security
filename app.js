@@ -39,6 +39,7 @@
     };
   }
   rebuildIndices(DATA);
+  const SOURCE_SVG = { thn: 'assets/sources/thn.svg' };
   const SOURCE_ICONS = new Set(["agendadigitale", "bleeping_gnews", "cisa", "cisanews", "cloudflareblog", "cyberscoop", "darkreading", "githubsecurity", "hackernews", "hackread", "helpnet", "infosecuritymag", "kev", "krebsonsecurity", "malwarebytes", "microsoft_security", "portswiggerresearch", "projectzero", "rapid7", "record", "sansisc", "securityaffairs", "securityweek_gnews", "sentinellabs", "talos", "thecyberexpress", "theregister", "thn", "trailofbits", "unit42", "welivesecurity", "wired"]);
   const VENDOR_ICONS = new Set(["cisco", "fortinet", "vmware", "sap", "php", "drupal", "nodejs", "redis", "google", "apple", "1password", "booking", "citrix", "f5", "wordpress", "linux", "gitlab", "github", "cloudflare", "trendmicro", "vercel", "mozilla", "apache", "onlyoffice", "juniper", "paloalto"]);
   const PAGE = 24;
@@ -566,6 +567,9 @@
   function srcSpan(sourceId, genreId) {
     const s = SOURCES.get(sourceId);
     const title = `${genreId ? genreLabel(genreId) + ' · ' : ''}${s ? s.name : sourceId}`;
+    if (SOURCE_SVG[sourceId]) {
+      return `<span class="src" title="${esc(title)}"><img class="src-logo" src="${esc(SOURCE_SVG[sourceId])}" alt="" width="16" height="16"></span>`;
+    }
     if (SOURCE_ICONS.has(sourceId)) {
       return `<span class="src" title="${esc(title)}"><img class="src-logo" src="assets/sources/${esc(sourceId)}.png" alt="" width="16" height="16"></span>`;
     }
@@ -657,13 +661,12 @@
     if (it.scartata) cls.push('k-fuori');
     if (PREFS.has(it.id)) cls.push('fav-on');
     if (opts.newIds && opts.newIds.has(it.id)) cls.push('new');
-    const stitle = `${genreLabel(it.genre)} · ${SOURCES.get(it.source)?.name || it.source}`;
     const link = safeUrl(it.url);
     const why = localizedWhy(it);
     return `<div class="${cls.join(' ')}" id="n-${it.id}" data-k="${it.id}" data-d="${it.date}" data-a="${it.added}">` +
       `<time datetime="${it.date}" title="${esc(longDateYear(it.date))}">${shortDate(it.date)}${favButton(it)}</time>` +
       `<div class="body">` +
-        `<h3><a class="ext" href="${esc(link)}"${tabAttrs()}><span class="src" title="${esc(stitle)}"><span class="logo-mono">${esc(SOURCES.get(it.source)?.badge || '?')}</span></span>${vendorSpan(it)}<span class="ttl">${esc(it.title)}</span></a><span class="marks">${catSpan(it.cat)}</span></h3>` +
+        `<h3><a class="ext" href="${esc(link)}"${tabAttrs()}>${srcSpan(it.source, it.genre)}${vendorSpan(it)}<span class="ttl">${esc(it.title)}</span></a><span class="marks">${catSpan(it.cat)}</span></h3>` +
         `<div class="why">${why ? `<p>${esc(why)}</p>` : ''}${noteHtml(it)}</div>` +
         refsHtml(it) +
         storyPreviewHtml(it) +
