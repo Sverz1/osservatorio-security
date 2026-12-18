@@ -113,11 +113,9 @@
       'about.timesOne': '1 volta', 'about.timesMany': '{n} volte',
       'about.infoHtml': `<p>Ogni giorno la sicurezza informatica produce bollettini, advisory, CVE, analisi di minacce e notizie che si rincorrono. Questo è un <i>osservatorio indipendente</i> che raccoglie il segnale dalle fonti pubbliche e lo ordina in un'unica timeline.</p>
 <p><b>Clonato da Osservatorio AI di Enkk</b> (<a href="https://enkk.me/aio/" target="_blank" rel="noopener">enkk.me/aio</a>) perché era semplice da ricostruire e molto utile per la comunità security. Progetto indipendente, non affiliato a Enkk: codice, contenuti e dati sono originali.</p>
-<p>Le notizie arrivano in automatico dai feed di testate, istituzioni (CISA, CERT-AGID), laboratori di ricerca e threat intelligence. Una selezione editoriale tiene quelle davvero utili, scarta quelle a basso segnale (che restano visibili attivando «Mostra scartate») e marca con una barretta arancione le poche <b class="piccante">Da non perdere</b>. Le <b>Breaking</b> in cima sono i casi più urgenti del momento.</p>
-<p>Per le notizie principali la scheda ha una sintesi in italiano; per le altre trovi l'estratto della fonte, nella lingua originale. Ogni scheda indica la <b>fonte</b> principale e i riferimenti; per le notizie con CVE controlliamo se esiste una <b>PoC pubblica</b> (tramite PoC-in-GitHub): il badge <b>PoC</b> porta al repository, «senza PoC» significa che non ne è stata trovata una al momento dell'aggiornamento. Puoi filtrare le sole notizie con PoC con «Solo con PoC».</p>
-<p>Le notizie sulla stessa vicenda sono raggruppate: sotto ogni scheda trovi le correlate e il pulsante «La vicenda» apre il quadro completo. Le <b>note dell'osservatore</b> aggiungono un commento breve dove serve contesto. Puoi usare la ricerca (basta premere <kbd>/</kbd>), i filtri per categoria, genere, fonte e periodo, la timeline sulla destra per muoverti fra i giorni, il cuore per salvare i preferiti e le impostazioni per cambiare tema e lingua.</p>
-<p>Per i vendor e i prodotti più noti (Microsoft, Cisco, Fortinet, Oracle, VMware, SAP, PHP, Google, Apple, ecc.) accanto al titolo compare il <b>logo del vendor o del prodotto</b>; per gli altri restano le iniziali colorate. Il sito è <b>live</b>: GitHub Actions aggiorna i feed ogni 15 minuti e la pagina controlla <code>data.js</code> ogni 60 secondi, aggiungendo le nuove notizie senza ricaricare.</p>
-<p>Vuoi discuterne? Ogni scheda ha il tasto pixel-art <b>Commenta su MZ</b>: apre <a href="https://macchinazero.com/submit?sub=cybersecurity" target="_blank" rel="noopener">Macchina Zero</a> nel canale <b>/cybersecurity</b> e copia titolo e link della notizia negli appunti per il tuo post.</p>
+<p>Le notizie arrivano in automatico da testate, istituzioni (CISA, CERT-AGID), laboratori di ricerca e threat intelligence. Una selezione editoriale tiene quelle utili, scarta quelle a basso segnale («Mostra scartate») e marca con una barretta arancione le poche <b class="piccante">Da non perdere</b>; le <b>Breaking</b> in cima sono i casi più urgenti del momento.</p>
+<p>Ogni scheda indica la <b>fonte</b>, i riferimenti e il <b>logo di vendor o prodotto</b>; per le notizie con CVE controlliamo se esiste una <b>PoC pubblica</b> (via PoC-in-GitHub): il badge <b>PoC</b> porta al repository, «senza PoC» indica che non ne è stata trovata una. Le notizie correlate sono raggruppate in «La vicenda», le <b>note dell'osservatore</b> aggiungono contesto e il tasto pixel-art <b>Commenta su MZ</b> apre Macchina Zero nel canale <b>/cybersecurity</b> copiando titolo e link.</p>
+<p>Usa la ricerca (<kbd>/</kbd>), i filtri per categoria, genere, fonte e periodo, la timeline a destra (i trattini si allargano avvicinando il mouse) per muoverti fra i giorni, il cuore per i preferiti e le impostazioni per tema e lingua. Il sito è <b>live</b>: GitHub Actions aggiorna i feed ogni 15 minuti e la pagina controlla <code>data.js</code> ogni 60 secondi, aggiungendo le nuove notizie senza ricaricare.</p>
 <p>Preferiti, letti, filtri e impostazioni restano solo nel tuo browser: nessun dato lascia la pagina. Le fonti sono linkate articolo per articolo; i contenuti appartengono ai rispettivi autori.</p>`,
       'about.changelogHtml': `<div class="cl"><h3><time datetime="2026-12-17">17 dicembre 2026</time></h3><ul>
 <li><span class="pill nuovo">Nuovo</span><span><b>Simboli di vendor e prodotto</b> accanto al titolo (Microsoft, Cisco, Fortinet, Oracle, VMware, SAP, PHP, Google, Apple, ecc.) con icone Simple Icons e iniziali colorate per i marchi senza logo.</span></li>
@@ -219,11 +217,9 @@
       'about.timesOne': 'once', 'about.timesMany': '{n} times',
       'about.infoHtml': `<p>Every day cybersecurity produces advisories, bulletins, CVEs, threat analyses and fast-moving news. This is an <i>independent observatory</i> that gathers signals from public sources and sorts them into a single timeline.</p>
 <p><b>Cloned from Enkk's Osservatorio AI</b> (<a href="https://enkk.me/aio/" target="_blank" rel="noopener">enkk.me/aio</a>) because it was simple to rebuild and very useful for the security community. Independent project, not affiliated with Enkk: code, content and data are original.</p>
-<p>News items arrive automatically from feeds of media outlets, institutions (CISA, CERT-AGID), research labs and threat intelligence teams. An editorial selection keeps what is genuinely useful, discards low-signal items (still visible with “Show discarded”) and marks the few <b class="piccante">Must-read</b> items with an orange bar. <b>Breaking</b> at the top covers the most urgent cases of the moment.</p>
-<p>Key items include a summary; other items show an excerpt from the source in its original language. Every card states its primary <b>source</b> and references; for items with a CVE we check whether a <b>public PoC</b> exists (via PoC-in-GitHub): the <b>PoC</b> badge links to the repository, while “no PoC” means none was found at update time. You can filter items with a PoC using “PoC only”.</p>
-<p>Items about the same story are grouped: below each card you find related items and the “Open story” button shows the full picture. <b>Observer notes</b> add brief context where needed. Use search (press <kbd>/</kbd>), filters by category, genre, source and period, the timeline on the right to move across days, the heart to save favourites and settings to change theme and language.</p>
-<p>For well-known vendors and products (Microsoft, Cisco, Fortinet, Oracle, VMware, SAP, PHP, Google, Apple, etc.) the <b>vendor/product logo</b> appears next to the title; for others, coloured initials are shown. The site is <b>live</b>: GitHub Actions refreshes the feeds every 15 minutes and the page checks <code>data.js</code> every 60 seconds, adding new items without a reload.</p>
-<p>Want to discuss it? Every card has a pixel-art <b>Discuss on MZ</b> button: it opens <a href="https://macchinazero.com/submit?sub=cybersecurity" target="_blank" rel="noopener">Macchina Zero</a> in the <b>/cybersecurity</b> channel and copies the news title and link to the clipboard for your post.</p>
+<p>News items arrive automatically from media outlets, institutions (CISA, CERT-AGID), research labs and threat intelligence. An editorial selection keeps what is useful, discards low-signal items (“Show discarded”) and marks the few <b class="piccante">Must-read</b> items with an orange bar; <b>Breaking</b> at the top covers the most urgent cases of the moment.</p>
+<p>Every card shows the <b>source</b>, references and the <b>vendor or product logo</b>; for items with a CVE we check whether a <b>public PoC</b> exists (via PoC-in-GitHub): the <b>PoC</b> badge links to the repository, “no PoC” means none was found. Related items are grouped in “The story”, <b>observer notes</b> add context and the pixel-art <b>Discuss on MZ</b> button opens Macchina Zero in the <b>/cybersecurity</b> channel and copies the title and link.</p>
+<p>Use search (<kbd>/</kbd>), filters by category, genre, source and period, the timeline on the right (ticks expand as the mouse approaches) to move across days, the heart for favourites and settings for theme and language. The site is <b>live</b>: GitHub Actions refreshes feeds every 15 minutes and the page checks <code>data.js</code> every 60 seconds, adding new items without a reload.</p>
 <p>Favourites, read items, filters and settings stay only in your browser: no data leaves the page. Sources are linked article by article; content belongs to its respective authors.</p>`,
       'about.changelogHtml': `<div class="cl"><h3><time datetime="2026-12-17">17 December 2026</time></h3><ul>
 <li><span class="pill nuovo">New</span><span><b>Vendor and product symbols</b> next to the title (Microsoft, Cisco, Fortinet, Oracle, VMware, SAP, PHP, Google, Apple, etc.) using Simple Icons and coloured initials for brands without an icon.</span></li>
@@ -770,9 +766,10 @@
       else if (day === 1) cls.push('m');
       else if (dow === 1) cls.push('w');
       if (count === 0) cls.push('zero');
-      if (hots.has(date)) cls.push('hot');
+      if (hots.has(date)) cls.push('has-hot');
       const top = n <= 1 ? 0 : (i / (n - 1)) * 100;
-      return `<i class="${cls.join(' ')}" style="top:${top}%" data-date="${date}" data-count="${count}"></i>`;
+      const yAttr = cls.includes('y') ? ` data-y="${dt.getUTCFullYear()}"` : '';
+      return `<i class="${cls.join(' ')}" style="top:${top}%" data-date="${date}" data-count="${count}"${yAttr}></i>`;
     }).join('');
     tl.style.height = Math.max(240, Math.min(520, window.innerHeight * 0.52)) + 'px';
     tl.hidden = false;
@@ -1355,16 +1352,33 @@
   /* ---------- timeline eventi ---------- */
   const tl = $('#tl');
   const tlTip = tl.querySelector('.tt');
+  function clearTlHover() {
+    for (const k of $$('.tk i', tl)) {
+      k.style.removeProperty('--s');
+      k.classList.remove('hot');
+    }
+    tlTip.hidden = true;
+  }
   tl.addEventListener('mousemove', e => {
     const hit = timelineTick(e);
     if (!hit) return;
+    const ticks = $$('.tk i', tl);
+    const tkRect = tl.querySelector('.tk').getBoundingClientRect();
+    const n = timelineDays.length;
+    for (let j = 0; j < ticks.length; j++) {
+      const yj = tkRect.top + (n <= 1 ? 0 : (j / (n - 1)) * tkRect.height);
+      const dy = Math.abs(yj - e.clientY);
+      const scale = 1 + 1.5 * Math.max(0, 1 - dy / 60);
+      ticks[j].style.setProperty('--s', scale.toFixed(2));
+      ticks[j].classList.toggle('hot', j === hit.idx);
+    }
     const count = (window.__listItems || []).filter(it => it.date === hit.date).length;
     const label = new Intl.DateTimeFormat(locale(), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(dateObj(hit.date));
     tlTip.innerHTML = `${esc(label)}<small>${esc(t(count === 1 ? 'common.newsOne' : 'common.newsMany', { n: count }))}</small>`;
     tlTip.hidden = false;
     tlTip.style.top = `${hit.y}px`;
   });
-  tl.addEventListener('mouseleave', () => { tlTip.hidden = true; });
+  tl.addEventListener('mouseleave', clearTlHover);
   tl.addEventListener('click', e => {
     const hit = timelineTick(e);
     if (!hit) return;
