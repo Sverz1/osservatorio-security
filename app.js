@@ -77,7 +77,8 @@
       'live.updatedOne': 'Aggiornato: 1 nuova notizia', 'live.updatedMany': 'Aggiornato: {n} nuove notizie',
       'poc.noneLabel': 'senza PoC',
       'sev.critical': 'Critica', 'sev.high': 'Alta', 'sev.medium': 'Media', 'sev.low': 'Bassa', 'sev.unknown': 'Non nota',
-      'sev.short.critical': 'Crit', 'sev.short.high': 'Alta', 'sev.short.medium': 'Media', 'sev.short.low': 'Bassa',
+      'sev.short.critical': 'Crit', 'sev.short.high': 'Alta', 'sev.short.medium': 'Media', 'sev.short.low': 'Bassa', 'sev.short.unknown': 'N/D',
+      'tl.noCve': 'Nessuna CVE in questo giorno',
       'common.newsOne': '1 notizia', 'common.newsMany': '{n} notizie',
       'count.searchOne': '1 notizia per “{q}”', 'count.searchMany': '{n} notizie per “{q}”',
       'legend.news': 'notizie, di cui', 'legend.selected': 'selezionate e', 'legend.mustread': 'da non perdere',
@@ -118,10 +119,10 @@
 <p><b>Clonato da Osservatorio AI di Enkk</b> (<a href="https://enkk.me/aio/" target="_blank" rel="noopener">enkk.me/aio</a>) perché era semplice da ricostruire e molto utile per la comunità security. Progetto indipendente, non affiliato a Enkk: codice, contenuti e dati sono originali.</p>
 <p>Le notizie arrivano in automatico da testate, istituzioni (CISA, CERT-AGID), laboratori di ricerca e threat intelligence. Una selezione editoriale tiene quelle utili, scarta quelle a basso segnale («Mostra scartate») e marca con una barretta arancione le poche <b class="piccante">Da non perdere</b>; le <b>Breaking</b> in cima sono i casi più urgenti del momento.</p>
 <p>Ogni scheda indica la <b>fonte</b>, i riferimenti e il <b>logo di vendor o prodotto</b>; per le notizie con CVE controlliamo se esiste una <b>PoC pubblica</b> (via PoC-in-GitHub): il badge <b>PoC</b> porta al repository, «senza PoC» indica che non ne è stata trovata una. Le notizie correlate sono raggruppate in «La vicenda», le <b>note dell'osservatore</b> aggiungono contesto e il tasto pixel-art <b>Commenta su MZ</b> apre Macchina Zero nel canale <b>/cybersecurity</b> copiando titolo e link.</p>
-<p>Usa la ricerca (<kbd>/</kbd>), i filtri per categoria, genere, fonte e periodo, la timeline a destra (i trattini si colorano per severità CVE e si allargano avvicinando il mouse) per muoverti fra i giorni, il cuore per i preferiti e le impostazioni per tema e lingua. Il sito è <b>live</b>: GitHub Actions aggiorna i feed ogni 15 minuti e la pagina controlla <code>data.js</code> ogni 60 secondi, aggiungendo le nuove notizie senza ricaricare.</p>
+<p>Usa la ricerca (<kbd>/</kbd>), i filtri per categoria, genere, fonte e periodo, la timeline a destra (i trattini si colorano per severità CVE; passando sopra la barra si allarga mostrando le CVE del giorno) per muoverti fra i giorni, il cuore per i preferiti e le impostazioni per tema e lingua. Il sito è <b>live</b>: GitHub Actions aggiorna i feed ogni 15 minuti e la pagina controlla <code>data.js</code> ogni 60 secondi, aggiungendo le nuove notizie senza ricaricare.</p>
 <p>Preferiti, letti, filtri e impostazioni restano solo nel tuo browser: nessun dato lascia la pagina. Le fonti sono linkate articolo per articolo; i contenuti appartengono ai rispettivi autori.</p>`,
       'about.changelogHtml': `<div class="cl"><h3><time datetime="2026-12-17">17 dicembre 2026</time></h3><ul>
-<li><span class="pill nuovo">Nuovo</span><span><b>Timeline per severità CVE</b>: trattini colorati in base alla severità massima del giorno (critica, alta, media, bassa), tooltip con le CVE colorate e relativo punteggio CVSS; legenda accanto alla timeline.</span></li>
+<li><span class="pill nuovo">Nuovo</span><span><b>Timeline per severità CVE</b>: trattini colorati in base alla severità massima del giorno (critica, alta, media, bassa), passando sulla barra si allarga con animazione e mostra data, conteggio e CVE colorate con punteggio CVSS; legenda accanto alla timeline.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Loghi delle fonti</b> accanto al titolo, presi dalle favicon ufficiali dei siti (dove disponibili) con fallback al monogramma.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Simboli di vendor e prodotto</b> accanto al titolo (Microsoft, Cisco, Fortinet, Oracle, VMware, SAP, PHP, Google, Apple, ecc.) con icone Simple Icons e iniziali colorate per i marchi senza logo.</span></li>
 <li><span class="pill nuovo">Nuovo</span><span><b>Sito live</b>: GitHub Actions aggiorna i feed ogni 15 minuti e la pagina controlla gli aggiornamenti ogni 60 secondi, aggiungendo le nuove notizie senza ricaricare.</span></li>
@@ -185,7 +186,8 @@
       'live.updatedOne': 'Updated: 1 new news item', 'live.updatedMany': 'Updated: {n} new news items',
       'poc.noneLabel': 'no PoC',
       'sev.critical': 'Critical', 'sev.high': 'High', 'sev.medium': 'Medium', 'sev.low': 'Low', 'sev.unknown': 'Unknown',
-      'sev.short.critical': 'Crit', 'sev.short.high': 'High', 'sev.short.medium': 'Med', 'sev.short.low': 'Low',
+      'sev.short.critical': 'Crit', 'sev.short.high': 'High', 'sev.short.medium': 'Med', 'sev.short.low': 'Low', 'sev.short.unknown': 'N/A',
+      'tl.noCve': 'No CVEs on this day',
       'common.newsOne': '1 news item', 'common.newsMany': '{n} news items',
       'count.searchOne': '1 news item for “{q}”', 'count.searchMany': '{n} news items for “{q}”',
       'legend.news': 'news items, of which', 'legend.selected': 'selected and', 'legend.mustread': 'must-read',
@@ -226,10 +228,10 @@
 <p><b>Cloned from Enkk's Osservatorio AI</b> (<a href="https://enkk.me/aio/" target="_blank" rel="noopener">enkk.me/aio</a>) because it was simple to rebuild and very useful for the security community. Independent project, not affiliated with Enkk: code, content and data are original.</p>
 <p>News items arrive automatically from media outlets, institutions (CISA, CERT-AGID), research labs and threat intelligence. An editorial selection keeps what is useful, discards low-signal items (“Show discarded”) and marks the few <b class="piccante">Must-read</b> items with an orange bar; <b>Breaking</b> at the top covers the most urgent cases of the moment.</p>
 <p>Every card shows the <b>source</b>, references and the <b>vendor or product logo</b>; for items with a CVE we check whether a <b>public PoC</b> exists (via PoC-in-GitHub): the <b>PoC</b> badge links to the repository, “no PoC” means none was found. Related items are grouped in “The story”, <b>observer notes</b> add context and the pixel-art <b>Discuss on MZ</b> button opens Macchina Zero in the <b>/cybersecurity</b> channel and copies the title and link.</p>
-<p>Use search (<kbd>/</kbd>), filters by category, genre, source and period, the timeline on the right (ticks are coloured by CVE severity and expand as the mouse approaches) to move across days, the heart for favourites and settings for theme and language. The site is <b>live</b>: GitHub Actions refreshes feeds every 15 minutes and the page checks <code>data.js</code> every 60 seconds, adding new items without a reload.</p>
+<p>Use search (<kbd>/</kbd>), filters by category, genre, source and period, the timeline on the right (ticks are coloured by CVE severity; hovering expands the bar with that day's CVEs) to move across days, the heart for favourites and settings for theme and language. The site is <b>live</b>: GitHub Actions refreshes feeds every 15 minutes and the page checks <code>data.js</code> every 60 seconds, adding new items without a reload.</p>
 <p>Favourites, read items, filters and settings stay only in your browser: no data leaves the page. Sources are linked article by article; content belongs to its respective authors.</p>`,
       'about.changelogHtml': `<div class="cl"><h3><time datetime="2026-12-17">17 December 2026</time></h3><ul>
-<li><span class="pill nuovo">New</span><span><b>CVE severity timeline</b>: ticks coloured by the day's highest severity (critical, high, medium, low), tooltip with colour-coded CVEs and CVSS scores; legend next to the timeline.</span></li>
+<li><span class="pill nuovo">New</span><span><b>CVE severity timeline</b>: ticks coloured by the day's highest severity (critical, high, medium, low), hovering expands the bar with an animation showing the date, count and colour-coded CVEs with CVSS scores; legend next to the timeline.</span></li>
 <li><span class="pill nuovo">New</span><span><b>Source logos</b> next to the title, taken from the official site favicons where available, with monogram fallback.</span></li>
 <li><span class="pill nuovo">New</span><span><b>Vendor and product symbols</b> next to the title (Microsoft, Cisco, Fortinet, Oracle, VMware, SAP, PHP, Google, Apple, etc.) using Simple Icons and coloured initials for brands without an icon.</span></li>
 <li><span class="pill nuovo">New</span><span><b>Live site</b>: GitHub Actions refreshes feeds every 15 minutes and the page checks for updates every 60 seconds, adding new items without a reload.</span></li>
@@ -841,6 +843,7 @@
     if (!n) return null;
     const tk = tl.querySelector('.tk');
     const r = tk.getBoundingClientRect();
+    if (e.clientX < r.left - 10 || e.clientX > r.right + 10) return null;
     let ratio = (e.clientY - r.top) / Math.max(1, r.height);
     ratio = Math.max(0, Math.min(1, ratio));
     const idx = Math.round(ratio * (n - 1));
@@ -1377,13 +1380,44 @@
 
   /* ---------- timeline eventi ---------- */
   const tl = $('#tl');
-  const tlTip = tl.querySelector('.tt');
+  const tlDate = tl.querySelector('.tl-date');
+  const tlCount = tl.querySelector('.tl-count');
+  const tlSevs = tl.querySelector('.tl-sevs');
+  const tlCves = tl.querySelector('.tl-cves');
+  let tlLastDate = null;
+
+  function showTlDay(date) {
+    tlLastDate = date;
+    const rec = timelineData.get(date) || { count: 0, cves: new Map() };
+    const dt = dateObj(date);
+    tlDate.textContent = new Intl.DateTimeFormat(locale(), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(dt);
+    tlCount.textContent = t(rec.count === 1 ? 'common.newsOne' : 'common.newsMany', { n: rec.count });
+    const cves = [...rec.cves.entries()].sort((a, b) => (sevRank(b[1].severity) - sevRank(a[1].severity)) || ((b[1].score || 0) - (a[1].score || 0)));
+    if (!cves.length) {
+      tlSevs.innerHTML = '';
+      tlCves.innerHTML = `<span class="tl-no-cve">${esc(t('tl.noCve'))}</span>`;
+      return;
+    }
+    const counts = {};
+    for (const [, info] of cves) { const s = info.severity || 'unknown'; counts[s] = (counts[s] || 0) + 1; }
+    tlSevs.innerHTML = ['critical', 'high', 'medium', 'low', 'unknown'].filter(s => counts[s]).map(s => {
+      const label = t('sev.' + s);
+      return `<span class="tl-sev-count sev-${s}" title="${esc(label)}"><i></i>${esc(t('sev.short.' + s))} ${counts[s]}</span>`;
+    }).join('');
+    tlCves.innerHTML = cves.slice(0, 30).map(([cve, info]) => {
+      const sev = info.severity || 'unknown';
+      const sevLabel = t('sev.' + sev);
+      const title = info.score != null ? `${sevLabel} (CVSS ${info.score})` : sevLabel;
+      return `<span class="cve-chip sev-${esc(sev)}" title="${esc(title)}">${esc(cve)}</span>`;
+    }).join('') + (cves.length > 30 ? `<span class="cve-more">+${cves.length - 30}</span>` : '');
+  }
+
   function clearTlHover() {
     for (const k of $$('.tk i', tl)) {
       k.style.removeProperty('--s');
       k.classList.remove('hot');
     }
-    tlTip.hidden = true;
+    tlLastDate = null;
   }
   tl.addEventListener('mousemove', e => {
     const hit = timelineTick(e);
@@ -1398,22 +1432,7 @@
       ticks[j].style.setProperty('--s', scale.toFixed(2));
       ticks[j].classList.toggle('hot', j === hit.idx);
     }
-    const rec = timelineData.get(hit.date) || { count: 0, cves: new Map() };
-    const label = new Intl.DateTimeFormat(locale(), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(dateObj(hit.date));
-    let html = `<span class="tt-top"><span>${esc(label)}</span><small>${esc(t(rec.count === 1 ? 'common.newsOne' : 'common.newsMany', { n: rec.count }))}</small></span>`;
-    if (rec.cves && rec.cves.size) {
-      const cves = [...rec.cves.entries()].sort((a, b) => (sevRank(b[1].severity) - sevRank(a[1].severity)) || ((b[1].score || 0) - (a[1].score || 0)));
-      const chips = cves.slice(0, 30).map(([cve, info]) => {
-        const sevLabel = t('sev.' + (info.severity || 'unknown'));
-        const title = info.score != null ? `${sevLabel} (CVSS ${info.score})` : sevLabel;
-        return `<span class="cve-chip sev-${esc(info.severity || 'unknown')}" title="${esc(title)}">${esc(cve)}</span>`;
-      }).join('');
-      const more = cves.length > 30 ? `<span class="cve-more">+${cves.length - 30}</span>` : '';
-      html += `<span class="tt-cves">${chips}${more}</span>`;
-    }
-    tlTip.innerHTML = html;
-    tlTip.hidden = false;
-    tlTip.style.top = `${hit.y}px`;
+    showTlDay(hit.date);
   });
   tl.addEventListener('mouseleave', clearTlHover);
   tl.addEventListener('click', e => {
