@@ -78,6 +78,7 @@
       'fix.copied': 'Prompt fix copiato negli appunti.',
       'vendor.title': 'Vendor/prodotto: {name}',
       'live.label': 'Live', 'live.title': 'Aggiornamento automatico attivo (controlla ogni 60 secondi)',
+      'live.checked': 'Ultimo controllo: {time}', 'live.stale': 'Dati non aggiornati da oltre 90 minuti',
       'live.updatedOne': 'Aggiornato: 1 nuova notizia', 'live.updatedMany': 'Aggiornato: {n} nuove notizie',
       'poc.noneLabel': 'senza PoC',
       'sev.critical': 'Critica', 'sev.high': 'Alta', 'sev.medium': 'Media', 'sev.low': 'Bassa', 'sev.unknown': 'Non nota',
@@ -190,6 +191,7 @@
       'fix.copied': 'Fix prompt copied to clipboard.',
       'vendor.title': 'Vendor/product: {name}',
       'live.label': 'Live', 'live.title': 'Auto-update on (checks every 60 seconds)',
+      'live.checked': 'Last check: {time}', 'live.stale': 'Data not updated for over 90 minutes',
       'live.updatedOne': 'Updated: 1 new news item', 'live.updatedMany': 'Updated: {n} new news items',
       'poc.noneLabel': 'no PoC',
       'sev.critical': 'Critical', 'sev.high': 'High', 'sev.medium': 'Medium', 'sev.low': 'Low', 'sev.unknown': 'Unknown',
@@ -992,14 +994,36 @@
       stories: DATA.stories.length
     };
   }
+  let lastCheckAt = null;
   function updatedLabel() {
-    if (lang !== 'en') return DATA.generatedLabel || '';
+    const d = new Date(DATA.generatedAt);
+    if (isNaN(d)) return DATA.generatedLabel || '';
     try {
-      const d = new Date(DATA.generatedAt);
-      const datePart = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(d);
-      const timePart = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'UTC' }).format(d);
-      return `${datePart}, ${timePart}`;
+      return new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(d);
     } catch { return DATA.generatedLabel || ''; }
+  }
+  function updatedFullLabel() {
+    const d = new Date(DATA.generatedAt);
+    if (isNaN(d)) return DATA.generatedLabel || '';
+    try {
+      return new Intl.DateTimeFormat(locale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' }).format(d);
+    } catch { return DATA.generatedLabel || ''; }
+  }
+  function updateFreshness() {
+    const liveEl = $('#live');
+    if (!liveEl) return;
+    const gen = Date.parse(DATA.generatedAt || '');
+    const ageMin = isNaN(gen) ? 0 : (Date.now() - gen) / 60000;
+    const stale = ageMin > 90;
+    liveEl.classList.toggle('stale', stale);
+    let title = t('live.title');
+    if (lastCheckAt) {
+      try { title += ' · ' + t('live.checked', { time: new Intl.DateTimeFormat(locale(), { hour: '2-digit', minute: '2-digit', hour12: false }).format(lastCheckAt) }); } catch {}
+    }
+    if (stale) title += ' · ' + t('live.stale');
+    liveEl.title = title;
+    const upd = $('#upd');
+    if (upd) upd.title = t('update.title') + ': ' + updatedFullLabel();
   }
   function visitsHtml() {
     const n = visitCount === 1 ? t('about.timesOne') : t('about.timesMany', { n: visitCount });
@@ -1038,10 +1062,8 @@
     $('#notad').setAttribute('aria-label', t('note.title'));
     $('#storyd').setAttribute('aria-label', t('story.title'));
     $('#tl').setAttribute('aria-label', t('tl.aria'));
-    $('#upd').title = t('update.title');
     $('#updLabel').textContent = updatedLabel();
-    const liveEl = $('#live');
-    if (liveEl) liveEl.title = t('live.title');
+    updateFreshness();
     const lb = $('#langbtn');
     lb.textContent = lang === 'en' ? 'IT' : 'EN';
     lb.title = t('lang.switch');
@@ -1117,6 +1139,8 @@
     try {
       const res = await fetch('data.js?t=' + Date.now(), { cache: 'no-store' });
       if (!res.ok) return;
+      lastCheckAt = new Date();
+      updateFreshness();
       const text = await res.text();
       const marker = 'window.OBS_DATA = ';
       const i = text.indexOf(marker);
@@ -1125,8 +1149,12 @@
       if (raw.endsWith(';')) raw = raw.slice(0, -1);
       const next = JSON.parse(raw);
       if (!next || !Array.isArray(next.items)) return;
-      if (next.generatedAt === DATA.generatedAt && next.newest === DATA.newest && next.items.length === DATA.items.length) return;
+      if (next.generatedAt === DATA.generatedAt && next.newest === DATA.newest && next.items.length === DATA.items.length) {
+        updateFreshness();
+        return;
+      }
       const added = refreshData(next);
+      updateFreshness();
       if (added > 0) toast(t(added === 1 ? 'live.updatedOne' : 'live.updatedMany', { n: added }));
     } catch {} finally { livePolling = false; }
   }
@@ -1172,6 +1200,8 @@
     $('#how').classList.add('nuovo');
   }
 
+  lastCheckAt = new Date();
+  updateFreshness();
   render();
   startLive();
   requestAnimationFrame(() => document.documentElement.classList.remove('restoring'));

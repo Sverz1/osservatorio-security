@@ -624,6 +624,8 @@ body.sheet { overflow: hidden; }
 .live i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--top);
           box-shadow: 0 0 0 3px color-mix(in srgb, var(--top) 18%, transparent); animation: livepulse 2s ease-in-out infinite; }
 @keyframes livepulse { 50% { opacity: .35; transform: scale(.85); } }
+.live.stale { color: var(--ok); }
+.live.stale i { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 18%, transparent); }
 @media (prefers-reduced-motion: reduce) { .live i { animation: none; } }
 
 /* rifiniture dialoghi */

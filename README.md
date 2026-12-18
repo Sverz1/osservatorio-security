@@ -157,3 +157,16 @@ The visual layout is a **clone/rebuild** of Enkk's Osservatorio AI because it wa
 very useful for the security community. This project is independent and not affiliated with Enkk; no
 content or asset from enkk.me was copied. News content and trademarks belong to their respective owners;
 links always point to the source.
+
+
+## Aggiornamento continuo (autopilot)
+
+Oltre al workflow GitHub Actions, il progetto include `scripts/autopilot.py`: un processo che ogni 10 minuti rigenera `data.js`, aggiorna il timestamp locale e lo pubblica su `main` (GitHub Pages si riavvia da solo). In questo modo le notizie continuano a essere scoperte anche se il cron di GitHub Actions non parte.
+
+Avvio in background:
+
+```bash
+nohup python3 scripts/autopilot.py >> autopilot.log 2>&1 &
+```
+
+Il timestamp mostrato nel sito viene convertito nell'ora locale del browser; il workflow e l'autopilot aggiornano `generatedAt` a ogni controllo riuscito.

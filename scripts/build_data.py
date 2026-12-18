@@ -571,14 +571,14 @@ def load_feeds(cache_dir=None):
             p = os.path.join(cache_dir, f"feed_{safe}.xml")
             if os.path.exists(p):
                 return name, open(p, "rb").read()
-        for attempt in range(2):
+        for attempt in range(3):
             try:
                 return name, fetch(url)
             except Exception as e:
-                if attempt:
+                if attempt == 2:
                     print(f"  ! {name}: {e}", file=sys.stderr)
                     return name, b""
-                time.sleep(1)
+                time.sleep(1.5 * (attempt + 1))
     with ThreadPoolExecutor(10) as ex:
         for name, data in ex.map(one, FEEDS):
             raw[name] = data
