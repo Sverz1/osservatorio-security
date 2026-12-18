@@ -59,7 +59,7 @@ Il generatore GeoNews rispetta la frequenza del registro. Un’uscita separata i
 Con il server attivo, Chrome e Playwright installati, il test seguente usa i dati della consegna. Per riprodurre le verifiche di articoli specifici mantenere gli snapshot di questa revisione. `BASE_URL` e `CHROME` permettono di cambiare l’origine e il browser.
 
 ```bash
-NODE_PATH=/home/sverzone/.npm/_npx/9833c18b2d85bc59/node_modules \
+NODE_PATH=/percorso/node_modules \
 RECORD=1 CAPTURES=/tmp/zd-checks node scripts/test_reader.cjs
 ```
 
