@@ -2,7 +2,7 @@ name: Update 0dayNews data
 
 on:
   schedule:
-    - cron: "17 */6 * * *"
+    - cron: "3,13,23,33,43,53 * * * *"
   workflow_dispatch:
 
 permissions:
